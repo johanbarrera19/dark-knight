@@ -1,0 +1,528 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/boses/minos/inked.png" id="sheet"]
+
+[ext_resource type="Texture2D" path="res://Assets/boses/minos/motion_baked.png" id="baked"]
+
+[sub_resource type="AtlasTexture" id="pose_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_1"]
+atlas = ExtResource("sheet")
+region = Rect2(320, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_2"]
+atlas = ExtResource("sheet")
+region = Rect2(640, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_3"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_4"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_5"]
+atlas = ExtResource("sheet")
+region = Rect2(320, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_6"]
+atlas = ExtResource("sheet")
+region = Rect2(640, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_7"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_8"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_9"]
+atlas = ExtResource("sheet")
+region = Rect2(320, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_10"]
+atlas = ExtResource("sheet")
+region = Rect2(640, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose_11"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_0"]
+atlas = ExtResource("baked")
+region = Rect2(0, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_1"]
+atlas = ExtResource("baked")
+region = Rect2(320, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_2"]
+atlas = ExtResource("baked")
+region = Rect2(640, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_3"]
+atlas = ExtResource("baked")
+region = Rect2(960, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_4"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_5"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_6"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_7"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_8"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_9"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_10"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_11"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 0, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_12"]
+atlas = ExtResource("baked")
+region = Rect2(0, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_13"]
+atlas = ExtResource("baked")
+region = Rect2(320, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_14"]
+atlas = ExtResource("baked")
+region = Rect2(640, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_15"]
+atlas = ExtResource("baked")
+region = Rect2(960, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_16"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_17"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_18"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_19"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_20"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_21"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_22"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_23"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 182, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_24"]
+atlas = ExtResource("baked")
+region = Rect2(0, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_25"]
+atlas = ExtResource("baked")
+region = Rect2(320, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_26"]
+atlas = ExtResource("baked")
+region = Rect2(640, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_27"]
+atlas = ExtResource("baked")
+region = Rect2(960, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_28"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_29"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_30"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_31"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_32"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_33"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_34"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_35"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 364, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_36"]
+atlas = ExtResource("baked")
+region = Rect2(0, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_37"]
+atlas = ExtResource("baked")
+region = Rect2(320, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_38"]
+atlas = ExtResource("baked")
+region = Rect2(640, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_39"]
+atlas = ExtResource("baked")
+region = Rect2(960, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_40"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_41"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_42"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_43"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_44"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_45"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_46"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_47"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 546, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_48"]
+atlas = ExtResource("baked")
+region = Rect2(0, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_49"]
+atlas = ExtResource("baked")
+region = Rect2(320, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_50"]
+atlas = ExtResource("baked")
+region = Rect2(640, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_51"]
+atlas = ExtResource("baked")
+region = Rect2(960, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_52"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_53"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_54"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_55"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_56"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_57"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_58"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_59"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 728, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_60"]
+atlas = ExtResource("baked")
+region = Rect2(0, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_61"]
+atlas = ExtResource("baked")
+region = Rect2(320, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_62"]
+atlas = ExtResource("baked")
+region = Rect2(640, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_63"]
+atlas = ExtResource("baked")
+region = Rect2(960, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_64"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_65"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_66"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_67"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_68"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_69"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_70"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_71"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 910, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_72"]
+atlas = ExtResource("baked")
+region = Rect2(0, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_73"]
+atlas = ExtResource("baked")
+region = Rect2(320, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_74"]
+atlas = ExtResource("baked")
+region = Rect2(640, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_75"]
+atlas = ExtResource("baked")
+region = Rect2(960, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_76"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_77"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_78"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_79"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_80"]
+atlas = ExtResource("baked")
+region = Rect2(2560, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_81"]
+atlas = ExtResource("baked")
+region = Rect2(2880, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_82"]
+atlas = ExtResource("baked")
+region = Rect2(3200, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_83"]
+atlas = ExtResource("baked")
+region = Rect2(3520, 1092, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_84"]
+atlas = ExtResource("baked")
+region = Rect2(0, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_85"]
+atlas = ExtResource("baked")
+region = Rect2(320, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_86"]
+atlas = ExtResource("baked")
+region = Rect2(640, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_87"]
+atlas = ExtResource("baked")
+region = Rect2(960, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_88"]
+atlas = ExtResource("baked")
+region = Rect2(1280, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_89"]
+atlas = ExtResource("baked")
+region = Rect2(1600, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_90"]
+atlas = ExtResource("baked")
+region = Rect2(1920, 1274, 320, 182)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="between_91"]
+atlas = ExtResource("baked")
+region = Rect2(2240, 1274, 320, 182)
+filter_clip = true
+
+[resource]
+animations = [{"frames": [{"texture": SubResource("pose_0"), "duration": 0.75}, {"texture": SubResource("between_0"), "duration": 0.75}, {"texture": SubResource("between_1"), "duration": 0.75}, {"texture": SubResource("between_2"), "duration": 0.75}, {"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_2"), "duration": 0.25}, {"texture": SubResource("between_3"), "duration": 0.25}, {"texture": SubResource("between_0"), "duration": 0.25}, {"duration": 2.0, "texture": SubResource("pose_0")}], "loop": true, "name": "idle", "speed": 3.2}, {"frames": [{"texture": SubResource("pose_0"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"texture": SubResource("between_5"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_7"), "duration": 0.25}, {"texture": SubResource("between_8"), "duration": 0.25}, {"texture": SubResource("between_9"), "duration": 0.25}, {"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_9"), "duration": 0.25}, {"texture": SubResource("between_10"), "duration": 0.25}, {"texture": SubResource("between_7"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}], "loop": true, "name": "walk", "speed": 9.0}, {"frames": [{"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_12"), "duration": 0.25}, {"texture": SubResource("between_13"), "duration": 0.25}, {"texture": SubResource("between_14"), "duration": 0.25}, {"texture": SubResource("pose_3"), "duration": 0.25}, {"texture": SubResource("between_15"), "duration": 0.25}, {"texture": SubResource("between_16"), "duration": 0.25}, {"texture": SubResource("between_17"), "duration": 0.25}, {"texture": SubResource("pose_4"), "duration": 0.25}, {"texture": SubResource("between_18"), "duration": 0.25}, {"texture": SubResource("between_19"), "duration": 0.25}, {"texture": SubResource("between_20"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": true, "name": "run", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_3"), "duration": 0.25}, {"texture": SubResource("between_15"), "duration": 0.25}, {"texture": SubResource("between_16"), "duration": 0.25}, {"texture": SubResource("between_17"), "duration": 0.25}, {"texture": SubResource("pose_4"), "duration": 0.25}, {"texture": SubResource("between_17"), "duration": 0.25}, {"texture": SubResource("between_21"), "duration": 0.25}, {"texture": SubResource("between_15"), "duration": 0.25}, {"texture": SubResource("pose_3"), "duration": 0.25}, {"texture": SubResource("between_14"), "duration": 0.25}, {"texture": SubResource("between_22"), "duration": 0.25}, {"texture": SubResource("between_12"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_12"), "duration": 0.25}, {"texture": SubResource("between_13"), "duration": 0.25}, {"texture": SubResource("between_14"), "duration": 0.25}], "loop": true, "name": "dash", "speed": 13.0}, {"frames": [{"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"texture": SubResource("between_24"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_26"), "duration": 0.25}, {"texture": SubResource("between_27"), "duration": 0.25}, {"texture": SubResource("between_28"), "duration": 0.25}, {"texture": SubResource("pose_3"), "duration": 0.5}, {"texture": SubResource("between_15"), "duration": 0.5}, {"texture": SubResource("between_16"), "duration": 0.5}, {"texture": SubResource("between_17"), "duration": 0.5}, {"texture": SubResource("pose_4"), "duration": 2}], "loop": false, "name": "jump", "speed": 9.0}, {"frames": [{"texture": SubResource("pose_5"), "duration": 0.5}, {"texture": SubResource("between_25"), "duration": 0.5}, {"texture": SubResource("between_29"), "duration": 0.5}, {"texture": SubResource("between_23"), "duration": 0.5}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "land", "speed": 13.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.5}, {"texture": SubResource("between_30"), "duration": 0.5}, {"texture": SubResource("between_31"), "duration": 0.5}, {"texture": SubResource("between_32"), "duration": 0.5}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("between_29"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": false, "name": "slash", "speed": 15.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.5}, {"texture": SubResource("between_30"), "duration": 0.5}, {"texture": SubResource("between_31"), "duration": 0.5}, {"texture": SubResource("between_32"), "duration": 0.5}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("between_29"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "heavy", "speed": 11.0}, {"frames": [{"texture": SubResource("pose_9"), "duration": 0.75}, {"texture": SubResource("between_33"), "duration": 0.75}, {"texture": SubResource("between_34"), "duration": 0.75}, {"texture": SubResource("between_35"), "duration": 0.75}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_36"), "duration": 0.25}, {"texture": SubResource("between_37"), "duration": 0.25}, {"texture": SubResource("between_38"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": false, "name": "cast", "speed": 11.0}, {"frames": [{"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_39"), "duration": 0.25}, {"texture": SubResource("between_40"), "duration": 0.25}, {"texture": SubResource("between_41"), "duration": 0.25}, {"duration": 4.0, "texture": SubResource("pose_6")}], "loop": false, "name": "charge", "speed": 7.0}, {"frames": [{"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_42"), "duration": 0.25}, {"texture": SubResource("between_43"), "duration": 0.25}, {"texture": SubResource("between_44"), "duration": 0.25}, {"duration": 3.0, "texture": SubResource("pose_8")}], "loop": false, "name": "defend", "speed": 9.0}, {"frames": [{"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_9"), "duration": 0.25}, {"texture": SubResource("between_10"), "duration": 0.25}, {"texture": SubResource("between_7"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_38"), "duration": 0.25}, {"texture": SubResource("between_45"), "duration": 0.25}, {"texture": SubResource("between_36"), "duration": 0.25}, {"duration": 3.0, "texture": SubResource("pose_6")}], "loop": false, "name": "windup", "speed": 9.0}, {"frames": [{"texture": SubResource("pose_10"), "duration": 0.5}, {"texture": SubResource("between_46"), "duration": 0.5}, {"texture": SubResource("between_47"), "duration": 0.5}, {"texture": SubResource("between_48"), "duration": 0.5}, {"texture": SubResource("pose_8"), "duration": 0.25}, {"texture": SubResource("between_44"), "duration": 0.25}, {"texture": SubResource("between_49"), "duration": 0.25}, {"texture": SubResource("between_42"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_1")}], "loop": false, "name": "hurt", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_10"), "duration": 0.25}, {"texture": SubResource("between_46"), "duration": 0.25}, {"texture": SubResource("between_47"), "duration": 0.25}, {"texture": SubResource("between_48"), "duration": 0.25}, {"texture": SubResource("pose_8"), "duration": 0.25}, {"texture": SubResource("between_50"), "duration": 0.25}, {"texture": SubResource("between_51"), "duration": 0.25}, {"texture": SubResource("between_52"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_53"), "duration": 0.25}, {"texture": SubResource("between_54"), "duration": 0.25}, {"texture": SubResource("between_55"), "duration": 0.25}, {"duration": 4.0, "texture": SubResource("pose_11")}], "loop": false, "name": "death", "speed": 8.0}, {"frames": [{"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_56"), "duration": 0.25}, {"texture": SubResource("between_57"), "duration": 0.25}, {"texture": SubResource("between_58"), "duration": 0.25}, {"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_9"), "duration": 0.25}, {"texture": SubResource("between_10"), "duration": 0.25}, {"texture": SubResource("between_7"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 3.0, "texture": SubResource("pose_0")}], "loop": false, "name": "intro", "speed": 8.0}, {"frames": [{"texture": SubResource("pose_1"), "duration": 0.25}, {"texture": SubResource("between_42"), "duration": 0.25}, {"texture": SubResource("between_43"), "duration": 0.25}, {"texture": SubResource("between_44"), "duration": 0.25}, {"texture": SubResource("pose_8"), "duration": 0.25}, {"texture": SubResource("between_59"), "duration": 0.25}, {"texture": SubResource("between_60"), "duration": 0.25}, {"texture": SubResource("between_61"), "duration": 0.25}, {"texture": SubResource("pose_6"), "duration": 0.5}, {"texture": SubResource("between_35"), "duration": 0.5}, {"texture": SubResource("between_62"), "duration": 0.5}, {"texture": SubResource("between_33"), "duration": 0.5}, {"texture": SubResource("pose_9"), "duration": 0.5}, {"texture": SubResource("between_63"), "duration": 0.5}, {"texture": SubResource("between_64"), "duration": 0.5}, {"texture": SubResource("between_65"), "duration": 0.5}, {"texture": SubResource("pose_2"), "duration": 1}], "loop": false, "name": "phase", "speed": 8.0}, {"frames": [{"texture": SubResource("pose_5"), "duration": 0.5}, {"texture": SubResource("between_25"), "duration": 0.5}, {"texture": SubResource("between_29"), "duration": 0.5}, {"texture": SubResource("between_23"), "duration": 0.5}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "recover", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("between_31"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_66"), "duration": 0.25}, {"texture": SubResource("between_67"), "duration": 0.25}, {"texture": SubResource("between_68"), "duration": 0.25}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("between_70"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_72"), "duration": 0.25}, {"texture": SubResource("between_73"), "duration": 0.25}, {"texture": SubResource("between_74"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "combo", "speed": 15.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("between_31"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("between_75"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("between_76"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("between_70"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_77"), "duration": 0.25}, {"texture": SubResource("between_78"), "duration": 0.25}, {"texture": SubResource("between_79"), "duration": 0.25}, {"texture": SubResource("pose_10"), "duration": 0.25}, {"texture": SubResource("between_80"), "duration": 0.25}, {"texture": SubResource("between_81"), "duration": 0.25}, {"texture": SubResource("between_82"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "triple_bite", "speed": 16.0}, {"frames": [{"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_35"), "duration": 0.25}, {"texture": SubResource("between_62"), "duration": 0.25}, {"texture": SubResource("between_33"), "duration": 0.25}, {"texture": SubResource("pose_9"), "duration": 0.75}, {"texture": SubResource("between_63"), "duration": 0.75}, {"texture": SubResource("between_64"), "duration": 0.75}, {"texture": SubResource("between_65"), "duration": 0.75}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "invocation", "speed": 8.0}, {"frames": [{"texture": SubResource("pose_8"), "duration": 0.25}, {"texture": SubResource("between_83"), "duration": 0.25}, {"texture": SubResource("between_84"), "duration": 0.25}, {"texture": SubResource("between_85"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_72"), "duration": 0.25}, {"texture": SubResource("between_73"), "duration": 0.25}, {"texture": SubResource("between_74"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "riposte", "speed": 13.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.5}, {"texture": SubResource("between_30"), "duration": 0.5}, {"texture": SubResource("between_31"), "duration": 0.5}, {"texture": SubResource("between_32"), "duration": 0.5}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("between_29"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": false, "name": "bite", "speed": 15.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("between_31"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_66"), "duration": 0.25}, {"texture": SubResource("between_67"), "duration": 0.25}, {"texture": SubResource("between_68"), "duration": 0.25}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("between_70"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_72"), "duration": 0.25}, {"texture": SubResource("between_73"), "duration": 0.25}, {"texture": SubResource("between_74"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "double", "speed": 15.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("between_31"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_32"), "duration": 0.25}, {"texture": SubResource("between_75"), "duration": 0.25}, {"texture": SubResource("between_30"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("between_76"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_69"), "duration": 0.25}, {"texture": SubResource("between_70"), "duration": 0.25}, {"texture": SubResource("between_71"), "duration": 0.25}, {"texture": SubResource("pose_7"), "duration": 0.25}, {"texture": SubResource("between_77"), "duration": 0.25}, {"texture": SubResource("between_78"), "duration": 0.25}, {"texture": SubResource("between_79"), "duration": 0.25}, {"texture": SubResource("pose_10"), "duration": 0.25}, {"texture": SubResource("between_80"), "duration": 0.25}, {"texture": SubResource("between_81"), "duration": 0.25}, {"texture": SubResource("between_82"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "triple", "speed": 16.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.5}, {"texture": SubResource("between_30"), "duration": 0.5}, {"texture": SubResource("between_31"), "duration": 0.5}, {"texture": SubResource("between_32"), "duration": 0.5}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("between_29"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": false, "name": "claw", "speed": 15.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.5}, {"texture": SubResource("between_30"), "duration": 0.5}, {"texture": SubResource("between_31"), "duration": 0.5}, {"texture": SubResource("between_32"), "duration": 0.5}, {"texture": SubResource("pose_5"), "duration": 0.25}, {"texture": SubResource("between_25"), "duration": 0.25}, {"texture": SubResource("between_29"), "duration": 0.25}, {"texture": SubResource("between_23"), "duration": 0.25}, {"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_6"), "duration": 0.25}, {"texture": SubResource("between_11"), "duration": 0.25}, {"texture": SubResource("between_4"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "slam", "speed": 11.0}, {"frames": [{"texture": SubResource("pose_9"), "duration": 0.75}, {"texture": SubResource("between_33"), "duration": 0.75}, {"texture": SubResource("between_34"), "duration": 0.75}, {"texture": SubResource("between_35"), "duration": 0.75}, {"texture": SubResource("pose_6"), "duration": 0.25}, {"texture": SubResource("between_36"), "duration": 0.25}, {"texture": SubResource("between_37"), "duration": 0.25}, {"texture": SubResource("between_38"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": false, "name": "howl", "speed": 11.0}, {"frames": [{"texture": SubResource("pose_2"), "duration": 0.25}, {"texture": SubResource("between_12"), "duration": 0.25}, {"texture": SubResource("between_13"), "duration": 0.25}, {"texture": SubResource("between_14"), "duration": 0.25}, {"texture": SubResource("pose_3"), "duration": 0.25}, {"texture": SubResource("between_15"), "duration": 0.25}, {"texture": SubResource("between_16"), "duration": 0.25}, {"texture": SubResource("between_17"), "duration": 0.25}, {"texture": SubResource("pose_4"), "duration": 0.25}, {"texture": SubResource("between_18"), "duration": 0.25}, {"texture": SubResource("between_19"), "duration": 0.25}, {"texture": SubResource("between_20"), "duration": 0.25}, {"duration": 1.0, "texture": SubResource("pose_2")}], "loop": true, "name": "pursuit", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_0"), "duration": 0.1625}, {"texture": SubResource("between_4"), "duration": 0.1625}, {"texture": SubResource("between_5"), "duration": 0.1625}, {"texture": SubResource("between_6"), "duration": 0.1625}, {"texture": SubResource("pose_2"), "duration": 0.2}, {"texture": SubResource("between_23"), "duration": 0.2}, {"texture": SubResource("between_24"), "duration": 0.2}, {"texture": SubResource("between_25"), "duration": 0.2}, {"texture": SubResource("pose_5"), "duration": 0.325}, {"texture": SubResource("between_26"), "duration": 0.325}, {"texture": SubResource("between_27"), "duration": 0.325}, {"texture": SubResource("between_28"), "duration": 0.325}, {"duration": 1.3, "texture": SubResource("pose_3")}], "loop": false, "name": "brace", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_1"), "duration": 0.175}, {"texture": SubResource("between_42"), "duration": 0.175}, {"texture": SubResource("between_43"), "duration": 0.175}, {"texture": SubResource("between_44"), "duration": 0.175}, {"texture": SubResource("pose_8"), "duration": 0.2}, {"texture": SubResource("between_59"), "duration": 0.2}, {"texture": SubResource("between_60"), "duration": 0.2}, {"texture": SubResource("between_61"), "duration": 0.2}, {"duration": 2.3, "texture": SubResource("pose_6")}], "loop": false, "name": "overhead", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_7"), "duration": 0.1625}, {"texture": SubResource("between_30"), "duration": 0.1625}, {"texture": SubResource("between_31"), "duration": 0.1625}, {"texture": SubResource("between_32"), "duration": 0.1625}, {"texture": SubResource("pose_5"), "duration": 0.375}, {"texture": SubResource("between_52"), "duration": 0.375}, {"texture": SubResource("between_86"), "duration": 0.375}, {"texture": SubResource("between_50"), "duration": 0.375}, {"texture": SubResource("pose_8"), "duration": 0.175}, {"texture": SubResource("between_87"), "duration": 0.175}, {"texture": SubResource("between_88"), "duration": 0.175}, {"texture": SubResource("between_89"), "duration": 0.175}, {"texture": SubResource("pose_2"), "duration": 0.2}, {"texture": SubResource("between_6"), "duration": 0.2}, {"texture": SubResource("between_11"), "duration": 0.2}, {"texture": SubResource("between_4"), "duration": 0.2}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "heavy_recover", "speed": 12.0}, {"frames": [{"texture": SubResource("pose_9"), "duration": 0.2}, {"texture": SubResource("between_33"), "duration": 0.2}, {"texture": SubResource("between_34"), "duration": 0.2}, {"texture": SubResource("between_35"), "duration": 0.2}, {"texture": SubResource("pose_6"), "duration": 0.1625}, {"texture": SubResource("between_61"), "duration": 0.1625}, {"texture": SubResource("between_90"), "duration": 0.1625}, {"texture": SubResource("between_59"), "duration": 0.1625}, {"texture": SubResource("pose_8"), "duration": 0.3}, {"texture": SubResource("between_44"), "duration": 0.3}, {"texture": SubResource("between_49"), "duration": 0.3}, {"texture": SubResource("between_42"), "duration": 0.3}, {"texture": SubResource("pose_1"), "duration": 0.1875}, {"texture": SubResource("between_2"), "duration": 0.1875}, {"texture": SubResource("between_3"), "duration": 0.1875}, {"texture": SubResource("between_0"), "duration": 0.1875}, {"duration": 1.0, "texture": SubResource("pose_0")}], "loop": false, "name": "ritual_recover", "speed": 12.0}, {"name": "fall", "frames": [{"texture": SubResource("pose_4"), "duration": 0.75}, {"texture": SubResource("between_17"), "duration": 0.75}, {"texture": SubResource("between_21"), "duration": 0.75}, {"texture": SubResource("between_15"), "duration": 0.75}, {"texture": SubResource("pose_3"), "duration": 0.25}, {"texture": SubResource("between_28"), "duration": 0.25}, {"texture": SubResource("between_91"), "duration": 0.25}, {"texture": SubResource("between_26"), "duration": 0.25}, {"texture": SubResource("pose_5"), "duration": 1.0}], "loop": false, "speed": 10}, {"name": "turn", "frames": [{"texture": SubResource("pose_3"), "duration": 0.325}, {"texture": SubResource("between_28"), "duration": 0.325}, {"texture": SubResource("between_91"), "duration": 0.325}, {"texture": SubResource("between_26"), "duration": 0.325}, {"texture": SubResource("pose_5"), "duration": 0.325}, {"texture": SubResource("between_25"), "duration": 0.325}, {"texture": SubResource("between_29"), "duration": 0.325}, {"texture": SubResource("between_23"), "duration": 0.325}, {"texture": SubResource("pose_2"), "duration": 0.2}, {"texture": SubResource("between_6"), "duration": 0.2}, {"texture": SubResource("between_11"), "duration": 0.2}, {"texture": SubResource("between_4"), "duration": 0.2}, {"texture": SubResource("pose_0"), "duration": 0.65}], "loop": false, "speed": 16}]

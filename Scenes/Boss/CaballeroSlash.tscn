@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/caballero_slash.gd" id="1_slash"]
+[ext_resource type="SpriteFrames" path="res://Assets/BOSS/caballero_slash.tres" id="2_frames"]
+
+[node name="CaballeroSlash" type="Node2D"]
+script = ExtResource("1_slash")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 4
+scale = Vector2(0.64, 0.64)
+sprite_frames = ExtResource("2_frames")
+animation = &"slash"
+autoplay = "slash"

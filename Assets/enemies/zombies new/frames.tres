@@ -1,0 +1,402 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://bom7jgaawkpj4" path="res://Assets/enemies/zombies new/idle_0.png" id="t_idle_0"]
+[ext_resource type="Texture2D" uid="uid://bqmti4f71nukk" path="res://Assets/enemies/zombies new/idle_1.png" id="t_idle_1"]
+[ext_resource type="Texture2D" uid="uid://vmyusm4vno33" path="res://Assets/enemies/zombies new/idle_2.png" id="t_idle_2"]
+[ext_resource type="Texture2D" uid="uid://c7kgxtlwlmkay" path="res://Assets/enemies/zombies new/idle_3.png" id="t_idle_3"]
+[ext_resource type="Texture2D" uid="uid://cb2687xp4xebg" path="res://Assets/enemies/zombies new/idle_4.png" id="t_idle_4"]
+[ext_resource type="Texture2D" uid="uid://vp8s33e55d8v" path="res://Assets/enemies/zombies new/idle_5.png" id="t_idle_5"]
+[ext_resource type="Texture2D" uid="uid://cm818sdjhyqm" path="res://Assets/enemies/zombies new/idle_6.png" id="t_idle_6"]
+[ext_resource type="Texture2D" uid="uid://cj4dp6q666238" path="res://Assets/enemies/zombies new/idle_7.png" id="t_idle_7"]
+[ext_resource type="Texture2D" uid="uid://cgubqxfftmfi4" path="res://Assets/enemies/zombies new/idle_8.png" id="t_idle_8"]
+[ext_resource type="Texture2D" uid="uid://dvw8qj0j4j8ne" path="res://Assets/enemies/zombies new/idle_9.png" id="t_idle_9"]
+[ext_resource type="Texture2D" uid="uid://yv4xu1ifaw8s" path="res://Assets/enemies/zombies new/walk_0.png" id="t_walk_0"]
+[ext_resource type="Texture2D" uid="uid://g6oa2v301sd1" path="res://Assets/enemies/zombies new/walk_1.png" id="t_walk_1"]
+[ext_resource type="Texture2D" uid="uid://bgqjl4qlwk7es" path="res://Assets/enemies/zombies new/walk_2.png" id="t_walk_2"]
+[ext_resource type="Texture2D" uid="uid://cqyejggge2phl" path="res://Assets/enemies/zombies new/walk_3.png" id="t_walk_3"]
+[ext_resource type="Texture2D" uid="uid://17wf5blb300f" path="res://Assets/enemies/zombies new/walk_4.png" id="t_walk_4"]
+[ext_resource type="Texture2D" uid="uid://d3ced77fmd7g7" path="res://Assets/enemies/zombies new/walk_5.png" id="t_walk_5"]
+[ext_resource type="Texture2D" uid="uid://bgoptlmhtoe0m" path="res://Assets/enemies/zombies new/walk_6.png" id="t_walk_6"]
+[ext_resource type="Texture2D" uid="uid://chsl0ml2ddiqk" path="res://Assets/enemies/zombies new/walk_7.png" id="t_walk_7"]
+[ext_resource type="Texture2D" uid="uid://cu4dcwdun4acr" path="res://Assets/enemies/zombies new/walk_8.png" id="t_walk_8"]
+[ext_resource type="Texture2D" uid="uid://dtvsd1qvxmb4m" path="res://Assets/enemies/zombies new/walk_9.png" id="t_walk_9"]
+[ext_resource type="Texture2D" uid="uid://drxe3wysq3spa" path="res://Assets/enemies/zombies new/run_0.png" id="t_run_0"]
+[ext_resource type="Texture2D" uid="uid://dj1px7wc6on2t" path="res://Assets/enemies/zombies new/run_1.png" id="t_run_1"]
+[ext_resource type="Texture2D" uid="uid://bon38yely2qnq" path="res://Assets/enemies/zombies new/run_2.png" id="t_run_2"]
+[ext_resource type="Texture2D" uid="uid://0k413vvh7u7y" path="res://Assets/enemies/zombies new/run_3.png" id="t_run_3"]
+[ext_resource type="Texture2D" uid="uid://dwc08dyph7bej" path="res://Assets/enemies/zombies new/run_4.png" id="t_run_4"]
+[ext_resource type="Texture2D" uid="uid://1wy1iwex1fwe" path="res://Assets/enemies/zombies new/run_5.png" id="t_run_5"]
+[ext_resource type="Texture2D" uid="uid://dn1ntcpymkff3" path="res://Assets/enemies/zombies new/run_6.png" id="t_run_6"]
+[ext_resource type="Texture2D" uid="uid://tcjres52g70y" path="res://Assets/enemies/zombies new/run_7.png" id="t_run_7"]
+[ext_resource type="Texture2D" uid="uid://dlrp1i8tfpx57" path="res://Assets/enemies/zombies new/run_8.png" id="t_run_8"]
+[ext_resource type="Texture2D" uid="uid://dju3vyduyfxu4" path="res://Assets/enemies/zombies new/run_9.png" id="t_run_9"]
+[ext_resource type="Texture2D" uid="uid://8qo6phaydbng" path="res://Assets/enemies/zombies new/attack_0.png" id="t_attack_0"]
+[ext_resource type="Texture2D" uid="uid://sxnfcn4f6dp" path="res://Assets/enemies/zombies new/attack_1.png" id="t_attack_1"]
+[ext_resource type="Texture2D" uid="uid://bnv2sdgntv775" path="res://Assets/enemies/zombies new/attack_2.png" id="t_attack_2"]
+[ext_resource type="Texture2D" uid="uid://xeswvrgt2cr6" path="res://Assets/enemies/zombies new/attack_3.png" id="t_attack_3"]
+[ext_resource type="Texture2D" uid="uid://bg4ybaqnt1d30" path="res://Assets/enemies/zombies new/attack_4.png" id="t_attack_4"]
+[ext_resource type="Texture2D" uid="uid://dcbtq8ds5qj2o" path="res://Assets/enemies/zombies new/attack_5.png" id="t_attack_5"]
+[ext_resource type="Texture2D" uid="uid://daugwm68t1nq0" path="res://Assets/enemies/zombies new/attack_6.png" id="t_attack_6"]
+[ext_resource type="Texture2D" uid="uid://b5rihtw6ism8g" path="res://Assets/enemies/zombies new/attack_7.png" id="t_attack_7"]
+[ext_resource type="Texture2D" uid="uid://010j5e8aj4p8" path="res://Assets/enemies/zombies new/attack_8.png" id="t_attack_8"]
+[ext_resource type="Texture2D" uid="uid://b3ub8qm7jmr53" path="res://Assets/enemies/zombies new/hurt_0.png" id="t_hurt_0"]
+[ext_resource type="Texture2D" uid="uid://clwvmvaap14rq" path="res://Assets/enemies/zombies new/hurt_1.png" id="t_hurt_1"]
+[ext_resource type="Texture2D" uid="uid://ch1qyaaemrgtu" path="res://Assets/enemies/zombies new/hurt_2.png" id="t_hurt_2"]
+[ext_resource type="Texture2D" uid="uid://7k7sicat8d5m" path="res://Assets/enemies/zombies new/hurt_3.png" id="t_hurt_3"]
+[ext_resource type="Texture2D" uid="uid://dcw8meq78aaww" path="res://Assets/enemies/zombies new/hurt_4.png" id="t_hurt_4"]
+[ext_resource type="Texture2D" uid="uid://3m1w1v08hg8f" path="res://Assets/enemies/zombies new/hurt_5.png" id="t_hurt_5"]
+[ext_resource type="Texture2D" uid="uid://y7qq8c8xpdwx" path="res://Assets/enemies/zombies new/hurt_6.png" id="t_hurt_6"]
+[ext_resource type="Texture2D" uid="uid://drrn7x8y5wu0p" path="res://Assets/enemies/zombies new/hurt_7.png" id="t_hurt_7"]
+[ext_resource type="Texture2D" uid="uid://psd12kn8ji2n" path="res://Assets/enemies/zombies new/hurt_8.png" id="t_hurt_8"]
+[ext_resource type="Texture2D" uid="uid://bc320ul6u4kyp" path="res://Assets/enemies/zombies new/hurt_9.png" id="t_hurt_9"]
+[ext_resource type="Texture2D" uid="uid://7th1aknoe72i" path="res://Assets/enemies/zombies new/death_0.png" id="t_death_0"]
+[ext_resource type="Texture2D" uid="uid://c711ogx41uqie" path="res://Assets/enemies/zombies new/death_1.png" id="t_death_1"]
+[ext_resource type="Texture2D" uid="uid://jfkmlqvkdkru" path="res://Assets/enemies/zombies new/death_2.png" id="t_death_2"]
+[ext_resource type="Texture2D" uid="uid://dykefkhtli22s" path="res://Assets/enemies/zombies new/death_3.png" id="t_death_3"]
+[ext_resource type="Texture2D" uid="uid://pk48dp74jbgo" path="res://Assets/enemies/zombies new/death_4.png" id="t_death_4"]
+[ext_resource type="Texture2D" uid="uid://7v78oa86wp3b" path="res://Assets/enemies/zombies new/death_5.png" id="t_death_5"]
+[ext_resource type="Texture2D" uid="uid://c1ufnlubw0ijc" path="res://Assets/enemies/zombies new/death_6.png" id="t_death_6"]
+[ext_resource type="Texture2D" uid="uid://lubg7efgntyx" path="res://Assets/enemies/zombies new/death_7.png" id="t_death_7"]
+[ext_resource type="Texture2D" uid="uid://bdo2ko6333lpc" path="res://Assets/enemies/zombies new/death_8.png" id="t_death_8"]
+[ext_resource type="Texture2D" uid="uid://dsngpsd7tkv05" path="res://Assets/enemies/zombies new/defend_0.png" id="t_defend_0"]
+[ext_resource type="Texture2D" uid="uid://10ni0er2u40j" path="res://Assets/enemies/zombies new/defend_1.png" id="t_defend_1"]
+[ext_resource type="Texture2D" uid="uid://cqxyc7f23sp6a" path="res://Assets/enemies/zombies new/defend_2.png" id="t_defend_2"]
+[ext_resource type="Texture2D" uid="uid://4w1kp2fq6ikg" path="res://Assets/enemies/zombies new/defend_3.png" id="t_defend_3"]
+[ext_resource type="Texture2D" uid="uid://c6ciul7xg16sc" path="res://Assets/enemies/zombies new/defend_4.png" id="t_defend_4"]
+[ext_resource type="Texture2D" uid="uid://3jaulb2ac3b5" path="res://Assets/enemies/zombies new/jump_0.png" id="t_jump_0"]
+[ext_resource type="Texture2D" uid="uid://4ogsoggqmqj1" path="res://Assets/enemies/zombies new/jump_1.png" id="t_jump_1"]
+[ext_resource type="Texture2D" uid="uid://c7f2tqgudmp30" path="res://Assets/enemies/zombies new/jump_2.png" id="t_jump_2"]
+[ext_resource type="Texture2D" uid="uid://8qiexr0lnpgo" path="res://Assets/enemies/zombies new/jump_3.png" id="t_jump_3"]
+[ext_resource type="Texture2D" uid="uid://dh7uel4m15gr3" path="res://Assets/enemies/zombies new/jump_4.png" id="t_jump_4"]
+
+
+[resource]
+animations = [{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_8")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_9")
+}
+],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_8")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_9")
+}
+],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_8")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_9")
+}
+],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_8")
+}
+],
+"loop": false,
+"name": &"attack",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_8")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_9")
+}
+],
+"loop": false,
+"name": &"hurt",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_8")
+}
+],
+"loop": false,
+"name": &"death",
+"speed": 7.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_4")
+}
+],
+"loop": true,
+"name": &"defend",
+"speed": 6.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_4")
+}
+],
+"loop": false,
+"name": &"jump",
+"speed": 8.0
+}
+]

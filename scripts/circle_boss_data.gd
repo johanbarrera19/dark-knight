@@ -1,0 +1,132 @@
+extends RefCounted
+
+# Patrón: título, animación, tipo de impacto, distancias, preparación,
+# ventana activa, recuperación, daño y alcance del impacto.
+const ATTACKS := {
+	"requiem": ["Réquiem bajo la tierra", "cast", "spires", 90, 535, 0.95, 0.60, 1.10, 19, 3],
+	"verdict": ["La cola del verdugo", "slash", "sweep_back", 0, 158, 0.68, 0.78, 1.08, 20, 134],
+	"bloody_rain": ["Lluvia del tribunal", "cast", "rain", 60, 560, 1.06, 0.70, 1.22, 24, 4],
+	"pack": ["Acecho de la jauría", "jump", "leap", 72, 425, 0.53, 0.88, 1.00, 25, 97],
+	"pyre": ["Pira de los hambrientos", "howl", "spires", 0, 470, 0.98, 0.67, 1.20, 26, 4],
+	"judgement": ["Peso de la corona", "heavy", "sweep_back", 0, 170, 0.82, 1.0, 1.26, 28, 145],
+	"tribute": ["Tributo incandescente", "cast", "rain", 0, 565, 1.17, 0.80, 1.32, 26, 5],
+	"seat": ["Espinas del trono", "heavy", "spires", 55, 560, 1.00, 0.75, 1.19, 27, 5],
+	"harrow": ["Siega espectral","slash","skirmish",140,435,0.68,0.65,0.91,17,104],
+	"fetters": ["Cadenas del tribunal","cast","skirmish",145,440,0.78,0.66,0.87,19,194],
+	"wildfire": ["Carrera de las tres fauces","howl","skirmish",124,430,0.72,0.72,0.93,20,108],
+	"goldrush": ["Marcha de la bóveda","heavy","skirmish",135,450,0.77,0.70,0.89,23,116],
+	"souls": ["Procesión de ánimas", "cast", "spirits", 0, 500, 0.8, 0.75, 0.87, 18, 2],
+	"veil": ["Velo de los muertos", "defend", "guard", 0, 145, 0.8, 0.75, 0.87, 18, 90],
+	"crossing": ["Las puertas del Aqueronte", "cast", "portals", 0, 500, 1.35, 0.75, 1.22, 24, 3],
+	"sentence": ["Tribunal de las nueve runas", "cast", "storm", 0, 500, 1.35, 0.75, 1.22, 24, 4],
+	"venom": ["Saliva de la peste", "cast", "venom", 0, 500, 0.8, 0.75, 0.87, 18, 2],
+	"night": ["Aliento del abismo", "howl", "night", 0, 500, 0.8, 0.75, 0.87, 18, 1],
+	"trinity": ["Las tres gargantas", "howl", "trinity", 0, 500, 1.35, 0.75, 1.22, 24, 3],
+	"coins": ["Diezmo de oro", "cast", "bolt", 0, 500, 0.8, 0.75, 0.87, 18, 3],
+	"bankrupt": ["La bóveda rota", "heavy", "vault", 0, 500, 1.35, 0.75, 1.22, 24, 4],
+
+	"sweep": ["Tajo horizontal", "slash", "melee", 0, 127, 0.53, 0.24, 0.72, 17, 105],
+	"cleave": ["Golpe vertical", "heavy", "melee", 0, 105, 0.64, 0.26, 0.79, 21, 72],
+	"charge": ["Embestida", "dash", "dash", 88, 300, 0.66, 0.43, 0.76, 19, 52],
+	"earth": ["Golpe contra el suelo", "heavy", "slam", 0, 290, 0.73, 0.30, 0.91, 18, 89],
+	"pair": ["Doble tajo", "slash", "combo", 0, 146, 0.61, 0.64, 0.79, 14, 105],
+	"shade": ["Onda del olvido", "heavy", "wave", 50, 340, 0.69, 0.29, 0.86, 18, 0],
+	"claws": ["Latigazo de la cola", "slash", "melee", 0, 110, 0.42, 0.23, 0.62, 18, 92],
+	"pounce": ["Ataque aéreo", "jump", "leap", 45, 282, 0.62, 0.78, 0.87, 22, 72],
+	"blood": ["Proyectiles de sangre", "cast", "bolt", 110, 420, 0.62, 0.32, 0.79, 19, 2],
+	"bloodstep": ["Paso de sombra", "dash", "dash", 78, 320, 0.47, 0.47, 0.70, 20, 50],
+	"bloodmark": ["Sigilos de sangre", "cast", "marks", 0, 420, 0.73, 0.66, 0.87, 18, 3],
+	"rake": ["Espiral de la cola", "slash", "combo", 0, 137, 0.49, 0.62, 0.77, 17, 102],
+	"fang": ["Mordida", "bite", "melee", 0, 130, 0.58, 0.27, 0.69, 21, 115],
+	"fangs": ["Mordida doble", "double", "combo", 0, 158, 0.66, 0.68, 0.86, 17, 128],
+	"three": ["Mordida de las tres cabezas", "triple", "triple", 0, 200, 0.75, 0.93, 1.0, 20, 139],
+	"paw": ["Zarpazo", "claw", "melee", 0, 137, 0.52, 0.28, 0.70, 22, 119],
+	"beast": ["Embestida de Cerbero", "dash", "dash", 96, 360, 0.66, 0.52, 0.89, 23, 75],
+	"leap": ["Salto ofensivo", "jump", "leap", 56, 330, 0.68, 0.82, 0.91, 25, 91],
+	"quake": ["Golpe de las fauces", "slam", "slam", 0, 214, 0.74, 0.32, 0.88, 22, 115],
+	"howl": ["Aullido infernal", "howl", "slam", 0, 290, 0.87, 0.40, 0.99, 25, 134],
+	"embers": ["Ascuas infernales", "cast", "bolt", 85, 470, 0.67, 0.49, 0.89, 21, 3],
+	"hellfire": ["Círculos infernales", "howl", "marks", 0, 455, 0.77, 0.65, 0.95, 24, 3],
+	"hammer": ["Martillazo vertical", "heavy", "melee", 0, 137, 0.68, 0.30, 0.85, 27, 105],
+	"royal": ["Barrido real", "slash", "melee", 0, 158, 0.60, 0.29, 0.81, 25, 139],
+	"chains": ["Cadenas malditas", "cast", "chains", 50, 355, 0.79, 0.34, 0.93, 23, 240],
+	"gold": ["Oro maldito", "cast", "marks", 0, 455, 0.77, 0.72, 0.94, 24, 3],
+	"rumble": ["Ondas de la corona", "heavy", "wave", 45, 450, 0.71, 0.67, 0.96, 23, 0],
+	"throne": ["Golpe contra el suelo", "heavy", "slam", 0, 245, 0.78, 0.35, 0.95, 27, 122],
+	"avarice": ["Doble martillazo", "slash", "combo", 0, 158, 0.63, 0.69, 0.92, 23, 124],
+	"champion": ["Parada del campeón", "cast", "guard", 0, 148, 0.31, 0.43, 0.61, 15, 94],
+	"bone": ["Círculo de huesos", "heavy", "slam", 0, 210, 0.70, 0.29, 0.81, 15, 86],
+}
+const KNIGHT := "res://Assets/BOSS/caballero_frames.tres"
+const ENEMY := {
+	"slash": "attack", "heavy": "attack", "windup": "defend", "cast": "defend",
+	"dash": "run", "intro": "idle", "recover": "idle",
+}
+const CIRCLES := [
+	{
+		"name": "Acheron, el guardián de las almas", "health": 700.0, "pace": 0.97,
+		"frames": "res://Assets/boses/acheron/frames.tres", "scale": 1.13, "offset": -62.0, "body": Vector2(50, 100),
+		"tint": Color("#a5afc9"), "effect": Color("#9a8ad7"),
+		"audio": "guardian", "energy": 68.0, "armor": 0.12, "spell_interval": 5.7, "charge_rate": 8.7, "recover_step": 0.06,
+		"thresholds": [0.56], "phases": [
+			["souls", "veil", "sweep", "cleave", "charge", "earth", "pair"],
+			["crossing", "requiem", "harrow", "souls", "veil", "pair", "shade", "cleave", "charge", "earth", "sweep"]],
+		"map": {},
+		"spawn": Vector2(82.3, 14), "trigger": 75.5, "bounds": Vector2(74.9, 85.0),
+	},
+	{
+		"name": "Minos, el juez de los condenados", "health": 1040.0, "pace": 1.03,
+		"frames": "res://Assets/boses/minos/frames.tres", "scale": 1.14, "offset": -62.0, "body": Vector2(51, 109),
+		"tint": Color.WHITE, "effect": Color("#e55773"),
+		"audio": "countess", "energy": 78.0, "armor": 0.19, "spell_interval": 5.2, "charge_rate": 9.4, "recover_step": 0.08,
+		"thresholds": [0.70, 0.35], "phases": [
+			["chains", "claws", "bloodstep", "blood", "pounce"],
+			["verdict", "chains", "rake", "pounce", "blood", "bloodmark"],
+			["sentence", "bloody_rain", "fetters", "rake", "verdict", "pounce", "bloodstep", "blood"]],
+		"map": {},
+		"spawn": Vector2(90.8, 14), "trigger": 84.1, "bounds": Vector2(83.4, 93.0),
+	},
+	{
+		"name": "Cerbero, el devorador eterno", "health": 1490.0, "pace": 1.03,
+		"frames": "res://Assets/boses/cerbero/frames.tres", "scale": 1.22, "offset": -62.0, "body": Vector2(119, 91),
+		"tint": Color.WHITE, "effect": Color("#ff594e"),
+		"audio": "cerberus", "energy": 88.0, "armor": 0.25, "spell_interval": 4.8, "charge_rate": 10.3, "recover_step": 0.10,
+		"thresholds": [0.70, 0.35], "phases": [
+			["fang", "beast", "paw", "fangs", "leap", "quake"],
+			["venom", "pack", "night", "embers", "fangs", "hellfire", "leap", "quake", "beast"],
+			["trinity", "pyre", "wildfire", "night", "venom", "three", "howl", "beast", "hellfire", "fangs", "embers", "leap"]],
+		"map": {},
+		"spawn": Vector2(97.8, 15), "trigger": 91.1, "bounds": Vector2(90.7, 102.0),
+	},
+	{
+		"name": "Plutón, el señor de la codicia", "health": 2070.0, "pace": 1.11,
+		"frames": "res://Assets/boses/pluton/frames.tres", "scale": 1.12, "offset": -62.0, "body": Vector2(65, 116),
+		"tint": Color.WHITE, "effect": Color("#ecbc65"),
+		"audio": "king", "energy": 98.0, "armor": 0.31, "spell_interval": 4.4, "charge_rate": 11.2, "recover_step": 0.12,
+		"thresholds": [0.70, 0.35], "phases": [
+			["coins", "champion", "hammer", "chains", "royal", "rumble", "gold", "throne"],
+			["judgement", "seat", "champion", "hammer", "avarice", "coins", "rumble", "throne"],
+			["bankrupt", "tribute", "goldrush", "judgement", "seat", "champion", "coins", "avarice", "rumble", "royal", "chains", "throne"]],
+		"map": {},
+		"spawn": Vector2(103.5, 15), "trigger": 97.8, "bounds": Vector2(96.8, 112.0),
+	},
+]
+const MINIBOSSES := {
+	0: {
+		"name": "Campeón del Osario", "health": 125.0, "pace": 0.91,
+		"frames": "res://Assets/enemies/esqueletos new/frames.tres", "scale": 0.65, "offset": -112.0,
+		"body": Vector2(30, 65), "tint": Color("#b7b1ab"), "effect": Color("#cccfac"),
+		"thresholds": [0.48], "phases": [["champion", "bone", "sweep"], ["champion", "pair", "bone"]],
+		"map": ENEMY, "spawn": Vector2(176, 0), "bounds": Vector2(111, 216),
+	},
+	2: {
+		"name": "Alfa del Relicario", "health": 164.0, "pace": 1.0,
+		"frames": "res://Assets/enemies/hombres lobo new/frames.tres", "scale": 0.74, "offset": -112.0,
+		"body": Vector2(44, 74), "tint": Color("#c59187"), "effect": Color("#dc6d52"),
+		"thresholds": [0.45], "phases": [["beast", "fang", "paw"], ["howl", "fangs", "beast"]],
+		"map": {"bite": "attack", "double": "attack", "claw": "attack", "howl": "defend", "windup": "defend", "dash": "run", "intro": "defend", "recover": "idle"},
+		"spawn": Vector2(171, 0), "bounds": Vector2(134, 216),
+	},
+}
+
+

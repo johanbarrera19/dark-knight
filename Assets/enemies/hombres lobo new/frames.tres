@@ -1,0 +1,341 @@
+[gd_resource type="SpriteFrames" load_steps=58 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_0.png" id="t_idle_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_1.png" id="t_idle_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_2.png" id="t_idle_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_3.png" id="t_idle_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_4.png" id="t_idle_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_5.png" id="t_idle_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_6.png" id="t_idle_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/idle_7.png" id="t_idle_7"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_0.png" id="t_walk_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_1.png" id="t_walk_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_2.png" id="t_walk_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_3.png" id="t_walk_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_4.png" id="t_walk_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_5.png" id="t_walk_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_6.png" id="t_walk_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/walk_7.png" id="t_walk_7"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_0.png" id="t_run_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_1.png" id="t_run_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_2.png" id="t_run_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_3.png" id="t_run_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_4.png" id="t_run_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_5.png" id="t_run_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/run_6.png" id="t_run_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_0.png" id="t_jump_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_1.png" id="t_jump_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_2.png" id="t_jump_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_3.png" id="t_jump_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_4.png" id="t_jump_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/jump_5.png" id="t_jump_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_0.png" id="t_attack_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_1.png" id="t_attack_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_2.png" id="t_attack_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_3.png" id="t_attack_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_4.png" id="t_attack_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_5.png" id="t_attack_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/attack_6.png" id="t_attack_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_0.png" id="t_hurt_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_1.png" id="t_hurt_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_2.png" id="t_hurt_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_3.png" id="t_hurt_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_4.png" id="t_hurt_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_5.png" id="t_hurt_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_6.png" id="t_hurt_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/hurt_7.png" id="t_hurt_7"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_0.png" id="t_death_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_1.png" id="t_death_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_2.png" id="t_death_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_3.png" id="t_death_3"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_4.png" id="t_death_4"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_5.png" id="t_death_5"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_6.png" id="t_death_6"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/death_7.png" id="t_death_7"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/defend_0.png" id="t_defend_0"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/defend_1.png" id="t_defend_1"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/defend_2.png" id="t_defend_2"]
+[ext_resource type="Texture2D" path="res://Assets/enemies/hombres lobo new/defend_3.png" id="t_defend_3"]
+
+[resource]
+animations = [{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_7")
+}
+],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_7")
+}
+],
+"loop": true,
+"name": &"walk",
+"speed": 9.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_6")
+}
+],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_5")
+}
+],
+"loop": false,
+"name": &"jump",
+"speed": 9.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_6")
+}
+],
+"loop": false,
+"name": &"attack",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_7")
+}
+],
+"loop": false,
+"name": &"hurt",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_7")
+}
+],
+"loop": false,
+"name": &"death",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_3")
+}
+],
+"loop": true,
+"name": &"defend",
+"speed": 7.0
+}
+]

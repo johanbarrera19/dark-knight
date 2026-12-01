@@ -1,0 +1,22 @@
+[gd_resource type="SpriteFrames" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/BOSS/caballero_slash_0.png" id="1_s0"]
+[ext_resource type="Texture2D" path="res://Assets/BOSS/caballero_slash_1.png" id="1_s1"]
+[ext_resource type="Texture2D" path="res://Assets/BOSS/caballero_slash_2.png" id="1_s2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_s0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_s1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_s2")
+}],
+"loop": false,
+"name": &"slash",
+"speed": 14.0
+}]

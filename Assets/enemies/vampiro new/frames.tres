@@ -1,0 +1,362 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://b12xbpyop0uum" path="res://Assets/enemies/vampiro new/idle_0.png" id="t_idle_0"]
+[ext_resource type="Texture2D" uid="uid://bqpq1ha58k81k" path="res://Assets/enemies/vampiro new/idle_1.png" id="t_idle_1"]
+[ext_resource type="Texture2D" uid="uid://dbmq2gujtbv75" path="res://Assets/enemies/vampiro new/idle_2.png" id="t_idle_2"]
+[ext_resource type="Texture2D" uid="uid://dhkcoanfviqw5" path="res://Assets/enemies/vampiro new/idle_3.png" id="t_idle_3"]
+[ext_resource type="Texture2D" uid="uid://br8iy0igcjbe1" path="res://Assets/enemies/vampiro new/idle_4.png" id="t_idle_4"]
+[ext_resource type="Texture2D" uid="uid://d34ji6gmoftas" path="res://Assets/enemies/vampiro new/idle_5.png" id="t_idle_5"]
+[ext_resource type="Texture2D" uid="uid://fad34gcudwib" path="res://Assets/enemies/vampiro new/idle_6.png" id="t_idle_6"]
+[ext_resource type="Texture2D" uid="uid://dve0ep4jptihy" path="res://Assets/enemies/vampiro new/idle_7.png" id="t_idle_7"]
+[ext_resource type="Texture2D" uid="uid://ow1stk8wrq6u" path="res://Assets/enemies/vampiro new/idle_8.png" id="t_idle_8"]
+[ext_resource type="Texture2D" uid="uid://x6ytcg2iqujq" path="res://Assets/enemies/vampiro new/walk_0.png" id="t_walk_0"]
+[ext_resource type="Texture2D" uid="uid://bqn70c1g5b13g" path="res://Assets/enemies/vampiro new/walk_1.png" id="t_walk_1"]
+[ext_resource type="Texture2D" uid="uid://b3pd11x6o0yxp" path="res://Assets/enemies/vampiro new/walk_2.png" id="t_walk_2"]
+[ext_resource type="Texture2D" uid="uid://blt0rsj1nx00d" path="res://Assets/enemies/vampiro new/walk_3.png" id="t_walk_3"]
+[ext_resource type="Texture2D" uid="uid://caf5fa8g58mkr" path="res://Assets/enemies/vampiro new/walk_4.png" id="t_walk_4"]
+[ext_resource type="Texture2D" uid="uid://bsr8d253mwjm4" path="res://Assets/enemies/vampiro new/walk_5.png" id="t_walk_5"]
+[ext_resource type="Texture2D" uid="uid://vjnm7o6miakq" path="res://Assets/enemies/vampiro new/walk_6.png" id="t_walk_6"]
+[ext_resource type="Texture2D" uid="uid://clfat14sfodof" path="res://Assets/enemies/vampiro new/walk_7.png" id="t_walk_7"]
+[ext_resource type="Texture2D" uid="uid://dxnm2fn4sxoy2" path="res://Assets/enemies/vampiro new/run_0.png" id="t_run_0"]
+[ext_resource type="Texture2D" uid="uid://s3ypgrxp85eu" path="res://Assets/enemies/vampiro new/run_1.png" id="t_run_1"]
+[ext_resource type="Texture2D" uid="uid://dnp560hy7dfsh" path="res://Assets/enemies/vampiro new/run_2.png" id="t_run_2"]
+[ext_resource type="Texture2D" uid="uid://ulfh4a5dogap" path="res://Assets/enemies/vampiro new/run_3.png" id="t_run_3"]
+[ext_resource type="Texture2D" uid="uid://cbj220xebwux1" path="res://Assets/enemies/vampiro new/run_4.png" id="t_run_4"]
+[ext_resource type="Texture2D" uid="uid://cvy43s8yh8x0c" path="res://Assets/enemies/vampiro new/run_5.png" id="t_run_5"]
+[ext_resource type="Texture2D" uid="uid://dfrld4ntikv11" path="res://Assets/enemies/vampiro new/run_6.png" id="t_run_6"]
+[ext_resource type="Texture2D" uid="uid://dlcqs6rjn1ojc" path="res://Assets/enemies/vampiro new/run_7.png" id="t_run_7"]
+[ext_resource type="Texture2D" uid="uid://c080gn7xjkgre" path="res://Assets/enemies/vampiro new/run_8.png" id="t_run_8"]
+[ext_resource type="Texture2D" uid="uid://sx7c84tobai" path="res://Assets/enemies/vampiro new/attack_0.png" id="t_attack_0"]
+[ext_resource type="Texture2D" uid="uid://huvdqobsjrmk" path="res://Assets/enemies/vampiro new/attack_1.png" id="t_attack_1"]
+[ext_resource type="Texture2D" uid="uid://rnavo1slfgyr" path="res://Assets/enemies/vampiro new/attack_2.png" id="t_attack_2"]
+[ext_resource type="Texture2D" uid="uid://jlmwi2dkhskr" path="res://Assets/enemies/vampiro new/attack_3.png" id="t_attack_3"]
+[ext_resource type="Texture2D" uid="uid://ds1yno4ple1ha" path="res://Assets/enemies/vampiro new/attack_4.png" id="t_attack_4"]
+[ext_resource type="Texture2D" uid="uid://uymvmnde7nlm" path="res://Assets/enemies/vampiro new/attack_5.png" id="t_attack_5"]
+[ext_resource type="Texture2D" uid="uid://d8f88s33wg62" path="res://Assets/enemies/vampiro new/attack_6.png" id="t_attack_6"]
+[ext_resource type="Texture2D" uid="uid://bbst72fqlr1u8" path="res://Assets/enemies/vampiro new/attack_7.png" id="t_attack_7"]
+[ext_resource type="Texture2D" uid="uid://ddg8fbawxcb1j" path="res://Assets/enemies/vampiro new/hurt_0.png" id="t_hurt_0"]
+[ext_resource type="Texture2D" uid="uid://oufvrppsduje" path="res://Assets/enemies/vampiro new/hurt_1.png" id="t_hurt_1"]
+[ext_resource type="Texture2D" uid="uid://cqxiqf8tx2u5i" path="res://Assets/enemies/vampiro new/hurt_2.png" id="t_hurt_2"]
+[ext_resource type="Texture2D" uid="uid://bjhm43l1oeic0" path="res://Assets/enemies/vampiro new/hurt_3.png" id="t_hurt_3"]
+[ext_resource type="Texture2D" uid="uid://bh0iu1v4404bo" path="res://Assets/enemies/vampiro new/hurt_4.png" id="t_hurt_4"]
+[ext_resource type="Texture2D" uid="uid://5xomg7iryh3d" path="res://Assets/enemies/vampiro new/hurt_5.png" id="t_hurt_5"]
+[ext_resource type="Texture2D" uid="uid://b86r1at3vtdm0" path="res://Assets/enemies/vampiro new/hurt_6.png" id="t_hurt_6"]
+[ext_resource type="Texture2D" uid="uid://wtg0tpukulk4" path="res://Assets/enemies/vampiro new/hurt_7.png" id="t_hurt_7"]
+[ext_resource type="Texture2D" uid="uid://qtqlxrde8idp" path="res://Assets/enemies/vampiro new/death_0.png" id="t_death_0"]
+[ext_resource type="Texture2D" uid="uid://bb5yc5dkxrpdt" path="res://Assets/enemies/vampiro new/death_1.png" id="t_death_1"]
+[ext_resource type="Texture2D" uid="uid://dqolq6e57vcls" path="res://Assets/enemies/vampiro new/death_2.png" id="t_death_2"]
+[ext_resource type="Texture2D" uid="uid://df5sx6h5yb05q" path="res://Assets/enemies/vampiro new/death_3.png" id="t_death_3"]
+[ext_resource type="Texture2D" uid="uid://bi71wphooiplx" path="res://Assets/enemies/vampiro new/death_4.png" id="t_death_4"]
+[ext_resource type="Texture2D" uid="uid://bufq3tre34gcp" path="res://Assets/enemies/vampiro new/death_5.png" id="t_death_5"]
+[ext_resource type="Texture2D" uid="uid://dtvur3x8mqr63" path="res://Assets/enemies/vampiro new/death_6.png" id="t_death_6"]
+[ext_resource type="Texture2D" uid="uid://neebkxjgjew5" path="res://Assets/enemies/vampiro new/death_7.png" id="t_death_7"]
+[ext_resource type="Texture2D" uid="uid://wrd8tjs1pvpg" path="res://Assets/enemies/vampiro new/death_8.png" id="t_death_8"]
+[ext_resource type="Texture2D" uid="uid://qnc0wyr3421u" path="res://Assets/enemies/vampiro new/defend_0.png" id="t_defend_0"]
+[ext_resource type="Texture2D" uid="uid://nbum3glgea3k" path="res://Assets/enemies/vampiro new/defend_1.png" id="t_defend_1"]
+[ext_resource type="Texture2D" uid="uid://bbs5v077jqsnj" path="res://Assets/enemies/vampiro new/defend_2.png" id="t_defend_2"]
+[ext_resource type="Texture2D" uid="uid://blfnru2xeswc6" path="res://Assets/enemies/vampiro new/defend_3.png" id="t_defend_3"]
+[ext_resource type="Texture2D" uid="uid://dcoecchfudonf" path="res://Assets/enemies/vampiro new/jump_0.png" id="t_jump_0"]
+[ext_resource type="Texture2D" uid="uid://c8oho80s4vbc0" path="res://Assets/enemies/vampiro new/jump_1.png" id="t_jump_1"]
+[ext_resource type="Texture2D" uid="uid://cwhwep3jo2tl1" path="res://Assets/enemies/vampiro new/jump_2.png" id="t_jump_2"]
+[ext_resource type="Texture2D" uid="uid://bv70imywkaqbc" path="res://Assets/enemies/vampiro new/jump_3.png" id="t_jump_3"]
+[ext_resource type="Texture2D" uid="uid://bek3d6duhpxfx" path="res://Assets/enemies/vampiro new/jump_4.png" id="t_jump_4"]
+
+
+[resource]
+animations = [{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_idle_8")
+}
+],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_walk_7")
+}
+],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_run_8")
+}
+],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_attack_7")
+}
+],
+"loop": false,
+"name": &"attack",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_hurt_7")
+}
+],
+"loop": false,
+"name": &"hurt",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_4")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_5")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_6")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_7")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_death_8")
+}
+],
+"loop": false,
+"name": &"death",
+"speed": 7.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_defend_3")
+}
+],
+"loop": true,
+"name": &"defend",
+"speed": 6.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_0")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_1")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_2")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_3")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("t_jump_4")
+}
+],
+"loop": false,
+"name": &"jump",
+"speed": 8.0
+}
+]

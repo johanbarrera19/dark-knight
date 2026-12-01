@@ -1,0 +1,18 @@
+[gd_resource type="SpriteFrames" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/BOSS/caballero_fireball_0.png" id="1_f0"]
+[ext_resource type="Texture2D" path="res://Assets/BOSS/caballero_fireball_1.png" id="1_f1"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_f1")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 12.0
+}]

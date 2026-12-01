@@ -1,0 +1,2315 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/boses/pluton/casts.png" id="casts"]
+
+[sub_resource type="AtlasTexture" id="cast_0"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_1"]
+atlas = ExtResource("casts")
+region = Rect2(112, 2, 108, 114)
+margin = Rect2(112, 41, 212, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.77, 41.89)
+
+[sub_resource type="AtlasTexture" id="cast_2"]
+atlas = ExtResource("casts")
+region = Rect2(224, 2, 113, 113)
+margin = Rect2(111, 43, 207, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.06, 46.09)
+
+[sub_resource type="AtlasTexture" id="cast_3"]
+atlas = ExtResource("casts")
+region = Rect2(341, 2, 116, 109)
+margin = Rect2(110, 45, 204, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.08, 42.67)
+
+[sub_resource type="AtlasTexture" id="cast_4"]
+atlas = ExtResource("casts")
+region = Rect2(461, 2, 118, 109)
+margin = Rect2(109, 45, 202, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(-1.59, 42.27)
+
+[sub_resource type="AtlasTexture" id="cast_5"]
+atlas = ExtResource("casts")
+region = Rect2(583, 2, 118, 110)
+margin = Rect2(113, 45, 202, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(2.12, 43.19)
+
+[sub_resource type="AtlasTexture" id="cast_6"]
+atlas = ExtResource("casts")
+region = Rect2(705, 2, 104, 110)
+margin = Rect2(135, 45, 216, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.52, -0.99)
+
+[sub_resource type="AtlasTexture" id="cast_7"]
+atlas = ExtResource("casts")
+region = Rect2(813, 2, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_8"]
+atlas = ExtResource("casts")
+region = Rect2(920, 2, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_9"]
+atlas = ExtResource("casts")
+region = Rect2(1027, 2, 116, 111)
+margin = Rect2(125, 44, 204, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(75.38, -29.44)
+
+[sub_resource type="AtlasTexture" id="cast_10"]
+atlas = ExtResource("casts")
+region = Rect2(1147, 2, 118, 112)
+margin = Rect2(119, 42, 202, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(70.67, -30.69)
+
+[sub_resource type="AtlasTexture" id="cast_11"]
+atlas = ExtResource("casts")
+region = Rect2(1269, 2, 117, 112)
+margin = Rect2(120, 42, 203, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.25, -30.59)
+
+[sub_resource type="AtlasTexture" id="cast_12"]
+atlas = ExtResource("casts")
+region = Rect2(1390, 2, 118, 111)
+margin = Rect2(120, 43, 202, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.56, -30.53)
+
+[sub_resource type="AtlasTexture" id="cast_13"]
+atlas = ExtResource("casts")
+region = Rect2(1512, 2, 119, 111)
+margin = Rect2(119, 43, 201, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.56, -30.53)
+
+[sub_resource type="AtlasTexture" id="cast_14"]
+atlas = ExtResource("casts")
+region = Rect2(1635, 2, 118, 112)
+margin = Rect2(119, 42, 202, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.25, -30.59)
+
+[sub_resource type="AtlasTexture" id="cast_15"]
+atlas = ExtResource("casts")
+region = Rect2(1757, 2, 118, 112)
+margin = Rect2(119, 42, 202, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(70.67, -30.69)
+
+[sub_resource type="AtlasTexture" id="cast_16"]
+atlas = ExtResource("casts")
+region = Rect2(1879, 2, 117, 112)
+margin = Rect2(119, 42, 203, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.89, -30.84)
+
+[sub_resource type="AtlasTexture" id="cast_17"]
+atlas = ExtResource("casts")
+region = Rect2(2, 122, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_18"]
+atlas = ExtResource("casts")
+region = Rect2(122, 122, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_19"]
+atlas = ExtResource("casts")
+region = Rect2(242, 122, 117, 111)
+margin = Rect2(117, 43, 203, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.95, -29.57)
+
+[sub_resource type="AtlasTexture" id="cast_20"]
+atlas = ExtResource("casts")
+region = Rect2(363, 122, 103, 113)
+margin = Rect2(113, 42, 217, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.30, 36.23)
+
+[sub_resource type="AtlasTexture" id="cast_21"]
+atlas = ExtResource("casts")
+region = Rect2(470, 122, 105, 113)
+margin = Rect2(111, 42, 215, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.31, 36.27)
+
+[sub_resource type="AtlasTexture" id="cast_22"]
+atlas = ExtResource("casts")
+region = Rect2(579, 122, 107, 114)
+margin = Rect2(111, 40, 213, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.47, 40.21)
+
+[sub_resource type="AtlasTexture" id="cast_23"]
+atlas = ExtResource("casts")
+region = Rect2(690, 122, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_24"]
+atlas = ExtResource("casts")
+region = Rect2(800, 122, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_25"]
+atlas = ExtResource("casts")
+region = Rect2(910, 122, 105, 114)
+margin = Rect2(113, 41, 215, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.82, 42.11)
+
+[sub_resource type="AtlasTexture" id="cast_26"]
+atlas = ExtResource("casts")
+region = Rect2(1019, 122, 105, 113)
+margin = Rect2(112, 44, 215, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.58, 39.90)
+
+[sub_resource type="AtlasTexture" id="cast_27"]
+atlas = ExtResource("casts")
+region = Rect2(1128, 122, 104, 109)
+margin = Rect2(112, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.41, 36.47)
+
+[sub_resource type="AtlasTexture" id="cast_28"]
+atlas = ExtResource("casts")
+region = Rect2(1236, 122, 104, 109)
+margin = Rect2(112, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.88, 36.35)
+
+[sub_resource type="AtlasTexture" id="cast_29"]
+atlas = ExtResource("casts")
+region = Rect2(1344, 122, 106, 109)
+margin = Rect2(114, 47, 214, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(12.49, 39.40)
+
+[sub_resource type="AtlasTexture" id="cast_30"]
+atlas = ExtResource("casts")
+region = Rect2(1454, 122, 104, 109)
+margin = Rect2(135, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.12, -0.64)
+
+[sub_resource type="AtlasTexture" id="cast_31"]
+atlas = ExtResource("casts")
+region = Rect2(1562, 122, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_32"]
+atlas = ExtResource("casts")
+region = Rect2(1669, 122, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_33"]
+atlas = ExtResource("casts")
+region = Rect2(1776, 122, 103, 109)
+margin = Rect2(138, 46, 217, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.40, -0.56)
+
+[sub_resource type="AtlasTexture" id="cast_34"]
+atlas = ExtResource("casts")
+region = Rect2(1883, 122, 102, 109)
+margin = Rect2(138, 46, 218, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.90, -0.19)
+
+[sub_resource type="AtlasTexture" id="cast_35"]
+atlas = ExtResource("casts")
+region = Rect2(2, 242, 102, 108)
+margin = Rect2(138, 47, 218, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.52, 0.09)
+
+[sub_resource type="AtlasTexture" id="cast_36"]
+atlas = ExtResource("casts")
+region = Rect2(108, 242, 102, 108)
+margin = Rect2(138, 47, 218, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.31, 0.24)
+
+[sub_resource type="AtlasTexture" id="cast_37"]
+atlas = ExtResource("casts")
+region = Rect2(214, 242, 103, 108)
+margin = Rect2(137, 47, 217, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.31, 0.24)
+
+[sub_resource type="AtlasTexture" id="cast_38"]
+atlas = ExtResource("casts")
+region = Rect2(321, 242, 103, 108)
+margin = Rect2(137, 47, 217, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.52, 0.09)
+
+[sub_resource type="AtlasTexture" id="cast_39"]
+atlas = ExtResource("casts")
+region = Rect2(428, 242, 103, 109)
+margin = Rect2(137, 46, 217, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.90, -0.19)
+
+[sub_resource type="AtlasTexture" id="cast_40"]
+atlas = ExtResource("casts")
+region = Rect2(535, 242, 104, 109)
+margin = Rect2(137, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.40, -0.56)
+
+[sub_resource type="AtlasTexture" id="cast_41"]
+atlas = ExtResource("casts")
+region = Rect2(643, 242, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_42"]
+atlas = ExtResource("casts")
+region = Rect2(750, 242, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_43"]
+atlas = ExtResource("casts")
+region = Rect2(857, 242, 103, 109)
+margin = Rect2(134, 46, 217, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.84, -1.01)
+
+[sub_resource type="AtlasTexture" id="cast_44"]
+atlas = ExtResource("casts")
+region = Rect2(964, 242, 117, 108)
+margin = Rect2(111, 46, 203, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(-0.88, 42.49)
+
+[sub_resource type="AtlasTexture" id="cast_45"]
+atlas = ExtResource("casts")
+region = Rect2(1085, 242, 117, 108)
+margin = Rect2(109, 46, 203, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.15, 43.40)
+
+[sub_resource type="AtlasTexture" id="cast_46"]
+atlas = ExtResource("casts")
+region = Rect2(1206, 242, 111, 112)
+margin = Rect2(111, 43, 209, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.22, 40.40)
+
+[sub_resource type="AtlasTexture" id="cast_47"]
+atlas = ExtResource("casts")
+region = Rect2(1321, 242, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_48"]
+atlas = ExtResource("casts")
+region = Rect2(1431, 242, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_49"]
+atlas = ExtResource("casts")
+region = Rect2(1541, 242, 109, 113)
+margin = Rect2(111, 42, 211, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.05, 42.04)
+
+[sub_resource type="AtlasTexture" id="cast_50"]
+atlas = ExtResource("casts")
+region = Rect2(1654, 242, 120, 93)
+margin = Rect2(103, 63, 200, 89)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.65, 52.30)
+
+[sub_resource type="AtlasTexture" id="cast_51"]
+atlas = ExtResource("casts")
+region = Rect2(1778, 242, 126, 88)
+margin = Rect2(99, 67, 194, 94)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.88, 53.05)
+
+[sub_resource type="AtlasTexture" id="cast_52"]
+atlas = ExtResource("casts")
+region = Rect2(1908, 242, 128, 88)
+margin = Rect2(98, 67, 192, 94)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.52, 52.69)
+
+[sub_resource type="AtlasTexture" id="cast_53"]
+atlas = ExtResource("casts")
+region = Rect2(2, 362, 129, 92)
+margin = Rect2(101, 63, 191, 90)
+filter_clip = true
+metadata/emission = PackedVector2Array(-3.88, 49.99)
+
+[sub_resource type="AtlasTexture" id="cast_54"]
+atlas = ExtResource("casts")
+region = Rect2(135, 362, 104, 107)
+margin = Rect2(135, 48, 216, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.34, 1.90)
+
+[sub_resource type="AtlasTexture" id="cast_55"]
+atlas = ExtResource("casts")
+region = Rect2(243, 362, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_56"]
+atlas = ExtResource("casts")
+region = Rect2(350, 362, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_57"]
+atlas = ExtResource("casts")
+region = Rect2(457, 362, 117, 110)
+margin = Rect2(125, 45, 203, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(75.97, -29.25)
+
+[sub_resource type="AtlasTexture" id="cast_58"]
+atlas = ExtResource("casts")
+region = Rect2(578, 362, 118, 111)
+margin = Rect2(120, 43, 202, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.75, -30.09)
+
+[sub_resource type="AtlasTexture" id="cast_59"]
+atlas = ExtResource("casts")
+region = Rect2(700, 362, 119, 111)
+margin = Rect2(120, 43, 201, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(72.71, -29.78)
+
+[sub_resource type="AtlasTexture" id="cast_60"]
+atlas = ExtResource("casts")
+region = Rect2(823, 362, 119, 110)
+margin = Rect2(120, 44, 201, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(73.22, -29.61)
+
+[sub_resource type="AtlasTexture" id="cast_61"]
+atlas = ExtResource("casts")
+region = Rect2(946, 362, 119, 110)
+margin = Rect2(120, 44, 201, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(73.22, -29.61)
+
+[sub_resource type="AtlasTexture" id="cast_62"]
+atlas = ExtResource("casts")
+region = Rect2(1069, 362, 120, 111)
+margin = Rect2(119, 43, 200, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(72.71, -29.78)
+
+[sub_resource type="AtlasTexture" id="cast_63"]
+atlas = ExtResource("casts")
+region = Rect2(1193, 362, 120, 111)
+margin = Rect2(118, 43, 200, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.75, -30.09)
+
+[sub_resource type="AtlasTexture" id="cast_64"]
+atlas = ExtResource("casts")
+region = Rect2(1317, 362, 118, 111)
+margin = Rect2(119, 43, 202, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(70.48, -30.51)
+
+[sub_resource type="AtlasTexture" id="cast_65"]
+atlas = ExtResource("casts")
+region = Rect2(1439, 362, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_66"]
+atlas = ExtResource("casts")
+region = Rect2(1559, 362, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_67"]
+atlas = ExtResource("casts")
+region = Rect2(1679, 362, 117, 110)
+margin = Rect2(123, 44, 203, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(73.57, -29.25)
+
+[sub_resource type="AtlasTexture" id="cast_68"]
+atlas = ExtResource("casts")
+region = Rect2(1800, 362, 104, 109)
+margin = Rect2(137, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.62, 0.28)
+
+[sub_resource type="AtlasTexture" id="cast_69"]
+atlas = ExtResource("casts")
+region = Rect2(1908, 362, 104, 109)
+margin = Rect2(137, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.62, -0.03)
+
+[sub_resource type="AtlasTexture" id="cast_70"]
+atlas = ExtResource("casts")
+region = Rect2(2, 478, 107, 113)
+margin = Rect2(116, 42, 213, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(10.98, 42.02)
+
+[sub_resource type="AtlasTexture" id="cast_71"]
+atlas = ExtResource("casts")
+region = Rect2(113, 478, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_72"]
+atlas = ExtResource("casts")
+region = Rect2(223, 478, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_73"]
+atlas = ExtResource("casts")
+region = Rect2(333, 478, 106, 113)
+margin = Rect2(115, 42, 214, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.19, 43.05)
+
+[sub_resource type="AtlasTexture" id="cast_74"]
+atlas = ExtResource("casts")
+region = Rect2(443, 478, 103, 111)
+margin = Rect2(134, 46, 217, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.67, 0.16)
+
+[sub_resource type="AtlasTexture" id="cast_75"]
+atlas = ExtResource("casts")
+region = Rect2(550, 478, 102, 107)
+margin = Rect2(138, 48, 218, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.39, 1.22)
+
+[sub_resource type="AtlasTexture" id="cast_76"]
+atlas = ExtResource("casts")
+region = Rect2(656, 478, 103, 106)
+margin = Rect2(137, 49, 217, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.39, 1.36)
+
+[sub_resource type="AtlasTexture" id="cast_77"]
+atlas = ExtResource("casts")
+region = Rect2(763, 478, 105, 109)
+margin = Rect2(132, 46, 215, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.67, 1.32)
+
+[sub_resource type="AtlasTexture" id="cast_78"]
+atlas = ExtResource("casts")
+region = Rect2(872, 478, 117, 110)
+margin = Rect2(120, 44, 203, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.18, -28.85)
+
+[sub_resource type="AtlasTexture" id="cast_79"]
+atlas = ExtResource("casts")
+region = Rect2(993, 478, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_80"]
+atlas = ExtResource("casts")
+region = Rect2(1113, 478, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_81"]
+atlas = ExtResource("casts")
+region = Rect2(1233, 478, 116, 111)
+margin = Rect2(119, 43, 204, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.36)
+
+[sub_resource type="AtlasTexture" id="cast_82"]
+atlas = ExtResource("casts")
+region = Rect2(1353, 478, 116, 111)
+margin = Rect2(119, 43, 204, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -29.79)
+
+[sub_resource type="AtlasTexture" id="cast_83"]
+atlas = ExtResource("casts")
+region = Rect2(1473, 478, 116, 110)
+margin = Rect2(120, 44, 204, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.61, -29.18)
+
+[sub_resource type="AtlasTexture" id="cast_84"]
+atlas = ExtResource("casts")
+region = Rect2(1593, 478, 115, 109)
+margin = Rect2(122, 45, 205, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.18, -28.49)
+
+[sub_resource type="AtlasTexture" id="cast_85"]
+atlas = ExtResource("casts")
+region = Rect2(1712, 478, 116, 108)
+margin = Rect2(123, 46, 204, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(73.33, -28.23)
+
+[sub_resource type="AtlasTexture" id="cast_86"]
+atlas = ExtResource("casts")
+region = Rect2(1832, 478, 104, 110)
+margin = Rect2(133, 45, 216, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.67, 0.63)
+
+[sub_resource type="AtlasTexture" id="cast_87"]
+atlas = ExtResource("casts")
+region = Rect2(1940, 478, 104, 110)
+margin = Rect2(135, 45, 216, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.82, 0.28)
+
+[sub_resource type="AtlasTexture" id="cast_88"]
+atlas = ExtResource("casts")
+region = Rect2(2, 598, 103, 110)
+margin = Rect2(137, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.39, -0.40)
+
+[sub_resource type="AtlasTexture" id="cast_89"]
+atlas = ExtResource("casts")
+region = Rect2(109, 598, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_90"]
+atlas = ExtResource("casts")
+region = Rect2(216, 598, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_91"]
+atlas = ExtResource("casts")
+region = Rect2(323, 598, 103, 106)
+margin = Rect2(134, 50, 217, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.13, 3.56)
+
+[sub_resource type="AtlasTexture" id="cast_92"]
+atlas = ExtResource("casts")
+region = Rect2(430, 598, 127, 89)
+margin = Rect2(100, 66, 193, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.79, 52.19)
+
+[sub_resource type="AtlasTexture" id="cast_93"]
+atlas = ExtResource("casts")
+region = Rect2(561, 598, 126, 89)
+margin = Rect2(99, 66, 194, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.64, 52.92)
+
+[sub_resource type="AtlasTexture" id="cast_94"]
+atlas = ExtResource("casts")
+region = Rect2(691, 598, 113, 111)
+margin = Rect2(108, 44, 207, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(10.83, 40.40)
+
+[sub_resource type="AtlasTexture" id="cast_95"]
+atlas = ExtResource("casts")
+region = Rect2(808, 598, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_96"]
+atlas = ExtResource("casts")
+region = Rect2(918, 598, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_97"]
+atlas = ExtResource("casts")
+region = Rect2(1028, 598, 105, 114)
+margin = Rect2(113, 41, 215, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.55, 42.11)
+
+[sub_resource type="AtlasTexture" id="cast_98"]
+atlas = ExtResource("casts")
+region = Rect2(1137, 598, 104, 113)
+margin = Rect2(112, 44, 216, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.07, 39.89)
+
+[sub_resource type="AtlasTexture" id="cast_99"]
+atlas = ExtResource("casts")
+region = Rect2(1245, 598, 103, 109)
+margin = Rect2(112, 46, 217, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.65, 36.45)
+
+[sub_resource type="AtlasTexture" id="cast_100"]
+atlas = ExtResource("casts")
+region = Rect2(1352, 598, 105, 109)
+margin = Rect2(109, 46, 215, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.86, 36.14)
+
+[sub_resource type="AtlasTexture" id="cast_101"]
+atlas = ExtResource("casts")
+region = Rect2(1461, 598, 106, 108)
+margin = Rect2(105, 47, 214, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(3.15, 37.66)
+
+[sub_resource type="AtlasTexture" id="cast_102"]
+atlas = ExtResource("casts")
+region = Rect2(1571, 598, 119, 132)
+margin = Rect2(72, 23, 201, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-46.86, -60.39)
+
+[sub_resource type="AtlasTexture" id="cast_103"]
+atlas = ExtResource("casts")
+region = Rect2(1694, 598, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_104"]
+atlas = ExtResource("casts")
+region = Rect2(1817, 598, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_105"]
+atlas = ExtResource("casts")
+region = Rect2(2, 736, 155, 102)
+margin = Rect2(66, 53, 165, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.87, 37.82)
+
+[sub_resource type="AtlasTexture" id="cast_106"]
+atlas = ExtResource("casts")
+region = Rect2(161, 736, 155, 96)
+margin = Rect2(65, 59, 165, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.81, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_107"]
+atlas = ExtResource("casts")
+region = Rect2(320, 736, 117, 129)
+margin = Rect2(69, 26, 203, 53)
+filter_clip = true
+metadata/emission = PackedVector2Array(-37.61, -57.95)
+
+[sub_resource type="AtlasTexture" id="cast_108"]
+atlas = ExtResource("casts")
+region = Rect2(441, 736, 121, 132)
+margin = Rect2(71, 23, 199, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-42.09, -59.83)
+
+[sub_resource type="AtlasTexture" id="cast_109"]
+atlas = ExtResource("casts")
+region = Rect2(566, 736, 119, 130)
+margin = Rect2(70, 25, 201, 52)
+filter_clip = true
+metadata/emission = PackedVector2Array(-39.39, -58.70)
+
+[sub_resource type="AtlasTexture" id="cast_110"]
+atlas = ExtResource("casts")
+region = Rect2(689, 736, 154, 98)
+margin = Rect2(67, 57, 166, 84)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.46, 38.23)
+
+[sub_resource type="AtlasTexture" id="cast_111"]
+atlas = ExtResource("casts")
+region = Rect2(847, 736, 155, 96)
+margin = Rect2(65, 59, 165, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.81, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_112"]
+atlas = ExtResource("casts")
+region = Rect2(1006, 736, 156, 96)
+margin = Rect2(64, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.43, 38.16)
+
+[sub_resource type="AtlasTexture" id="cast_113"]
+atlas = ExtResource("casts")
+region = Rect2(1166, 736, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_114"]
+atlas = ExtResource("casts")
+region = Rect2(1326, 736, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_115"]
+atlas = ExtResource("casts")
+region = Rect2(1486, 736, 155, 95)
+margin = Rect2(67, 62, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.50, 38.22)
+
+[sub_resource type="AtlasTexture" id="cast_116"]
+atlas = ExtResource("casts")
+region = Rect2(1645, 736, 128, 89)
+margin = Rect2(98, 66, 192, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.94, 51.98)
+
+[sub_resource type="AtlasTexture" id="cast_117"]
+atlas = ExtResource("casts")
+region = Rect2(1777, 736, 127, 89)
+margin = Rect2(99, 66, 193, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.54, 52.92)
+
+[sub_resource type="AtlasTexture" id="cast_118"]
+atlas = ExtResource("casts")
+region = Rect2(1908, 736, 114, 111)
+margin = Rect2(108, 44, 206, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(11.02, 40.40)
+
+[sub_resource type="AtlasTexture" id="cast_119"]
+atlas = ExtResource("casts")
+region = Rect2(2, 872, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_120"]
+atlas = ExtResource("casts")
+region = Rect2(112, 872, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_121"]
+atlas = ExtResource("casts")
+region = Rect2(222, 872, 109, 111)
+margin = Rect2(111, 44, 211, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.08, 42.26)
+
+[sub_resource type="AtlasTexture" id="cast_122"]
+atlas = ExtResource("casts")
+region = Rect2(335, 872, 120, 91)
+margin = Rect2(103, 65, 200, 91)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.61, 52.47)
+
+[sub_resource type="AtlasTexture" id="cast_123"]
+atlas = ExtResource("casts")
+region = Rect2(459, 872, 125, 86)
+margin = Rect2(100, 69, 195, 96)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.83, 53.23)
+
+[sub_resource type="AtlasTexture" id="cast_124"]
+atlas = ExtResource("casts")
+region = Rect2(588, 872, 128, 86)
+margin = Rect2(97, 69, 192, 96)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.71, 52.79)
+
+[sub_resource type="AtlasTexture" id="cast_125"]
+atlas = ExtResource("casts")
+region = Rect2(720, 872, 128, 89)
+margin = Rect2(93, 67, 192, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-12.64, 49.36)
+
+[sub_resource type="AtlasTexture" id="cast_126"]
+atlas = ExtResource("casts")
+region = Rect2(852, 872, 119, 132)
+margin = Rect2(72, 24, 201, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-47.62, -59.28)
+
+[sub_resource type="AtlasTexture" id="cast_127"]
+atlas = ExtResource("casts")
+region = Rect2(975, 872, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_128"]
+atlas = ExtResource("casts")
+region = Rect2(1098, 872, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_129"]
+atlas = ExtResource("casts")
+region = Rect2(1221, 872, 155, 101)
+margin = Rect2(66, 54, 165, 81)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.73, 37.90)
+
+[sub_resource type="AtlasTexture" id="cast_130"]
+atlas = ExtResource("casts")
+region = Rect2(1380, 872, 156, 95)
+margin = Rect2(64, 60, 164, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.54, 38.44)
+
+[sub_resource type="AtlasTexture" id="cast_131"]
+atlas = ExtResource("casts")
+region = Rect2(1540, 872, 156, 94)
+margin = Rect2(65, 61, 164, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.21, 38.57)
+
+[sub_resource type="AtlasTexture" id="cast_132"]
+atlas = ExtResource("casts")
+region = Rect2(1700, 872, 155, 93)
+margin = Rect2(67, 63, 165, 89)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.66, 38.65)
+
+[sub_resource type="AtlasTexture" id="cast_133"]
+atlas = ExtResource("casts")
+region = Rect2(1859, 872, 155, 94)
+margin = Rect2(69, 64, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.51, 38.63)
+
+[sub_resource type="AtlasTexture" id="cast_134"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1010, 130, 90)
+margin = Rect2(94, 64, 190, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-12.10, 49.04)
+
+[sub_resource type="AtlasTexture" id="cast_135"]
+atlas = ExtResource("casts")
+region = Rect2(136, 1010, 130, 90)
+margin = Rect2(95, 65, 190, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-10.07, 51.05)
+
+[sub_resource type="AtlasTexture" id="cast_136"]
+atlas = ExtResource("casts")
+region = Rect2(270, 1010, 129, 89)
+margin = Rect2(97, 66, 191, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.55, 52.50)
+
+[sub_resource type="AtlasTexture" id="cast_137"]
+atlas = ExtResource("casts")
+region = Rect2(403, 1010, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_138"]
+atlas = ExtResource("casts")
+region = Rect2(535, 1010, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_139"]
+atlas = ExtResource("casts")
+region = Rect2(667, 1010, 127, 92)
+margin = Rect2(103, 63, 193, 90)
+filter_clip = true
+metadata/emission = PackedVector2Array(-4.01, 50.24)
+
+[sub_resource type="AtlasTexture" id="cast_140"]
+atlas = ExtResource("casts")
+region = Rect2(798, 1010, 103, 106)
+margin = Rect2(137, 49, 217, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.44, 1.88)
+
+[sub_resource type="AtlasTexture" id="cast_141"]
+atlas = ExtResource("casts")
+region = Rect2(905, 1010, 103, 108)
+margin = Rect2(137, 47, 217, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.45, 0.82)
+
+[sub_resource type="AtlasTexture" id="cast_142"]
+atlas = ExtResource("casts")
+region = Rect2(1012, 1010, 108, 112)
+margin = Rect2(115, 43, 212, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(10.94, 42.19)
+
+[sub_resource type="AtlasTexture" id="cast_143"]
+atlas = ExtResource("casts")
+region = Rect2(1124, 1010, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_144"]
+atlas = ExtResource("casts")
+region = Rect2(1234, 1010, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_145"]
+atlas = ExtResource("casts")
+region = Rect2(1344, 1010, 111, 111)
+margin = Rect2(110, 44, 209, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.70, 41.50)
+
+[sub_resource type="AtlasTexture" id="cast_146"]
+atlas = ExtResource("casts")
+region = Rect2(1459, 1010, 122, 90)
+margin = Rect2(102, 65, 198, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.15, 52.68)
+
+[sub_resource type="AtlasTexture" id="cast_147"]
+atlas = ExtResource("casts")
+region = Rect2(1585, 1010, 127, 86)
+margin = Rect2(99, 69, 193, 96)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.06, 53.30)
+
+[sub_resource type="AtlasTexture" id="cast_148"]
+atlas = ExtResource("casts")
+region = Rect2(1716, 1010, 126, 88)
+margin = Rect2(102, 67, 194, 94)
+filter_clip = true
+metadata/emission = PackedVector2Array(-5.28, 51.20)
+
+[sub_resource type="AtlasTexture" id="cast_149"]
+atlas = ExtResource("casts")
+region = Rect2(1846, 1010, 102, 103)
+margin = Rect2(135, 53, 218, 79)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.70, 4.95)
+
+[sub_resource type="AtlasTexture" id="cast_150"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1130, 104, 105)
+margin = Rect2(136, 50, 216, 77)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.66, 1.87)
+
+[sub_resource type="AtlasTexture" id="cast_151"]
+atlas = ExtResource("casts")
+region = Rect2(110, 1130, 106, 106)
+margin = Rect2(134, 49, 214, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.84, 0.01)
+
+[sub_resource type="AtlasTexture" id="cast_152"]
+atlas = ExtResource("casts")
+region = Rect2(220, 1130, 120, 135)
+margin = Rect2(72, 20, 200, 47)
+filter_clip = true
+metadata/emission = PackedVector2Array(-49.78, -62.38)
+
+[sub_resource type="AtlasTexture" id="cast_153"]
+atlas = ExtResource("casts")
+region = Rect2(344, 1130, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_154"]
+atlas = ExtResource("casts")
+region = Rect2(467, 1130, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_155"]
+atlas = ExtResource("casts")
+region = Rect2(590, 1130, 155, 102)
+margin = Rect2(66, 53, 165, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.85, 37.85)
+
+[sub_resource type="AtlasTexture" id="cast_156"]
+atlas = ExtResource("casts")
+region = Rect2(749, 1130, 155, 95)
+margin = Rect2(65, 60, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.79, 38.37)
+
+[sub_resource type="AtlasTexture" id="cast_157"]
+atlas = ExtResource("casts")
+region = Rect2(908, 1130, 155, 95)
+margin = Rect2(66, 60, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.11, 38.52)
+
+[sub_resource type="AtlasTexture" id="cast_158"]
+atlas = ExtResource("casts")
+region = Rect2(1067, 1130, 155, 94)
+margin = Rect2(66, 61, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.27, 38.60)
+
+[sub_resource type="AtlasTexture" id="cast_159"]
+atlas = ExtResource("casts")
+region = Rect2(1226, 1130, 155, 94)
+margin = Rect2(67, 61, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.39, 38.65)
+
+[sub_resource type="AtlasTexture" id="cast_160"]
+atlas = ExtResource("casts")
+region = Rect2(1385, 1130, 155, 94)
+margin = Rect2(67, 61, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.39, 38.65)
+
+[sub_resource type="AtlasTexture" id="cast_161"]
+atlas = ExtResource("casts")
+region = Rect2(1544, 1130, 155, 94)
+margin = Rect2(66, 61, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.27, 38.60)
+
+[sub_resource type="AtlasTexture" id="cast_162"]
+atlas = ExtResource("casts")
+region = Rect2(1703, 1130, 155, 95)
+margin = Rect2(66, 60, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.11, 38.52)
+
+[sub_resource type="AtlasTexture" id="cast_163"]
+atlas = ExtResource("casts")
+region = Rect2(1862, 1130, 155, 95)
+margin = Rect2(65, 60, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.79, 38.37)
+
+[sub_resource type="AtlasTexture" id="cast_164"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1269, 156, 96)
+margin = Rect2(64, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.41, 38.19)
+
+[sub_resource type="AtlasTexture" id="cast_165"]
+atlas = ExtResource("casts")
+region = Rect2(162, 1269, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_166"]
+atlas = ExtResource("casts")
+region = Rect2(322, 1269, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_167"]
+atlas = ExtResource("casts")
+region = Rect2(482, 1269, 155, 95)
+margin = Rect2(66, 61, 165, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.03, 38.27)
+
+[sub_resource type="AtlasTexture" id="cast_168"]
+atlas = ExtResource("casts")
+region = Rect2(641, 1269, 128, 90)
+margin = Rect2(95, 64, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-11.90, 48.81)
+
+[sub_resource type="AtlasTexture" id="cast_169"]
+atlas = ExtResource("casts")
+region = Rect2(773, 1269, 127, 88)
+margin = Rect2(99, 67, 193, 94)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.39, 52.56)
+
+[sub_resource type="AtlasTexture" id="cast_170"]
+atlas = ExtResource("casts")
+region = Rect2(904, 1269, 127, 88)
+margin = Rect2(99, 67, 193, 94)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.68, 53.09)
+
+[sub_resource type="AtlasTexture" id="cast_171"]
+atlas = ExtResource("casts")
+region = Rect2(1035, 1269, 123, 93)
+margin = Rect2(101, 63, 197, 89)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.56, 52.39)
+
+[sub_resource type="AtlasTexture" id="cast_172"]
+atlas = ExtResource("casts")
+region = Rect2(1162, 1269, 112, 112)
+margin = Rect2(109, 43, 208, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.27, 42.09)
+
+[sub_resource type="AtlasTexture" id="cast_173"]
+atlas = ExtResource("casts")
+region = Rect2(1278, 1269, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_174"]
+atlas = ExtResource("casts")
+region = Rect2(1388, 1269, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_175"]
+atlas = ExtResource("casts")
+region = Rect2(1498, 1269, 111, 113)
+margin = Rect2(110, 42, 209, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.86, 41.21)
+
+[sub_resource type="AtlasTexture" id="cast_176"]
+atlas = ExtResource("casts")
+region = Rect2(1613, 1269, 122, 92)
+margin = Rect2(102, 63, 198, 90)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.02, 52.47)
+
+[sub_resource type="AtlasTexture" id="cast_177"]
+atlas = ExtResource("casts")
+region = Rect2(1739, 1269, 127, 89)
+margin = Rect2(99, 66, 193, 93)
+filter_clip = true
+metadata/emission = PackedVector2Array(-7.92, 53.02)
+
+[sub_resource type="AtlasTexture" id="cast_178"]
+atlas = ExtResource("casts")
+region = Rect2(1870, 1269, 127, 92)
+margin = Rect2(102, 63, 193, 90)
+filter_clip = true
+metadata/emission = PackedVector2Array(-5.07, 50.79)
+
+[sub_resource type="AtlasTexture" id="cast_179"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1389, 103, 107)
+margin = Rect2(135, 49, 217, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.15, 2.40)
+
+[sub_resource type="AtlasTexture" id="cast_180"]
+atlas = ExtResource("casts")
+region = Rect2(109, 1389, 104, 109)
+margin = Rect2(137, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -0.50)
+
+[sub_resource type="AtlasTexture" id="cast_181"]
+atlas = ExtResource("casts")
+region = Rect2(217, 1389, 105, 111)
+margin = Rect2(133, 44, 215, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.15, -0.18)
+
+[sub_resource type="AtlasTexture" id="cast_182"]
+atlas = ExtResource("casts")
+region = Rect2(326, 1389, 117, 111)
+margin = Rect2(121, 43, 203, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.85, -29.77)
+
+[sub_resource type="AtlasTexture" id="cast_183"]
+atlas = ExtResource("casts")
+region = Rect2(447, 1389, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_184"]
+atlas = ExtResource("casts")
+region = Rect2(567, 1389, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_185"]
+atlas = ExtResource("casts")
+region = Rect2(687, 1389, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.87)
+
+[sub_resource type="AtlasTexture" id="cast_186"]
+atlas = ExtResource("casts")
+region = Rect2(807, 1389, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.74)
+
+[sub_resource type="AtlasTexture" id="cast_187"]
+atlas = ExtResource("casts")
+region = Rect2(927, 1389, 115, 112)
+margin = Rect2(120, 42, 205, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.64)
+
+[sub_resource type="AtlasTexture" id="cast_188"]
+atlas = ExtResource("casts")
+region = Rect2(1046, 1389, 115, 111)
+margin = Rect2(120, 43, 205, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.57)
+
+[sub_resource type="AtlasTexture" id="cast_189"]
+atlas = ExtResource("casts")
+region = Rect2(1165, 1389, 115, 111)
+margin = Rect2(120, 43, 205, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.53)
+
+[sub_resource type="AtlasTexture" id="cast_190"]
+atlas = ExtResource("casts")
+region = Rect2(1284, 1389, 116, 111)
+margin = Rect2(119, 43, 204, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.53)
+
+[sub_resource type="AtlasTexture" id="cast_191"]
+atlas = ExtResource("casts")
+region = Rect2(1404, 1389, 117, 111)
+margin = Rect2(118, 43, 203, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.57)
+
+[sub_resource type="AtlasTexture" id="cast_192"]
+atlas = ExtResource("casts")
+region = Rect2(1525, 1389, 118, 112)
+margin = Rect2(117, 42, 202, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.64)
+
+[sub_resource type="AtlasTexture" id="cast_193"]
+atlas = ExtResource("casts")
+region = Rect2(1647, 1389, 117, 112)
+margin = Rect2(118, 42, 203, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.74)
+
+[sub_resource type="AtlasTexture" id="cast_194"]
+atlas = ExtResource("casts")
+region = Rect2(1768, 1389, 117, 112)
+margin = Rect2(118, 42, 203, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -30.87)
+
+[sub_resource type="AtlasTexture" id="cast_195"]
+atlas = ExtResource("casts")
+region = Rect2(1889, 1389, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_196"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1505, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_197"]
+atlas = ExtResource("casts")
+region = Rect2(122, 1505, 116, 111)
+margin = Rect2(121, 43, 204, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(71.18, -30.03)
+
+[sub_resource type="AtlasTexture" id="cast_198"]
+atlas = ExtResource("casts")
+region = Rect2(242, 1505, 103, 111)
+margin = Rect2(134, 44, 217, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.67, -0.29)
+
+[sub_resource type="AtlasTexture" id="cast_199"]
+atlas = ExtResource("casts")
+region = Rect2(349, 1505, 102, 110)
+margin = Rect2(138, 45, 218, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.39, -0.53)
+
+[sub_resource type="AtlasTexture" id="cast_200"]
+atlas = ExtResource("casts")
+region = Rect2(455, 1505, 103, 110)
+margin = Rect2(137, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.39, -0.70)
+
+[sub_resource type="AtlasTexture" id="cast_201"]
+atlas = ExtResource("casts")
+region = Rect2(562, 1505, 105, 114)
+margin = Rect2(132, 43, 215, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.67, -1.75)
+
+[sub_resource type="AtlasTexture" id="cast_202"]
+atlas = ExtResource("casts")
+region = Rect2(671, 1505, 107, 114)
+margin = Rect2(114, 41, 213, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.14, 42.83)
+
+[sub_resource type="AtlasTexture" id="cast_203"]
+atlas = ExtResource("casts")
+region = Rect2(782, 1505, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_204"]
+atlas = ExtResource("casts")
+region = Rect2(892, 1505, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_205"]
+atlas = ExtResource("casts")
+region = Rect2(1002, 1505, 106, 112)
+margin = Rect2(115, 43, 214, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.11, 43.12)
+
+[sub_resource type="AtlasTexture" id="cast_206"]
+atlas = ExtResource("casts")
+region = Rect2(1112, 1505, 102, 111)
+margin = Rect2(134, 46, 218, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.14, 0.58)
+
+[sub_resource type="AtlasTexture" id="cast_207"]
+atlas = ExtResource("casts")
+region = Rect2(1218, 1505, 103, 106)
+margin = Rect2(137, 49, 217, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.74, 1.74)
+
+[sub_resource type="AtlasTexture" id="cast_208"]
+atlas = ExtResource("casts")
+region = Rect2(1325, 1505, 104, 105)
+margin = Rect2(137, 50, 216, 77)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.31, 1.48)
+
+[sub_resource type="AtlasTexture" id="cast_209"]
+atlas = ExtResource("casts")
+region = Rect2(1433, 1505, 106, 106)
+margin = Rect2(134, 49, 214, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.27, -0.50)
+
+[sub_resource type="AtlasTexture" id="cast_210"]
+atlas = ExtResource("casts")
+region = Rect2(1543, 1505, 119, 134)
+margin = Rect2(72, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-49.28, -61.77)
+
+[sub_resource type="AtlasTexture" id="cast_211"]
+atlas = ExtResource("casts")
+region = Rect2(1666, 1505, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_212"]
+atlas = ExtResource("casts")
+region = Rect2(1789, 1505, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_213"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1643, 155, 102)
+margin = Rect2(66, 53, 165, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.65, 37.86)
+
+[sub_resource type="AtlasTexture" id="cast_214"]
+atlas = ExtResource("casts")
+region = Rect2(161, 1643, 156, 95)
+margin = Rect2(64, 60, 164, 87)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.40, 38.37)
+
+[sub_resource type="AtlasTexture" id="cast_215"]
+atlas = ExtResource("casts")
+region = Rect2(321, 1643, 155, 94)
+margin = Rect2(65, 61, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.06, 38.49)
+
+[sub_resource type="AtlasTexture" id="cast_216"]
+atlas = ExtResource("casts")
+region = Rect2(480, 1643, 155, 94)
+margin = Rect2(67, 62, 165, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.46, 38.54)
+
+[sub_resource type="AtlasTexture" id="cast_217"]
+atlas = ExtResource("casts")
+region = Rect2(639, 1643, 154, 94)
+margin = Rect2(69, 64, 166, 88)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.32, 38.53)
+
+[sub_resource type="AtlasTexture" id="cast_218"]
+atlas = ExtResource("casts")
+region = Rect2(797, 1643, 130, 90)
+margin = Rect2(94, 64, 190, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-12.16, 48.97)
+
+[sub_resource type="AtlasTexture" id="cast_219"]
+atlas = ExtResource("casts")
+region = Rect2(931, 1643, 129, 90)
+margin = Rect2(96, 65, 191, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-10.09, 51.01)
+
+[sub_resource type="AtlasTexture" id="cast_220"]
+atlas = ExtResource("casts")
+region = Rect2(1064, 1643, 129, 90)
+margin = Rect2(97, 65, 191, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.56, 52.48)
+
+[sub_resource type="AtlasTexture" id="cast_221"]
+atlas = ExtResource("casts")
+region = Rect2(1197, 1643, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_222"]
+atlas = ExtResource("casts")
+region = Rect2(1329, 1643, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_223"]
+atlas = ExtResource("casts")
+region = Rect2(1461, 1643, 125, 93)
+margin = Rect2(102, 62, 195, 89)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.14, 49.27)
+
+[sub_resource type="AtlasTexture" id="cast_224"]
+atlas = ExtResource("casts")
+region = Rect2(1590, 1643, 118, 106)
+margin = Rect2(109, 48, 202, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.09, 43.48)
+
+[sub_resource type="AtlasTexture" id="cast_225"]
+atlas = ExtResource("casts")
+region = Rect2(1712, 1643, 118, 108)
+margin = Rect2(109, 46, 202, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(-1.90, 43.49)
+
+[sub_resource type="AtlasTexture" id="cast_226"]
+atlas = ExtResource("casts")
+region = Rect2(1834, 1643, 111, 112)
+margin = Rect2(111, 43, 209, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.39, 40.47)
+
+[sub_resource type="AtlasTexture" id="cast_227"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1759, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_228"]
+atlas = ExtResource("casts")
+region = Rect2(112, 1759, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_229"]
+atlas = ExtResource("casts")
+region = Rect2(222, 1759, 106, 113)
+margin = Rect2(115, 42, 214, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.00, 43.05)
+
+[sub_resource type="AtlasTexture" id="cast_230"]
+atlas = ExtResource("casts")
+region = Rect2(332, 1759, 102, 111)
+margin = Rect2(134, 46, 218, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(48.42, -0.23)
+
+[sub_resource type="AtlasTexture" id="cast_231"]
+atlas = ExtResource("casts")
+region = Rect2(438, 1759, 102, 107)
+margin = Rect2(138, 48, 218, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.86, 1.19)
+
+[sub_resource type="AtlasTexture" id="cast_232"]
+atlas = ExtResource("casts")
+region = Rect2(544, 1759, 103, 106)
+margin = Rect2(137, 49, 217, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(51.88, 1.76)
+
+[sub_resource type="AtlasTexture" id="cast_233"]
+atlas = ExtResource("casts")
+region = Rect2(651, 1759, 105, 104)
+margin = Rect2(131, 52, 215, 78)
+filter_clip = true
+metadata/emission = PackedVector2Array(48.52, 4.97)
+
+[sub_resource type="AtlasTexture" id="cast_234"]
+atlas = ExtResource("casts")
+region = Rect2(760, 1759, 129, 91)
+margin = Rect2(99, 64, 191, 91)
+filter_clip = true
+metadata/emission = PackedVector2Array(-5.99, 51.44)
+
+[sub_resource type="AtlasTexture" id="cast_235"]
+atlas = ExtResource("casts")
+region = Rect2(893, 1759, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_236"]
+atlas = ExtResource("casts")
+region = Rect2(1025, 1759, 128, 90)
+margin = Rect2(98, 65, 192, 92)
+filter_clip = true
+metadata/emission = PackedVector2Array(-8.00, 53.00)
+
+[sub_resource type="AtlasTexture" id="cast_237"]
+atlas = ExtResource("casts")
+region = Rect2(1157, 1759, 104, 106)
+margin = Rect2(133, 51, 216, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.75, 4.89)
+
+[sub_resource type="AtlasTexture" id="cast_238"]
+atlas = ExtResource("casts")
+region = Rect2(1265, 1759, 105, 109)
+margin = Rect2(139, 46, 215, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(56.57, -0.19)
+
+[sub_resource type="AtlasTexture" id="cast_239"]
+atlas = ExtResource("casts")
+region = Rect2(1374, 1759, 104, 110)
+margin = Rect2(120, 46, 216, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(14.78, 39.27)
+
+[sub_resource type="AtlasTexture" id="cast_240"]
+atlas = ExtResource("casts")
+region = Rect2(1482, 1759, 104, 111)
+margin = Rect2(115, 44, 216, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(9.77, 35.45)
+
+[sub_resource type="AtlasTexture" id="cast_241"]
+atlas = ExtResource("casts")
+region = Rect2(1590, 1759, 109, 107)
+margin = Rect2(110, 47, 211, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.82, 35.43)
+
+[sub_resource type="AtlasTexture" id="cast_242"]
+atlas = ExtResource("casts")
+region = Rect2(1703, 1759, 153, 97)
+margin = Rect2(69, 57, 167, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.64, 35.58)
+
+[sub_resource type="AtlasTexture" id="cast_243"]
+atlas = ExtResource("casts")
+region = Rect2(1860, 1759, 156, 96)
+margin = Rect2(65, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.94, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_244"]
+atlas = ExtResource("casts")
+region = Rect2(2, 1879, 156, 96)
+margin = Rect2(64, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.50, 38.16)
+
+[sub_resource type="AtlasTexture" id="cast_245"]
+atlas = ExtResource("casts")
+region = Rect2(162, 1879, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_246"]
+atlas = ExtResource("casts")
+region = Rect2(322, 1879, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_247"]
+atlas = ExtResource("casts")
+region = Rect2(482, 1879, 155, 102)
+margin = Rect2(68, 55, 165, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.53, 34.71)
+
+[sub_resource type="AtlasTexture" id="cast_248"]
+atlas = ExtResource("casts")
+region = Rect2(641, 1879, 117, 106)
+margin = Rect2(110, 47, 203, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.28, 41.06)
+
+[sub_resource type="AtlasTexture" id="cast_249"]
+atlas = ExtResource("casts")
+region = Rect2(762, 1879, 118, 108)
+margin = Rect2(109, 46, 202, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(-1.75, 43.42)
+
+[sub_resource type="AtlasTexture" id="cast_250"]
+atlas = ExtResource("casts")
+region = Rect2(884, 1879, 112, 113)
+margin = Rect2(110, 42, 208, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.46, 40.43)
+
+[sub_resource type="AtlasTexture" id="cast_251"]
+atlas = ExtResource("casts")
+region = Rect2(1000, 1879, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_252"]
+atlas = ExtResource("casts")
+region = Rect2(1110, 1879, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_253"]
+atlas = ExtResource("casts")
+region = Rect2(1220, 1879, 108, 113)
+margin = Rect2(112, 42, 212, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.66, 42.11)
+
+[sub_resource type="AtlasTexture" id="cast_254"]
+atlas = ExtResource("casts")
+region = Rect2(1332, 1879, 112, 111)
+margin = Rect2(111, 45, 208, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.19, 46.38)
+
+[sub_resource type="AtlasTexture" id="cast_255"]
+atlas = ExtResource("casts")
+region = Rect2(1448, 1879, 116, 106)
+margin = Rect2(110, 48, 204, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.28, 43.12)
+
+[sub_resource type="AtlasTexture" id="cast_256"]
+atlas = ExtResource("casts")
+region = Rect2(1568, 1879, 118, 106)
+margin = Rect2(108, 48, 202, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(-3.05, 42.60)
+
+[sub_resource type="AtlasTexture" id="cast_257"]
+atlas = ExtResource("casts")
+region = Rect2(1690, 1879, 119, 106)
+margin = Rect2(103, 48, 201, 76)
+filter_clip = true
+metadata/emission = PackedVector2Array(-6.93, 42.49)
+
+[sub_resource type="AtlasTexture" id="cast_258"]
+atlas = ExtResource("casts")
+region = Rect2(1813, 1879, 119, 132)
+margin = Rect2(72, 23, 201, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-47.03, -60.34)
+
+[sub_resource type="AtlasTexture" id="cast_259"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2015, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_260"]
+atlas = ExtResource("casts")
+region = Rect2(125, 2015, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_261"]
+atlas = ExtResource("casts")
+region = Rect2(248, 2015, 154, 102)
+margin = Rect2(67, 53, 166, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.94, 37.82)
+
+[sub_resource type="AtlasTexture" id="cast_262"]
+atlas = ExtResource("casts")
+region = Rect2(406, 2015, 156, 96)
+margin = Rect2(65, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.94, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_263"]
+atlas = ExtResource("casts")
+region = Rect2(566, 2015, 118, 129)
+margin = Rect2(69, 26, 202, 53)
+filter_clip = true
+metadata/emission = PackedVector2Array(-36.77, -57.87)
+
+[sub_resource type="AtlasTexture" id="cast_264"]
+atlas = ExtResource("casts")
+region = Rect2(688, 2015, 121, 132)
+margin = Rect2(71, 23, 199, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-41.11, -59.83)
+
+[sub_resource type="AtlasTexture" id="cast_265"]
+atlas = ExtResource("casts")
+region = Rect2(813, 2015, 118, 130)
+margin = Rect2(71, 25, 202, 52)
+filter_clip = true
+metadata/emission = PackedVector2Array(-38.42, -58.67)
+
+[sub_resource type="AtlasTexture" id="cast_266"]
+atlas = ExtResource("casts")
+region = Rect2(935, 2015, 155, 98)
+margin = Rect2(67, 57, 165, 84)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.54, 38.22)
+
+[sub_resource type="AtlasTexture" id="cast_267"]
+atlas = ExtResource("casts")
+region = Rect2(1094, 2015, 156, 96)
+margin = Rect2(65, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.94, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_268"]
+atlas = ExtResource("casts")
+region = Rect2(1254, 2015, 156, 96)
+margin = Rect2(64, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.50, 38.16)
+
+[sub_resource type="AtlasTexture" id="cast_269"]
+atlas = ExtResource("casts")
+region = Rect2(1414, 2015, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_270"]
+atlas = ExtResource("casts")
+region = Rect2(1574, 2015, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_271"]
+atlas = ExtResource("casts")
+region = Rect2(1734, 2015, 155, 101)
+margin = Rect2(68, 55, 165, 81)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.16, 34.45)
+
+[sub_resource type="AtlasTexture" id="cast_272"]
+atlas = ExtResource("casts")
+region = Rect2(1893, 2015, 104, 107)
+margin = Rect2(137, 48, 216, 75)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.92, 0.60)
+
+[sub_resource type="AtlasTexture" id="cast_273"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2153, 104, 109)
+margin = Rect2(137, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(53.92, 0.27)
+
+[sub_resource type="AtlasTexture" id="cast_274"]
+atlas = ExtResource("casts")
+region = Rect2(110, 2153, 108, 113)
+margin = Rect2(116, 42, 212, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(11.04, 42.07)
+
+[sub_resource type="AtlasTexture" id="cast_275"]
+atlas = ExtResource("casts")
+region = Rect2(222, 2153, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_276"]
+atlas = ExtResource("casts")
+region = Rect2(332, 2153, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_277"]
+atlas = ExtResource("casts")
+region = Rect2(442, 2153, 105, 114)
+margin = Rect2(113, 41, 215, 68)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.55, 42.11)
+
+[sub_resource type="AtlasTexture" id="cast_278"]
+atlas = ExtResource("casts")
+region = Rect2(551, 2153, 104, 113)
+margin = Rect2(112, 44, 216, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.04, 39.90)
+
+[sub_resource type="AtlasTexture" id="cast_279"]
+atlas = ExtResource("casts")
+region = Rect2(659, 2153, 104, 109)
+margin = Rect2(111, 46, 216, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.61, 36.47)
+
+[sub_resource type="AtlasTexture" id="cast_280"]
+atlas = ExtResource("casts")
+region = Rect2(767, 2153, 105, 109)
+margin = Rect2(109, 46, 215, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.86, 36.14)
+
+[sub_resource type="AtlasTexture" id="cast_281"]
+atlas = ExtResource("casts")
+region = Rect2(876, 2153, 106, 108)
+margin = Rect2(105, 47, 214, 74)
+filter_clip = true
+metadata/emission = PackedVector2Array(3.19, 37.64)
+
+[sub_resource type="AtlasTexture" id="cast_282"]
+atlas = ExtResource("casts")
+region = Rect2(986, 2153, 119, 132)
+margin = Rect2(72, 23, 201, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-46.86, -60.39)
+
+[sub_resource type="AtlasTexture" id="cast_283"]
+atlas = ExtResource("casts")
+region = Rect2(1109, 2153, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_284"]
+atlas = ExtResource("casts")
+region = Rect2(1232, 2153, 119, 134)
+margin = Rect2(70, 21, 201, 48)
+filter_clip = true
+metadata/emission = PackedVector2Array(-48.00, -62.00)
+
+[sub_resource type="AtlasTexture" id="cast_285"]
+atlas = ExtResource("casts")
+region = Rect2(1355, 2153, 155, 102)
+margin = Rect2(66, 53, 165, 80)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.87, 37.82)
+
+[sub_resource type="AtlasTexture" id="cast_286"]
+atlas = ExtResource("casts")
+region = Rect2(1514, 2153, 155, 96)
+margin = Rect2(65, 59, 165, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.81, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_287"]
+atlas = ExtResource("casts")
+region = Rect2(1673, 2153, 117, 129)
+margin = Rect2(69, 26, 203, 53)
+filter_clip = true
+metadata/emission = PackedVector2Array(-37.61, -57.95)
+
+[sub_resource type="AtlasTexture" id="cast_288"]
+atlas = ExtResource("casts")
+region = Rect2(1794, 2153, 121, 132)
+margin = Rect2(71, 23, 199, 50)
+filter_clip = true
+metadata/emission = PackedVector2Array(-42.09, -59.83)
+
+[sub_resource type="AtlasTexture" id="cast_289"]
+atlas = ExtResource("casts")
+region = Rect2(1919, 2153, 119, 130)
+margin = Rect2(70, 25, 201, 52)
+filter_clip = true
+metadata/emission = PackedVector2Array(-39.39, -58.70)
+
+[sub_resource type="AtlasTexture" id="cast_290"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2291, 154, 98)
+margin = Rect2(67, 57, 166, 84)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.46, 38.23)
+
+[sub_resource type="AtlasTexture" id="cast_291"]
+atlas = ExtResource("casts")
+region = Rect2(160, 2291, 155, 96)
+margin = Rect2(65, 59, 165, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.81, 38.30)
+
+[sub_resource type="AtlasTexture" id="cast_292"]
+atlas = ExtResource("casts")
+region = Rect2(319, 2291, 156, 96)
+margin = Rect2(64, 59, 164, 86)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.43, 38.16)
+
+[sub_resource type="AtlasTexture" id="cast_293"]
+atlas = ExtResource("casts")
+region = Rect2(479, 2291, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_294"]
+atlas = ExtResource("casts")
+region = Rect2(639, 2291, 156, 97)
+margin = Rect2(63, 58, 164, 85)
+filter_clip = true
+metadata/emission = PackedVector2Array(50.00, 38.00)
+
+[sub_resource type="AtlasTexture" id="cast_295"]
+atlas = ExtResource("casts")
+region = Rect2(799, 2291, 153, 99)
+margin = Rect2(67, 55, 167, 83)
+filter_clip = true
+metadata/emission = PackedVector2Array(49.23, 34.45)
+
+[sub_resource type="AtlasTexture" id="cast_296"]
+atlas = ExtResource("casts")
+region = Rect2(956, 2291, 105, 109)
+margin = Rect2(111, 45, 215, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.33, 35.43)
+
+[sub_resource type="AtlasTexture" id="cast_297"]
+atlas = ExtResource("casts")
+region = Rect2(1065, 2291, 105, 111)
+margin = Rect2(111, 44, 215, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.46, 36.61)
+
+[sub_resource type="AtlasTexture" id="cast_298"]
+atlas = ExtResource("casts")
+region = Rect2(1174, 2291, 107, 113)
+margin = Rect2(111, 41, 213, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.57, 40.40)
+
+[sub_resource type="AtlasTexture" id="cast_299"]
+atlas = ExtResource("casts")
+region = Rect2(1285, 2291, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_300"]
+atlas = ExtResource("casts")
+region = Rect2(1395, 2291, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[sub_resource type="AtlasTexture" id="cast_301"]
+atlas = ExtResource("casts")
+region = Rect2(1505, 2291, 105, 115)
+margin = Rect2(113, 40, 215, 67)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.80, 41.96)
+
+[sub_resource type="AtlasTexture" id="cast_302"]
+atlas = ExtResource("casts")
+region = Rect2(1614, 2291, 104, 115)
+margin = Rect2(113, 42, 216, 67)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.57, 39.58)
+
+[sub_resource type="AtlasTexture" id="cast_303"]
+atlas = ExtResource("casts")
+region = Rect2(1722, 2291, 103, 111)
+margin = Rect2(113, 44, 217, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.39, 35.99)
+
+[sub_resource type="AtlasTexture" id="cast_304"]
+atlas = ExtResource("casts")
+region = Rect2(1829, 2291, 104, 111)
+margin = Rect2(112, 44, 216, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(8.79, 35.91)
+
+[sub_resource type="AtlasTexture" id="cast_305"]
+atlas = ExtResource("casts")
+region = Rect2(1937, 2291, 107, 111)
+margin = Rect2(113, 45, 213, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(12.40, 39.10)
+
+[sub_resource type="AtlasTexture" id="cast_306"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2411, 104, 110)
+margin = Rect2(135, 45, 216, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(52.02, -1.14)
+
+[sub_resource type="AtlasTexture" id="cast_307"]
+atlas = ExtResource("casts")
+region = Rect2(110, 2411, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_308"]
+atlas = ExtResource("casts")
+region = Rect2(217, 2411, 103, 110)
+margin = Rect2(138, 45, 217, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(54.00, -1.00)
+
+[sub_resource type="AtlasTexture" id="cast_309"]
+atlas = ExtResource("casts")
+region = Rect2(324, 2411, 115, 111)
+margin = Rect2(125, 44, 205, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(73.91, -29.15)
+
+[sub_resource type="AtlasTexture" id="cast_310"]
+atlas = ExtResource("casts")
+region = Rect2(443, 2411, 115, 111)
+margin = Rect2(119, 43, 205, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.90, -30.39)
+
+[sub_resource type="AtlasTexture" id="cast_311"]
+atlas = ExtResource("casts")
+region = Rect2(562, 2411, 114, 111)
+margin = Rect2(120, 43, 206, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.52, -30.18)
+
+[sub_resource type="AtlasTexture" id="cast_312"]
+atlas = ExtResource("casts")
+region = Rect2(680, 2411, 114, 111)
+margin = Rect2(119, 43, 206, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.31, -30.07)
+
+[sub_resource type="AtlasTexture" id="cast_313"]
+atlas = ExtResource("casts")
+region = Rect2(798, 2411, 114, 111)
+margin = Rect2(119, 43, 206, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.31, -30.07)
+
+[sub_resource type="AtlasTexture" id="cast_314"]
+atlas = ExtResource("casts")
+region = Rect2(916, 2411, 117, 111)
+margin = Rect2(117, 43, 203, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.52, -30.18)
+
+[sub_resource type="AtlasTexture" id="cast_315"]
+atlas = ExtResource("casts")
+region = Rect2(1037, 2411, 117, 111)
+margin = Rect2(117, 43, 203, 71)
+filter_clip = true
+metadata/emission = PackedVector2Array(67.90, -30.39)
+
+[sub_resource type="AtlasTexture" id="cast_316"]
+atlas = ExtResource("casts")
+region = Rect2(1158, 2411, 116, 112)
+margin = Rect2(118, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(68.41, -30.67)
+
+[sub_resource type="AtlasTexture" id="cast_317"]
+atlas = ExtResource("casts")
+region = Rect2(1278, 2411, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_318"]
+atlas = ExtResource("casts")
+region = Rect2(1398, 2411, 116, 112)
+margin = Rect2(119, 42, 204, 70)
+filter_clip = true
+metadata/emission = PackedVector2Array(69.00, -31.00)
+
+[sub_resource type="AtlasTexture" id="cast_319"]
+atlas = ExtResource("casts")
+region = Rect2(1518, 2411, 119, 110)
+margin = Rect2(116, 44, 201, 72)
+filter_clip = true
+metadata/emission = PackedVector2Array(68.42, -28.79)
+
+[sub_resource type="AtlasTexture" id="cast_320"]
+atlas = ExtResource("casts")
+region = Rect2(1641, 2411, 116, 109)
+margin = Rect2(111, 45, 204, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(-0.73, 42.58)
+
+[sub_resource type="AtlasTexture" id="cast_321"]
+atlas = ExtResource("casts")
+region = Rect2(1761, 2411, 117, 109)
+margin = Rect2(109, 45, 203, 73)
+filter_clip = true
+metadata/emission = PackedVector2Array(-2.13, 43.24)
+
+[sub_resource type="AtlasTexture" id="cast_322"]
+atlas = ExtResource("casts")
+region = Rect2(1882, 2411, 112, 113)
+margin = Rect2(110, 42, 208, 69)
+filter_clip = true
+metadata/emission = PackedVector2Array(6.21, 40.30)
+
+[sub_resource type="AtlasTexture" id="cast_323"]
+atlas = ExtResource("casts")
+region = Rect2(2, 2528, 106, 116)
+margin = Rect2(113, 39, 214, 66)
+filter_clip = true
+metadata/emission = PackedVector2Array(7.00, 44.00)
+
+[resource]
+animations = [
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_0")}, {"duration": 1.0, "texture": SubResource("cast_1")}, {"duration": 1.0, "texture": SubResource("cast_2")}, {"duration": 1.0, "texture": SubResource("cast_3")}, {"duration": 1.0, "texture": SubResource("cast_4")}, {"duration": 1.0, "texture": SubResource("cast_5")}, {"duration": 1.0, "texture": SubResource("cast_6")}, {"duration": 1.0, "texture": SubResource("cast_7")}], "loop": false, "name": &"coins_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_8")}, {"duration": 1.0, "texture": SubResource("cast_9")}, {"duration": 1.0, "texture": SubResource("cast_10")}, {"duration": 1.0, "texture": SubResource("cast_11")}, {"duration": 1.0, "texture": SubResource("cast_12")}, {"duration": 1.0, "texture": SubResource("cast_13")}, {"duration": 1.0, "texture": SubResource("cast_14")}, {"duration": 1.0, "texture": SubResource("cast_15")}, {"duration": 1.0, "texture": SubResource("cast_16")}, {"duration": 1.0, "texture": SubResource("cast_17")}], "loop": false, "name": &"coins_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_18")}, {"duration": 1.0, "texture": SubResource("cast_19")}, {"duration": 1.0, "texture": SubResource("cast_20")}, {"duration": 1.0, "texture": SubResource("cast_21")}, {"duration": 1.0, "texture": SubResource("cast_22")}, {"duration": 1.0, "texture": SubResource("cast_23")}], "loop": false, "name": &"coins_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_24")}, {"duration": 1.0, "texture": SubResource("cast_25")}, {"duration": 1.0, "texture": SubResource("cast_26")}, {"duration": 1.0, "texture": SubResource("cast_27")}, {"duration": 1.0, "texture": SubResource("cast_28")}, {"duration": 1.0, "texture": SubResource("cast_29")}, {"duration": 1.0, "texture": SubResource("cast_30")}, {"duration": 1.0, "texture": SubResource("cast_31")}], "loop": false, "name": &"champion_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_32")}, {"duration": 1.0, "texture": SubResource("cast_33")}, {"duration": 1.0, "texture": SubResource("cast_34")}, {"duration": 1.0, "texture": SubResource("cast_35")}, {"duration": 1.0, "texture": SubResource("cast_36")}, {"duration": 1.0, "texture": SubResource("cast_37")}, {"duration": 1.0, "texture": SubResource("cast_38")}, {"duration": 1.0, "texture": SubResource("cast_39")}, {"duration": 1.0, "texture": SubResource("cast_40")}, {"duration": 1.0, "texture": SubResource("cast_41")}], "loop": false, "name": &"champion_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_42")}, {"duration": 1.0, "texture": SubResource("cast_43")}, {"duration": 1.0, "texture": SubResource("cast_44")}, {"duration": 1.0, "texture": SubResource("cast_45")}, {"duration": 1.0, "texture": SubResource("cast_46")}, {"duration": 1.0, "texture": SubResource("cast_47")}], "loop": false, "name": &"champion_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_48")}, {"duration": 1.0, "texture": SubResource("cast_49")}, {"duration": 1.0, "texture": SubResource("cast_50")}, {"duration": 1.0, "texture": SubResource("cast_51")}, {"duration": 1.0, "texture": SubResource("cast_52")}, {"duration": 1.0, "texture": SubResource("cast_53")}, {"duration": 1.0, "texture": SubResource("cast_54")}, {"duration": 1.0, "texture": SubResource("cast_55")}], "loop": false, "name": &"chains_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_56")}, {"duration": 1.0, "texture": SubResource("cast_57")}, {"duration": 1.0, "texture": SubResource("cast_58")}, {"duration": 1.0, "texture": SubResource("cast_59")}, {"duration": 1.0, "texture": SubResource("cast_60")}, {"duration": 1.0, "texture": SubResource("cast_61")}, {"duration": 1.0, "texture": SubResource("cast_62")}, {"duration": 1.0, "texture": SubResource("cast_63")}, {"duration": 1.0, "texture": SubResource("cast_64")}, {"duration": 1.0, "texture": SubResource("cast_65")}], "loop": false, "name": &"chains_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_66")}, {"duration": 1.0, "texture": SubResource("cast_67")}, {"duration": 1.0, "texture": SubResource("cast_68")}, {"duration": 1.0, "texture": SubResource("cast_69")}, {"duration": 1.0, "texture": SubResource("cast_70")}, {"duration": 1.0, "texture": SubResource("cast_71")}], "loop": false, "name": &"chains_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_72")}, {"duration": 1.0, "texture": SubResource("cast_73")}, {"duration": 1.0, "texture": SubResource("cast_74")}, {"duration": 1.0, "texture": SubResource("cast_75")}, {"duration": 1.0, "texture": SubResource("cast_76")}, {"duration": 1.0, "texture": SubResource("cast_77")}, {"duration": 1.0, "texture": SubResource("cast_78")}, {"duration": 1.0, "texture": SubResource("cast_79")}], "loop": false, "name": &"gold_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_80")}, {"duration": 1.0, "texture": SubResource("cast_81")}, {"duration": 1.0, "texture": SubResource("cast_82")}, {"duration": 1.0, "texture": SubResource("cast_83")}, {"duration": 1.0, "texture": SubResource("cast_84")}, {"duration": 1.0, "texture": SubResource("cast_85")}, {"duration": 1.0, "texture": SubResource("cast_86")}, {"duration": 1.0, "texture": SubResource("cast_87")}, {"duration": 1.0, "texture": SubResource("cast_88")}, {"duration": 1.0, "texture": SubResource("cast_89")}], "loop": false, "name": &"gold_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_90")}, {"duration": 1.0, "texture": SubResource("cast_91")}, {"duration": 1.0, "texture": SubResource("cast_92")}, {"duration": 1.0, "texture": SubResource("cast_93")}, {"duration": 1.0, "texture": SubResource("cast_94")}, {"duration": 1.0, "texture": SubResource("cast_95")}], "loop": false, "name": &"gold_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_96")}, {"duration": 1.0, "texture": SubResource("cast_97")}, {"duration": 1.0, "texture": SubResource("cast_98")}, {"duration": 1.0, "texture": SubResource("cast_99")}, {"duration": 1.0, "texture": SubResource("cast_100")}, {"duration": 1.0, "texture": SubResource("cast_101")}, {"duration": 1.0, "texture": SubResource("cast_102")}, {"duration": 1.0, "texture": SubResource("cast_103")}], "loop": false, "name": &"rumble_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_104")}, {"duration": 1.0, "texture": SubResource("cast_105")}, {"duration": 1.0, "texture": SubResource("cast_106")}, {"duration": 1.0, "texture": SubResource("cast_107")}, {"duration": 1.0, "texture": SubResource("cast_108")}, {"duration": 1.0, "texture": SubResource("cast_109")}, {"duration": 1.0, "texture": SubResource("cast_110")}, {"duration": 1.0, "texture": SubResource("cast_111")}, {"duration": 1.0, "texture": SubResource("cast_112")}, {"duration": 1.0, "texture": SubResource("cast_113")}], "loop": false, "name": &"rumble_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_114")}, {"duration": 1.0, "texture": SubResource("cast_115")}, {"duration": 1.0, "texture": SubResource("cast_116")}, {"duration": 1.0, "texture": SubResource("cast_117")}, {"duration": 1.0, "texture": SubResource("cast_118")}, {"duration": 1.0, "texture": SubResource("cast_119")}], "loop": false, "name": &"rumble_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_120")}, {"duration": 1.0, "texture": SubResource("cast_121")}, {"duration": 1.0, "texture": SubResource("cast_122")}, {"duration": 1.0, "texture": SubResource("cast_123")}, {"duration": 1.0, "texture": SubResource("cast_124")}, {"duration": 1.0, "texture": SubResource("cast_125")}, {"duration": 1.0, "texture": SubResource("cast_126")}, {"duration": 1.0, "texture": SubResource("cast_127")}], "loop": false, "name": &"throne_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_128")}, {"duration": 1.0, "texture": SubResource("cast_129")}, {"duration": 1.0, "texture": SubResource("cast_130")}, {"duration": 1.0, "texture": SubResource("cast_131")}, {"duration": 1.0, "texture": SubResource("cast_132")}, {"duration": 1.0, "texture": SubResource("cast_133")}, {"duration": 1.0, "texture": SubResource("cast_134")}, {"duration": 1.0, "texture": SubResource("cast_135")}, {"duration": 1.0, "texture": SubResource("cast_136")}, {"duration": 1.0, "texture": SubResource("cast_137")}], "loop": false, "name": &"throne_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_138")}, {"duration": 1.0, "texture": SubResource("cast_139")}, {"duration": 1.0, "texture": SubResource("cast_140")}, {"duration": 1.0, "texture": SubResource("cast_141")}, {"duration": 1.0, "texture": SubResource("cast_142")}, {"duration": 1.0, "texture": SubResource("cast_143")}], "loop": false, "name": &"throne_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_144")}, {"duration": 1.0, "texture": SubResource("cast_145")}, {"duration": 1.0, "texture": SubResource("cast_146")}, {"duration": 1.0, "texture": SubResource("cast_147")}, {"duration": 1.0, "texture": SubResource("cast_148")}, {"duration": 1.0, "texture": SubResource("cast_149")}, {"duration": 1.0, "texture": SubResource("cast_150")}, {"duration": 1.0, "texture": SubResource("cast_151")}, {"duration": 1.0, "texture": SubResource("cast_152")}, {"duration": 1.0, "texture": SubResource("cast_153")}], "loop": false, "name": &"bankrupt_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_154")}, {"duration": 1.0, "texture": SubResource("cast_155")}, {"duration": 1.0, "texture": SubResource("cast_156")}, {"duration": 1.0, "texture": SubResource("cast_157")}, {"duration": 1.0, "texture": SubResource("cast_158")}, {"duration": 1.0, "texture": SubResource("cast_159")}, {"duration": 1.0, "texture": SubResource("cast_160")}, {"duration": 1.0, "texture": SubResource("cast_161")}, {"duration": 1.0, "texture": SubResource("cast_162")}, {"duration": 1.0, "texture": SubResource("cast_163")}, {"duration": 1.0, "texture": SubResource("cast_164")}, {"duration": 1.0, "texture": SubResource("cast_165")}], "loop": false, "name": &"bankrupt_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_166")}, {"duration": 1.0, "texture": SubResource("cast_167")}, {"duration": 1.0, "texture": SubResource("cast_168")}, {"duration": 1.0, "texture": SubResource("cast_169")}, {"duration": 1.0, "texture": SubResource("cast_170")}, {"duration": 1.0, "texture": SubResource("cast_171")}, {"duration": 1.0, "texture": SubResource("cast_172")}, {"duration": 1.0, "texture": SubResource("cast_173")}], "loop": false, "name": &"bankrupt_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_174")}, {"duration": 1.0, "texture": SubResource("cast_175")}, {"duration": 1.0, "texture": SubResource("cast_176")}, {"duration": 1.0, "texture": SubResource("cast_177")}, {"duration": 1.0, "texture": SubResource("cast_178")}, {"duration": 1.0, "texture": SubResource("cast_179")}, {"duration": 1.0, "texture": SubResource("cast_180")}, {"duration": 1.0, "texture": SubResource("cast_181")}, {"duration": 1.0, "texture": SubResource("cast_182")}, {"duration": 1.0, "texture": SubResource("cast_183")}], "loop": false, "name": &"tribute_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_184")}, {"duration": 1.0, "texture": SubResource("cast_185")}, {"duration": 1.0, "texture": SubResource("cast_186")}, {"duration": 1.0, "texture": SubResource("cast_187")}, {"duration": 1.0, "texture": SubResource("cast_188")}, {"duration": 1.0, "texture": SubResource("cast_189")}, {"duration": 1.0, "texture": SubResource("cast_190")}, {"duration": 1.0, "texture": SubResource("cast_191")}, {"duration": 1.0, "texture": SubResource("cast_192")}, {"duration": 1.0, "texture": SubResource("cast_193")}, {"duration": 1.0, "texture": SubResource("cast_194")}, {"duration": 1.0, "texture": SubResource("cast_195")}], "loop": false, "name": &"tribute_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_196")}, {"duration": 1.0, "texture": SubResource("cast_197")}, {"duration": 1.0, "texture": SubResource("cast_198")}, {"duration": 1.0, "texture": SubResource("cast_199")}, {"duration": 1.0, "texture": SubResource("cast_200")}, {"duration": 1.0, "texture": SubResource("cast_201")}, {"duration": 1.0, "texture": SubResource("cast_202")}, {"duration": 1.0, "texture": SubResource("cast_203")}], "loop": false, "name": &"tribute_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_204")}, {"duration": 1.0, "texture": SubResource("cast_205")}, {"duration": 1.0, "texture": SubResource("cast_206")}, {"duration": 1.0, "texture": SubResource("cast_207")}, {"duration": 1.0, "texture": SubResource("cast_208")}, {"duration": 1.0, "texture": SubResource("cast_209")}, {"duration": 1.0, "texture": SubResource("cast_210")}, {"duration": 1.0, "texture": SubResource("cast_211")}], "loop": false, "name": &"seat_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_212")}, {"duration": 1.0, "texture": SubResource("cast_213")}, {"duration": 1.0, "texture": SubResource("cast_214")}, {"duration": 1.0, "texture": SubResource("cast_215")}, {"duration": 1.0, "texture": SubResource("cast_216")}, {"duration": 1.0, "texture": SubResource("cast_217")}, {"duration": 1.0, "texture": SubResource("cast_218")}, {"duration": 1.0, "texture": SubResource("cast_219")}, {"duration": 1.0, "texture": SubResource("cast_220")}, {"duration": 1.0, "texture": SubResource("cast_221")}], "loop": false, "name": &"seat_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_222")}, {"duration": 1.0, "texture": SubResource("cast_223")}, {"duration": 1.0, "texture": SubResource("cast_224")}, {"duration": 1.0, "texture": SubResource("cast_225")}, {"duration": 1.0, "texture": SubResource("cast_226")}, {"duration": 1.0, "texture": SubResource("cast_227")}], "loop": false, "name": &"seat_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_228")}, {"duration": 1.0, "texture": SubResource("cast_229")}, {"duration": 1.0, "texture": SubResource("cast_230")}, {"duration": 1.0, "texture": SubResource("cast_231")}, {"duration": 1.0, "texture": SubResource("cast_232")}, {"duration": 1.0, "texture": SubResource("cast_233")}, {"duration": 1.0, "texture": SubResource("cast_234")}, {"duration": 1.0, "texture": SubResource("cast_235")}], "loop": false, "name": &"goldrush_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_236")}, {"duration": 1.0, "texture": SubResource("cast_237")}, {"duration": 1.0, "texture": SubResource("cast_238")}, {"duration": 1.0, "texture": SubResource("cast_239")}, {"duration": 1.0, "texture": SubResource("cast_240")}, {"duration": 1.0, "texture": SubResource("cast_241")}, {"duration": 1.0, "texture": SubResource("cast_242")}, {"duration": 1.0, "texture": SubResource("cast_243")}, {"duration": 1.0, "texture": SubResource("cast_244")}, {"duration": 1.0, "texture": SubResource("cast_245")}], "loop": false, "name": &"goldrush_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_246")}, {"duration": 1.0, "texture": SubResource("cast_247")}, {"duration": 1.0, "texture": SubResource("cast_248")}, {"duration": 1.0, "texture": SubResource("cast_249")}, {"duration": 1.0, "texture": SubResource("cast_250")}, {"duration": 1.0, "texture": SubResource("cast_251")}], "loop": false, "name": &"goldrush_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_252")}, {"duration": 1.0, "texture": SubResource("cast_253")}, {"duration": 1.0, "texture": SubResource("cast_254")}, {"duration": 1.0, "texture": SubResource("cast_255")}, {"duration": 1.0, "texture": SubResource("cast_256")}, {"duration": 1.0, "texture": SubResource("cast_257")}, {"duration": 1.0, "texture": SubResource("cast_258")}, {"duration": 1.0, "texture": SubResource("cast_259")}], "loop": false, "name": &"judgement_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_260")}, {"duration": 1.0, "texture": SubResource("cast_261")}, {"duration": 1.0, "texture": SubResource("cast_262")}, {"duration": 1.0, "texture": SubResource("cast_263")}, {"duration": 1.0, "texture": SubResource("cast_264")}, {"duration": 1.0, "texture": SubResource("cast_265")}, {"duration": 1.0, "texture": SubResource("cast_266")}, {"duration": 1.0, "texture": SubResource("cast_267")}, {"duration": 1.0, "texture": SubResource("cast_268")}, {"duration": 1.0, "texture": SubResource("cast_269")}], "loop": false, "name": &"judgement_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_270")}, {"duration": 1.0, "texture": SubResource("cast_271")}, {"duration": 1.0, "texture": SubResource("cast_272")}, {"duration": 1.0, "texture": SubResource("cast_273")}, {"duration": 1.0, "texture": SubResource("cast_274")}, {"duration": 1.0, "texture": SubResource("cast_275")}], "loop": false, "name": &"judgement_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_276")}, {"duration": 1.0, "texture": SubResource("cast_277")}, {"duration": 1.0, "texture": SubResource("cast_278")}, {"duration": 1.0, "texture": SubResource("cast_279")}, {"duration": 1.0, "texture": SubResource("cast_280")}, {"duration": 1.0, "texture": SubResource("cast_281")}, {"duration": 1.0, "texture": SubResource("cast_282")}, {"duration": 1.0, "texture": SubResource("cast_283")}], "loop": false, "name": &"avarice_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_284")}, {"duration": 1.0, "texture": SubResource("cast_285")}, {"duration": 1.0, "texture": SubResource("cast_286")}, {"duration": 1.0, "texture": SubResource("cast_287")}, {"duration": 1.0, "texture": SubResource("cast_288")}, {"duration": 1.0, "texture": SubResource("cast_289")}, {"duration": 1.0, "texture": SubResource("cast_290")}, {"duration": 1.0, "texture": SubResource("cast_291")}, {"duration": 1.0, "texture": SubResource("cast_292")}, {"duration": 1.0, "texture": SubResource("cast_293")}], "loop": false, "name": &"avarice_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_294")}, {"duration": 1.0, "texture": SubResource("cast_295")}, {"duration": 1.0, "texture": SubResource("cast_296")}, {"duration": 1.0, "texture": SubResource("cast_297")}, {"duration": 1.0, "texture": SubResource("cast_298")}, {"duration": 1.0, "texture": SubResource("cast_299")}], "loop": false, "name": &"avarice_recover", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_300")}, {"duration": 1.0, "texture": SubResource("cast_301")}, {"duration": 1.0, "texture": SubResource("cast_302")}, {"duration": 1.0, "texture": SubResource("cast_303")}, {"duration": 1.0, "texture": SubResource("cast_304")}, {"duration": 1.0, "texture": SubResource("cast_305")}, {"duration": 1.0, "texture": SubResource("cast_306")}, {"duration": 1.0, "texture": SubResource("cast_307")}], "loop": false, "name": &"summon_windup", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_308")}, {"duration": 1.0, "texture": SubResource("cast_309")}, {"duration": 1.0, "texture": SubResource("cast_310")}, {"duration": 1.0, "texture": SubResource("cast_311")}, {"duration": 1.0, "texture": SubResource("cast_312")}, {"duration": 1.0, "texture": SubResource("cast_313")}, {"duration": 1.0, "texture": SubResource("cast_314")}, {"duration": 1.0, "texture": SubResource("cast_315")}, {"duration": 1.0, "texture": SubResource("cast_316")}, {"duration": 1.0, "texture": SubResource("cast_317")}], "loop": false, "name": &"summon_active", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("cast_318")}, {"duration": 1.0, "texture": SubResource("cast_319")}, {"duration": 1.0, "texture": SubResource("cast_320")}, {"duration": 1.0, "texture": SubResource("cast_321")}, {"duration": 1.0, "texture": SubResource("cast_322")}, {"duration": 1.0, "texture": SubResource("cast_323")}], "loop": false, "name": &"summon_recover", "speed": 24.0}
+]
+metadata/contact = {"coins": PackedInt32Array(2), "champion": PackedInt32Array(2), "chains": PackedInt32Array(2), "gold": PackedInt32Array(2), "rumble": PackedInt32Array(2, 7), "throne": PackedInt32Array(2), "bankrupt": PackedInt32Array(2), "tribute": PackedInt32Array(2), "seat": PackedInt32Array(2), "goldrush": PackedInt32Array(2, 7), "judgement": PackedInt32Array(2, 7), "avarice": PackedInt32Array(2, 7), "summon": PackedInt32Array(2)}
