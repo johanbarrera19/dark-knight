@@ -168,6 +168,16 @@ def horn(t, freq):
     return low * envelope(t, .13, .27)
 
 
+def pipes(t, freq, rng, harsh=False):
+    phase = TAU * freq * t + .018 * np.sin(TAU * 4.1 * t)
+    stops = ((.5, .27), (1, .54), (2, .18), (3, .09), (4, .043), (6, .024))
+    air = .014 * noise(rng, len(t), 380, 2400)
+    organ = sum(a * np.sin(phase * ratio + rng.uniform(0, TAU)) for ratio, a in stops)
+    if harsh:
+        organ += .13 * np.sin(phase * 1.49 + .47 * np.sin(TAU * 2.17 * t))
+    return (organ + air) * envelope(t, .12, .37)
+
+
 def bronze(t, freq, rng, plucked=False):
     ratios = [1, 2, 3.01, 4.023, 5.08, 6.18] if plucked else [.503, 1, 1.196, 1.515, 2.037, 2.641, 3.733, 5.39]
     tones = np.zeros(t.size)
@@ -246,6 +256,9 @@ def arrange(theme, score, is_boss, seed):
         bed.put(at - .19, bowed(t, hz(third), rng), .10, .37)
         bed.put(at - .26, choir(t, hz(fifth - (12 if dark_choir else 0)), rng), .16 if dark_choir else .10, -.12)
         bed.put(at - .14, choir(t, hz(top), rng, theme == "village"), .12 if is_boss else .082, .36)
+        if theme == "cathedral":
+            bed.put(at - .24, pipes(t, hz(bass), rng), .14 if is_boss else .18, .02)
+            tension.put(at + .13, pipes(t, hz(third), rng), .10, -.24)
         if is_boss or theme in {"catacombs", "cathedral"}:
             bed.put(at, drum(until(1.05), rng, -8 if theme == "catacombs" else 5),
                     .24 if is_boss else .106, -.07)
@@ -283,6 +296,8 @@ def arrange(theme, score, is_boss, seed):
         attack_length = .75 if is_boss else .59
         combat.put(at + .39 * beat, horn(until(beat * attack_length + .25), hz(bass + 12)), .185, -.35)
         combat.put(at + beat * (beats - 1.04), horn(until(.75 * beat + .25), hz(third + 12)), .153, .33)
+        if theme == "cathedral":
+            combat.put(at + bar * .42, pipes(until(bar * .62), hz(fifth), rng), .13, .21)
         if is_boss and theme in {"catacombs", "cathedral"}:
             combat.put(at + .07, choir(until(bar * .90), hz(fifth), rng), .24, -.24)
         if is_boss and theme in {"forest", "cathedral"} and step % 2 == 0:

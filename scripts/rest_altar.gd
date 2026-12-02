@@ -1,5 +1,16 @@
 extends CanvasLayer
 
+const ART := preload("res://scripts/sanctuary_art.gd")
+const FONT := preload("res://Assets/ui/inferno/GrenzeGotisch.ttf")
+const SHARED_HUD := preload("res://scripts/mobile_layout.gd")
+
+var _preview: Node2D
+var _ranks: Control
+var _restore_action: Button
+var _menu_options: Dictionary
+var _selection_style: StyleBoxFlat
+var _normal_style: StyleBoxFlat
+
 var _weapons: OptionButton
 var _status: Label
 var _balance: Label
@@ -20,6 +31,7 @@ var _root: ColorRect
 var _forge: PanelContainer
 var _weapon_action: Button
 var _armor_action: Button
+var _health_action: Button
 var _skill_action: Button
 var _equipment: HBoxContainer
 var _techniques: OptionButton
@@ -35,57 +47,122 @@ var _potion_counts: Array[Label] = []
 var _potion_prices: Array[Label] = []
 var _potion_shop_button: Button
 var _potion_inventory_button: Button
+var _standalone_inventory := false
+
+
+func open_inventory() -> void:
+	_standalone_inventory = true
+	_mode = "potion_inventory"
+	var stack := _panel(Vector2(356, 262), "Pociones", "")
+	var row := HBoxContainer.new()
+	stack.add_child(row)
+	_build_potions(row)
+	_status = _label("", 11, UIStyle.GOLD)
+	stack.add_child(_status)
+	_update_potions()
+	_potion_panel.find_child("ClosePotions", true, false).grab_focus()
 
 
 func open_sanctuary(id: String) -> void:
 	_target = id
-	var stack := _panel(Vector2(558, 342), "Altar de descanso", "◆   SANTUARIO INFERNAL   ◆")
+	var stack := _panel(Vector2(610, 344), "Nexo de las Almas", "")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row.custom_minimum_size.y = 219
+	row.add_theme_constant_override("separation", 9)
+	row.custom_minimum_size.y = 230
 	stack.add_child(row)
+	var portrait := Panel.new()
+	portrait.custom_minimum_size.x = 135
+	portrait.clip_contents = true
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.add_theme_stylebox_override("panel", _details_frame())
+	row.add_child(portrait)
+	_preview = ART.new()
+	_preview.preview = true
+	_preview.circle = GameState.level_index
+	_preview.scale = Vector2.ONE * 0.95
+	_preview.position = Vector2(67, 176)
+	portrait.add_child(_preview)
+	_preview.pulse()
+	var divider := TextureRect.new()
+	divider.texture = preload("res://Assets/ui/mobile/divider.png")
+	divider.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	divider.position = Vector2(10, 185)
+	divider.size = Vector2(115, 12)
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.add_child(divider)
 	var menu := VBoxContainer.new()
 	menu.custom_minimum_size.x = 140
-	menu.add_theme_constant_override("separation", 3)
+	menu.add_theme_constant_override("separation", 2)
 	row.add_child(menu)
-	var restore := _button(menu, "Descansar", "RestoreSanctuary")
-	restore.tooltip_text = "Restaura toda la vida gratis y guarda la partida."
-	restore.pressed.connect(_rest)
+	_restore_action = _button(menu, "Descansar", "RestoreSanctuary")
+	_restore_action.tooltip_text = "Restaura toda la vida gratis y guarda la partida."
+	_restore_action.focus_entered.connect(func(): _focus_preview(""))
+	_restore_action.pressed.connect(_rest)
 	_weapon_action = _button(menu, "Mejorar armas", "UpgradeSanctuary")
 	_weapon_action.pressed.connect(_select.bind("weapon"))
 	_armor_action = _button(menu, "Mejorar armadura", "UpgradeArmor")
 	_armor_action.pressed.connect(_select.bind("armor"))
+	_health_action = _button(menu, "Aumentar salud", "UpgradeHealth")
+	_health_action.pressed.connect(_select.bind("health"))
 	_skill_action = _button(menu, "Mejorar habilidades", "UpgradeSkills")
 	_skill_action.pressed.connect(_select.bind("skill"))
-	_button(menu, "Guardar progreso", "SaveSanctuary").pressed.connect(func():
-		var saved := GameState.save_game()
-		_update("Progreso guardado. Descansa para actualizar el punto de retorno." if saved else "No se pudo guardar la partida.")
-		Sfx.play("ui/save" if saved else "ui/error")
-	)
 	_potion_shop_button = _button(menu, "Comprar pociones", "PotionShop")
 	_potion_shop_button.pressed.connect(_select.bind("potion_shop"))
 	_potion_inventory_button = _button(menu, "Consultar inventario", "PotionInventory")
 	_potion_inventory_button.pressed.connect(_select.bind("potion_inventory"))
 	_button(menu, "Salir", "CloseSanctuary").pressed.connect(_close)
-	for control: Button in menu.get_children():
+	_menu_options = {"": _restore_action, "weapon": _weapon_action, "armor": _armor_action,
+		"health": _health_action, "skill": _skill_action, "potion_shop": _potion_shop_button, "potion_inventory": _potion_inventory_button}
+	var glyphs: Array[Texture2D] = [FX.soul_icon(), SHARED_HUD.weapon_illustration(),
+		preload("res://Assets/ui/mobile/block.png"), preload("res://Assets/ui/mobile/life.png"),
+		preload("res://Assets/ui/mobile/recharge_energy.png"),
+		GameState.POTIONS.icon(0), GameState.POTIONS.icon(1), preload("res://Assets/ui/mobile/explore_interact.png")]
+	_normal_style = UIStyle.box(Color("#1d151e"), Color("#68524c"), 1, 2)
+	_selection_style = UIStyle.box(Color("#462537"), Color("#d59766"), 1, 2)
+	_selection_style.shadow_color = Color("#9b4359")
+	_selection_style.shadow_size = 3
+	for style in [_normal_style, _selection_style]:
+		style.content_margin_top = 3
+		style.content_margin_bottom = 3
+	for index in menu.get_child_count():
+		var control := menu.get_child(index) as Button
 		control.custom_minimum_size.y = 24
-		control.add_theme_font_size_override("font_size", 11)
+		control.add_theme_font_size_override("font_size", 13)
+		control.add_theme_constant_override("icon_max_width", 15)
+		control.add_theme_constant_override("h_separation", 5)
+		control.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		control.icon = glyphs[index]
+		control.add_theme_stylebox_override("normal", _normal_style)
+		control.focus_neighbor_top = control.get_path_to(menu.get_child(posmod(index - 1, menu.get_child_count())))
+		control.focus_neighbor_bottom = control.get_path_to(menu.get_child((index + 1) % menu.get_child_count()))
 	_build_forge(row)
 	_build_potions(row)
 	_status = _label("", 11, UIStyle.GOLD)
 	stack.add_child(_status)
 	_update("Descansar restaura la vida y guarda el progreso.")
-	restore.grab_focus()
+	_restore_action.grab_focus()
 	Sfx.set_resting(self, true)
 	Sfx.play("relic_altar")
+
+
+func _details_frame() -> StyleBoxTexture:
+	var profile := StyleBoxTexture.new()
+	profile.texture = load(ART.ART + "panel.png")
+	profile.set_texture_margin_all(22)
+	profile.set_content_margin_all(8)
+	return profile
+
+
+func _focus_preview(mode: String) -> void:
+	if _forge and _mode != mode:
+		_mode = mode
+		_update("")
 
 
 func _build_forge(row: HBoxContainer) -> void:
 	_forge = PanelContainer.new()
 	_forge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var stone := UIStyle.box(Color("#211219"), Color("#70543b"), 1, 2)
-	stone.set_content_margin_all(9)
-	_forge.add_theme_stylebox_override("panel", stone)
+	_forge.add_theme_stylebox_override("panel", _details_frame())
 	row.add_child(_forge)
 	var details := VBoxContainer.new()
 	details.add_theme_constant_override("separation", 4)
@@ -108,7 +185,7 @@ func _build_forge(row: HBoxContainer) -> void:
 	_equipment.alignment = BoxContainer.ALIGNMENT_CENTER
 	details.add_child(_equipment)
 	_icon = TextureRect.new()
-	_icon.custom_minimum_size = Vector2(28, 28)
+	_icon.custom_minimum_size = Vector2(48, 52)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -124,9 +201,7 @@ func _build_forge(row: HBoxContainer) -> void:
 	_weapons = OptionButton.new()
 	_weapons.name = "SanctuaryWeapons"
 	_weapons.custom_minimum_size.y = 22
-	var total := 1
-	for index in total:
-		_weapons.add_item(String(GameState.get_weapon(index).name).capitalize(), index)
+	_weapons.add_item(String(GameState.get_weapon(0).name).capitalize(), 0)
 	_weapons.select(GameState.weapon_index)
 	_weapons.item_selected.connect(func(_index: int) -> void: _update(""))
 	details.add_child(_weapons)
@@ -143,14 +218,20 @@ func _build_forge(row: HBoxContainer) -> void:
 	_benefit = _label("", 12, UIStyle.BONE)
 	details.add_child(_benefit)
 	_details = _label("", 9, UIStyle.DIM)
+	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(_details)
+	_ranks = Control.new()
+	_ranks.custom_minimum_size.y = 22
+	_ranks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ranks.draw.connect(_draw_ranks)
+	details.add_child(_ranks)
 	_equip_row = HBoxContainer.new()
 	details.add_child(_equip_row)
 	_slot_options = OptionButton.new()
 	_slot_options.name = "SkillSlot"
 	_slot_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for slot in GameState.SKILLS.ACTIONS.size():
-		_slot_options.add_item("Espacio %d · %s / %s" % [slot + 1, GameState.SKILLS.KEY_HINTS[slot], GameState.SKILLS.PAD_HINTS[slot]])
+		_slot_options.add_item("Espacio %d · %s / %s" % [slot + 1, GameState.SKILLS.KEY_HINTS[slot], GameState.controller.hint(GameState.SKILLS.ACTIONS[slot])])
 	_slot_options.item_selected.connect(func(_index: int) -> void: _update(""))
 	_equip_row.add_child(_slot_options)
 	_equip = UIStyle.button("Equipar", 86, 23)
@@ -172,11 +253,10 @@ func _build_forge(row: HBoxContainer) -> void:
 func _build_potions(row: HBoxContainer) -> void:
 	_potion_panel = PanelContainer.new()
 	_potion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var border := UIStyle.box(Color("#211219"), Color("#70543b"), 1, 2)
-	border.set_content_margin_all(8)
-	_potion_panel.add_theme_stylebox_override("panel", border)
+	_potion_panel.add_theme_stylebox_override("panel", _details_frame())
 	row.add_child(_potion_panel)
 	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
 	_potion_panel.add_child(stack)
 	var header := HBoxContainer.new()
 	stack.add_child(header)
@@ -197,13 +277,13 @@ func _build_potions(row: HBoxContainer) -> void:
 		stack.add_child(entry)
 		var icon := TextureRect.new()
 		icon.texture = GameState.POTIONS.icon(id)
-		icon.custom_minimum_size = Vector2(44,44)
+		icon.custom_minimum_size = Vector2(38,37)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		entry.add_child(icon)
 		var count := UIStyle.label("", 10, UIStyle.BONE, HORIZONTAL_ALIGNMENT_RIGHT)
-		count.position = Vector2(0, 29)
-		count.size = Vector2(44, 15)
+		count.position = Vector2(0, 24)
+		count.size = Vector2(38, 14)
 		count.add_theme_constant_override("outline_size", 4)
 		icon.add_child(count)
 		_potion_counts.append(count)
@@ -217,12 +297,13 @@ func _build_potions(row: HBoxContainer) -> void:
 		var description := _label(item.effect, 9, UIStyle.BONE)
 		description.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.add_theme_constant_override("line_spacing", -2)
 		detail.add_child(description)
 		var price := _label("%d almas" % item.price, 9, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		detail.add_child(price)
 		_potion_prices.append(price)
-		var action := UIStyle.button("", 83, 25)
+		var action := UIStyle.button("", 66, 23)
 		action.name = "PotionAction%d" % id
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		entry.add_child(action)
@@ -235,6 +316,7 @@ func _potion_action(id: int) -> void:
 	if _mode == "potion_inventory":
 		GameState.select_potion(id)
 		_update("Poción equipada.")
+		_potion_panel.find_child("ClosePotions", true, false).grab_focus()
 		Sfx.play("ui/confirm")
 		return
 	if not GameState.purchase_potion(id):
@@ -242,12 +324,13 @@ func _potion_action(id: int) -> void:
 		Sfx.play("ui/error")
 		return
 	_update("Poción guardada en el inventario.")
-	Sfx.play("ui/confirm")
+	Sfx.play("ui/purchase")
+	_confirm_effect()
 
 
 func _update_potions() -> void:
 	var shopping := _mode == "potion_shop"
-	_potion_header.text = "BOTICARIO" if shopping else "INVENTARIO"
+	_potion_header.text = "POCIONES" if shopping else "INVENTARIO"
 	_potion_balance.text = "Almas %d" % GameState.souls
 	for id in _potion_actions.size():
 		var item: Dictionary = GameState.POTIONS.ITEMS[id]
@@ -279,12 +362,11 @@ func _select(mode: String) -> void:
 
 
 func _back() -> void:
+	if _standalone_inventory:
+		_close()
+		return
 	Sfx.play("ui/cancel")
-	var button := _skill_action if _mode == "skill" else (_armor_action if _mode == "armor" else _weapon_action)
-	if _mode == "potion_shop":
-		button = _potion_shop_button
-	elif _mode == "potion_inventory":
-		button = _potion_inventory_button
+	var button: Button = _menu_options.get(_mode, _restore_action)
 	_mode = ""
 	_update("")
 	button.grab_focus()
@@ -296,30 +378,31 @@ func _purchase() -> void:
 	if _mode == "skill":
 		var success := GameState.upgrade_skill(_target, _skill_ids[_techniques.selected], _quote.rank, _quote.cost)
 		if success:
-			_mode = ""
 			Sfx.play("ui/technique")
-			var frame := _forge.get_global_rect()
-			FX.spark(_root, frame.end - Vector2(17, 12), Color("#b89be3"), 9)
+			_confirm_effect()
 		_update("Técnica guardada." if success else "La compra no se realizó. Revisa la ofrenda.")
 		if success:
 			_skill_action.grab_focus()
 		else:
 			Sfx.play("ui/error")
 		return
-	var weapon_purchase := _mode == "weapon"
 	var quote := _quote
-	_mode = ""
-	_quote = {}
 	_confirm.disabled = true
-	var success := GameState.upgrade_weapon(_target, _weapons.selected, quote.rank, quote.cost) if weapon_purchase else GameState.upgrade_armor(_target, quote.rank, quote.cost)
+	var success := false
+	match _mode:
+		"weapon":
+			success = GameState.upgrade_weapon(_target, _weapons.selected, quote.rank, quote.cost)
+		"armor":
+			success = GameState.upgrade_armor(_target, quote.rank, quote.cost)
+		"health":
+			success = GameState.upgrade_health(_target, quote.rank, quote.cost)
 	if success:
-		Sfx.play("ui/weapon" if weapon_purchase else "ui/armor")
-		FX.spark(_root, _forge.get_global_rect().get_center(), Color("#f0bd78"), 13)
+		Sfx.play("ui/weapon" if _mode == "weapon" else "ui/armor")
+		_confirm_effect()
 	else:
 		Sfx.play("ui/error")
 	_update("Mejora guardada." if success else "La compra no se realizó. Vuelve a consultar la mejora.")
-	var action := _weapon_action if weapon_purchase else _armor_action
-	action.grab_focus()
+	(_menu_options[_mode] as Button).grab_focus()
 
 
 func _change_skill_slot() -> void:
@@ -336,22 +419,25 @@ func _rest() -> void:
 		_update("No se pudo guardar la partida.")
 		Sfx.play("ui/error")
 		return
+	_mode = ""
 	_update("Vida completa · Progreso guardado")
 	Sfx.play("ui/rest")
-	_play_rest_effect()
+	_confirm_effect()
 
 
-func _play_rest_effect() -> void:
+func _confirm_effect() -> void:
 	await get_tree().process_frame
 	if is_queued_for_deletion():
 		return
-	FX.spark(_root, _forge.get_global_rect().get_center(), Color("#c6d497"), 9)
+	_preview.pulse()
+	var details := _potion_panel if _potion_panel.visible else _forge
+	FX.spark(_root, details.get_global_rect().get_center(), _preview._tint, 12)
 	var flash := ColorRect.new()
-	flash.color = Color("#d9eda0")
+	flash.color = _preview._tint.lightened(0.45)
 	flash.modulate.a = 0.0
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(flash)
-	var bounds := _forge.get_global_rect()
+	var bounds := details.get_global_rect()
 	flash.position = bounds.position
 	flash.size = bounds.size
 	var glow := flash.create_tween()
@@ -380,12 +466,14 @@ func _panel(dimensions: Vector2, title: String, subtitle: String) -> VBoxContain
 	_root = ColorRect.new()
 	_root.color = Color(0.028, 0.016, 0.025, 0.83)
 	_root.theme = UIStyle.make_theme()
+	if not _target.is_empty():
+		_root.theme.default_font = FONT
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := Panel.new()
 	var border := UIStyle.box(Color("#141015"), Color("#917451"), 2, 4)
-	panel.add_theme_stylebox_override("panel", border)
+	panel.add_theme_stylebox_override("panel", border if _target.is_empty() else _details_frame())
 	panel.custom_minimum_size = dimensions
 	_root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -399,8 +487,11 @@ func _panel(dimensions: Vector2, title: String, subtitle: String) -> VBoxContain
 	stack.offset_right = -22
 	stack.offset_top = 8
 	stack.offset_bottom = -8
-	stack.add_child(_label(subtitle, 10, UIStyle.GOLD))
+	if not subtitle.is_empty():
+		stack.add_child(_label(subtitle, 10, UIStyle.GOLD))
 	var heading := InfernoStyle.lettering(title, 31, Color("#e9dbc5"), true)
+	if not _target.is_empty():
+		heading.add_theme_font_override("font", FONT)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(heading)
 	var line := HSeparator.new()
@@ -412,6 +503,8 @@ func _panel(dimensions: Vector2, title: String, subtitle: String) -> VBoxContain
 
 func _label(content: String, size: int, tint: Color) -> Label:
 	var label := InfernoStyle.lettering(content, size, tint)
+	if not _target.is_empty():
+		label.add_theme_font_override("font", FONT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size.y = size + 4
 	return label
@@ -426,6 +519,11 @@ func _button(stack: VBoxContainer, text: String, id: String) -> Button:
 
 func _update(message: String) -> void:
 	_status.text = message
+	if _standalone_inventory:
+		_update_potions()
+		return
+	for mode in _menu_options:
+		_menu_options[mode].add_theme_stylebox_override("normal", _selection_style if _mode == mode else _normal_style)
 	_potion_panel.visible = _mode in ["potion_shop", "potion_inventory"]
 	_forge.visible = not _potion_panel.visible
 	if _potion_panel.visible:
@@ -435,29 +533,43 @@ func _update(message: String) -> void:
 	var weapon := GameState.get_weapon(index)
 	var weapon_offer := GameState.weapon_quote(index)
 	var armor_offer := GameState.armor_quote()
+	var health_offer := GameState.health_quote()
 	_balance.text = "Almas  %d" % GameState.souls
-	_life.text = "VIDA  %d / %d" % [roundi(GameState.health), GameState.MAX_HEALTH]
-	_icon.texture = load(weapon.icon)
+	_life.text = "VIDA  %d / %d" % [roundi(GameState.health), GameState.max_health()]
+	var armor := "cael" if GameState.selected_character == GameState.KAEL else "rael"
+	_icon.texture = load(ART.ART + "armor-" + armor + ".png") if _mode == "armor" else SHARED_HUD.weapon_illustration()
+	if _mode == "health":
+		_icon.texture = preload("res://Assets/ui/mobile/life.png")
 	_current_weapon.text = "%s +%d · %.1f de daño" % [String(weapon.name).capitalize(), weapon_offer.rank, weapon_offer.current]
+	_current_weapon.visible = _mode not in ["armor", "health"]
+	_current_armor.visible = _mode != "weapon"
 	_current_armor.text = "Armadura +%d · %d %% de protección" % [armor_offer.rank, roundi(armor_offer.current * 100)]
+	if _mode == "health":
+		_current_armor.text = "Salud máxima · %d PV" % health_offer.current
 	_weapons.visible = _mode == "weapon" and GameState.selected_character == GameState.KAEL
 	_techniques.visible = _mode == "skill"
 	_equip_row.visible = _techniques.visible and GameState.selected_character == GameState.KAEL
 	_equipment.visible = not _techniques.visible
+	_ranks.visible = _mode in ["weapon", "armor", "health"]
 	_cancel.visible = not _mode.is_empty()
 	_confirm.visible = _cancel.visible
 	_status.text = message
 	if _mode == "skill":
 		_update_skills()
 		return
-	_caption.text = "FORJA DE ARMAS" if _mode == "weapon" else ("REFUERZO DE ARMADURA" if _mode == "armor" else "OFRENDAS DE FORJA")
+	_caption.text = "FORJA DE ARMAS" if _mode == "weapon" else ("REFUERZO DE ARMADURA" if _mode == "armor" else "DESCANSAR")
 	_quote = weapon_offer if _mode == "weapon" else armor_offer
+	if _mode == "health":
+		_caption.text = "VITALIDAD"
+		_quote = health_offer
+	_ranks.queue_redraw()
 	_confirm.disabled = _quote.cost <= 0 or GameState.souls < _quote.cost
 	_confirm.text = _offer_label()
 	_details.text = ""
 	if _mode.is_empty():
 		_quote = {}
 		var seal_count := GameState.relics.size()
+		_details.text = "Recupera la vida y guarda el progreso."
 		_benefit.text = "%d %s · %d %s" % [
 			GameState.embers, "ascua" if GameState.embers == 1 else "ascuas",
 			seal_count, "sello" if seal_count == 1 else "sellos"]
@@ -467,12 +579,35 @@ func _update(message: String) -> void:
 			_details.text = "Rango %d disponible en %s." % [_quote.rank + 1, InfernoStory.CIRCLES[_quote.required_circle].name]
 	elif _mode == "weapon":
 		_benefit.text = "Rango %d → %d  ·  %.1f → %.1f de daño" % [_quote.rank, _quote.rank + 1, _quote.current, _quote.next]
-		_details.text = "Daño base %.1f · +%d %% por rango" % [_quote.base, roundi(GameState.ECONOMY.damage_per_rank * 100)]
+		_details.text = "Potencia los ataques básicos, cargados y las técnicas."
+	elif _mode == "health":
+		_benefit.text = "Rango %d → %d  ·  %d → %d PV" % [_quote.rank, _quote.rank + 1, _quote.current, _quote.next]
+		_details.text = "Aumento permanente de salud para este personaje."
 	else:
 		_benefit.text = "Rango %d → %d  ·  %d %% → %d %% de protección" % [_quote.rank, _quote.rank + 1, roundi(_quote.current * 100), roundi(_quote.next * 100)]
 		if GameState.embers > 0:
 			_details.text = "Se aplicará un ascua de forja para reducir el coste."
 	_confirm.tooltip_text = "Almas insuficientes." if _confirm.visible and _quote.cost > GameState.souls else ""
+
+
+func _draw_ranks() -> void:
+	if _quote.is_empty() or not _ranks.visible:
+		return
+	var step := minf(_ranks.size.x / float(_quote.max_rank + 1), 31.0)
+	var start := (_ranks.size.x - step * float(_quote.max_rank - 1)) * 0.5
+	for index in _quote.max_rank:
+		var acquired: bool = index < _quote.rank
+		var available: bool = index == _quote.rank and _quote.cost > 0
+		var tint := Color("#ffd691") if acquired else (Color("#cf9dff") if available else Color("#534652"))
+		var at := Vector2(start + index * step, 10.0)
+		if acquired or available:
+			_ranks.draw_circle(at, 8, Color(tint, 0.12))
+		var glyph := PackedVector2Array([at + Vector2(0, -6), at + Vector2(5, 0),
+			at + Vector2(0, 6), at + Vector2(-5, 0), at + Vector2(0, -6)])
+		_ranks.draw_polyline(glyph, tint, 1.0)
+		_ranks.draw_line(at + Vector2(0, -7), at + Vector2(0, 7), tint, 1.0)
+		if index % 2 == 0:
+			_ranks.draw_line(at + Vector2(-2, 2), at + Vector2(2, -2), tint, 1.0)
 
 
 func _update_skills() -> void:
@@ -512,10 +647,9 @@ func _input(event: InputEvent) -> void:
 		if _confirm != null and _confirm.visible and _confirm.disabled and _quote.get("cost", 0) > GameState.souls:
 			if _confirm.get_global_rect().has_point(event.position):
 				Sfx.play("ui/error")
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if (event.is_action_pressed("ui_cancel") or (_standalone_inventory and GameState.controller.action_pressed(event, "inventory"))) and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		if event.is_action_pressed("dash"):
-			Input.action_release("dash")
+		GameState.controller.release_gameplay_actions(event)
 		if _mode.is_empty():
 			_close()
 		else:

@@ -6,6 +6,7 @@ signal reinforcements_called
 
 const DATA := preload("res://scripts/circle_boss_data.gd")
 const EFFECT := preload("res://scripts/boss_pattern_effect.gd")
+const ATTACK_VISUAL := preload("res://scripts/boss_attack_visual.gd")
 const SHADOW := preload("res://Assets/fx/shadow.png")
 const SIGIL_ROWS := {"guardian":0,"countess":1,"cerberus":2,"king":3}
 const COMBAT_ART := [
@@ -14,16 +15,9 @@ const COMBAT_ART := [
 	preload("res://Assets/boses/cerbero/combat.png"),
 	preload("res://Assets/boses/pluton/combat.png")
 ]
-const CONTACT_ART := [
-	preload("res://Assets/boses/acheron/impact.png"),
-	preload("res://Assets/boses/minos/impact.png"),
-	preload("res://Assets/boses/cerbero/impact.png"),
-	preload("res://Assets/boses/pluton/impact.png")
-]
 const ULTIMATES := ["crossing", "sentence", "trinity", "bankrupt"]
 const ULTIMATE_COST := 43.0
 const INVOCATIONS := preload("res://Assets/fx/infernal_invocations.png")
-const CRESCENT := preload("res://Assets/fx/crescent_ribbon.png")
 const CHAIN := preload("res://Assets/boses/minos/chains.png")
 const LIGHT := preload("res://Assets/fx/light.png")
 const RELEASE_ART := preload("res://Assets/boses/cast_releases.png")
@@ -76,6 +70,8 @@ var _cast_times: Array[float]
 var _cast_contact_index := 0
 var _cast_started := false
 var _last_release := 0.0
+var _intro_voice_pending := false
+var _next_dash_wake := 0.0
 
 
 func _ready() -> void:
@@ -87,6 +83,7 @@ func _ready() -> void:
 	max_hp = hp
 	energy = profile.get("energy", 0.0)
 	z_index = 2
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_body = CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = profile.body
@@ -143,18 +140,24 @@ func activate() -> void:
 	collision_layer = 4
 	Sfx.boss_started(self)
 	_face_player()
-	GameState.show_boss(profile.name, max_hp)
+	GameState.show_boss(profile.name, max_hp, profile.get("portrait", ""), not is_miniboss)
 	GameState.boss_energy_changed.emit(energy, energy)
 	_announce("")
 	_enter(State.INTRO, 0.98, "intro")
 	FX.dust(get_parent(), global_position, 18)
-	_voice("roar" if _is_cerberus() else "intro", "boss", 4)
+	if get_tree().paused:
+		_intro_voice_pending = true
+	else:
+		_voice("roar" if _is_cerberus() else "intro", "boss", 4)
 	GameState.shake(3.0)
 
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
+	if _intro_voice_pending:
+		_intro_voice_pending = false
+		_voice("roar" if _is_cerberus() else "intro", "boss", 4)
 	if not is_on_floor():
 		velocity.y = minf(750.0, velocity.y + delta * 1530.0)
 	_clock += delta
@@ -181,6 +184,9 @@ func _physics_process(delta: float) -> void:
 		_advance_state(delta)
 	var airborne := not is_on_floor()
 	move_and_slide()
+	if state == State.MOVE and is_on_floor() and absf(velocity.x) > 65.0:
+		if _clock <= delta or fmod(_clock, .31) < delta:
+			_voice("step", "quake", 1, -6.0)
 	if not is_miniboss and state == State.MOVE:
 		_turn_left = maxf(0, _turn_left - delta)
 		_landing_left = maxf(0, _landing_left - delta)
@@ -375,6 +381,7 @@ func _start_attack() -> void:
 			_scheduled_hits.assign([_duration * 0.50])
 		"dash":
 			_last_hit = -100.0
+			_next_dash_wake = 0.0
 		"leap":
 			velocity.y = -487.0
 			var dx := player.global_position.x - global_position.x
@@ -399,8 +406,8 @@ func _start_attack() -> void:
 			_voice("charge", "slash", 4)
 		elif _attack_type == "bolt":
 			_voice("energy", "cast", 4)
-	else:
-		Sfx.play_at("slash" if _attack_type in ["melee", "combo", "triple", "dash"] else "cast", global_position, 3)
+	elif _attack_type == "dash":
+		_voice("sweep", "slash", 3)
 
 
 func _update_attack(delta: float) -> void:
@@ -409,6 +416,10 @@ func _update_attack(delta: float) -> void:
 		velocity.x = facing*stride*sin(PI*clampf(_clock/_duration,0,1))
 	elif _attack_type == "dash":
 		velocity.x = facing * (315.0 + phase * 23.0) * float(profile.pace)
+		if _clock >= _next_dash_wake:
+			_next_dash_wake = _clock + (0.12 if GameState.handheld else 0.08)
+			ATTACK_VISUAL.emit(get_parent(), global_position + Vector2(-facing * 16, -profile.body.y * 0.32),
+				"wake", _visual_element(), clampf(profile.body.x * 1.4, 55, 117), facing, 0.23)
 		if _last_hit < 0.0 and absf(player.global_position.x - global_position.x) < float(_attack[9]) and _melee(float(_attack[9]), 57.0, true):
 			_last_hit = _clock
 	elif _attack_type in ["melee","combo","triple"] and not is_miniboss:
@@ -447,24 +458,18 @@ func _impact() -> void:
 	if _casting():
 		_release_cast()
 	var reach := float(_attack[9])
-	if not is_miniboss and _attack_type in ["melee", "combo", "triple", "skirmish", "sweep_back", "slam", "leap"]:
-		var accent := Sprite2D.new()
-		accent.texture = CONTACT_ART[SIGIL_ROWS[profile.audio]]
-		accent.hframes = 12
-		accent.flip_h = facing < 0
-		accent.z_index = 3
-		get_parent().add_child(accent)
-		var ground_hit := _attack_type in ["slam", "leap"]
-		accent.global_position = global_position + Vector2(facing * reach * 0.48, -12 if ground_hit else -46)
-		accent.scale = Vector2.ONE * clampf(reach / 128.0, 0.55, 1.3)
-		var flash := accent.create_tween()
-		flash.tween_property(accent, "frame", 11, 0.28)
-		flash.tween_callback(accent.queue_free)
+	_contact_visual(reach)
 	if _is_cerberus():
 		if _attack[1] in ["bite", "double", "triple"]:
 			_voice("bite", "hit", 3)
 		elif _attack[1] == "claw":
 			_voice("claw", "slash", 3)
+		elif _attack_type not in ["slam", "leap", "guard"]:
+			_voice("cast", "cast", 3)
+	elif _attack_type in ["melee", "combo", "triple", "skirmish", "sweep_back"]:
+		_voice("sweep", "slash", 3)
+	elif _attack_type not in ["slam", "leap", "guard"]:
+		_voice("cast", "cast", 3)
 	match _attack_type:
 		"rain", "spires":
 			var target := player.global_position
@@ -480,7 +485,6 @@ func _impact() -> void:
 					_effect("goldfall" if _attack_type == "rain" else "spires", feet, Vector2.ZERO, 29, 0.62 + i*0.19)
 		"sweep_back":
 			_melee(reach, 62.0)
-			FX.slash(get_parent(), global_position + Vector2(facing * reach * 0.45,-48), facing, profile.effect, 1.05)
 			if phase > 0 and _clock > _duration * 0.5:
 				_wave(facing)
 		"skirmish":
@@ -541,12 +545,10 @@ func _impact() -> void:
 					_effect("mark", feet, Vector2.ZERO, 32.0, 0.53 + absf(i - 1) * 0.20)
 		"slam", "leap":
 			_melee(reach, 51.0, true)
-			if not is_miniboss:
-				FX.invocation(get_parent(),global_position-Vector2(0,19),[0,5,2,4][SIGIL_ROWS[profile.audio]],reach*1.5,0.36)
 			FX.dust(get_parent(), global_position, 21)
 			GameState.shake(5.1)
 			if not _is_cerberus() or _attack[1] != "howl":
-				_voice("slam" if _is_cerberus() else "", "quake", 3)
+				_voice("slam", "quake", 3)
 			if phase > 0 or _attack_type == "slam" and float(profile.pace) > 1.08:
 				_wave(-1)
 				_wave(1)
@@ -556,9 +558,46 @@ func _impact() -> void:
 			FX.spark(get_parent(), global_position + Vector2(facing * reach, -39), profile.effect, 14)
 		_:
 			_melee(reach, 66.0)
-			if not is_miniboss:
-				FX.invocation(get_parent(),global_position+Vector2(facing*reach*0.42,-47),[0,5,4,3][SIGIL_ROWS[profile.audio]],reach,0.27)
-			FX.slash(get_parent(), global_position + Vector2(facing * minf(reach * 0.45, 50.0), -43), facing, profile.effect, 0.9)
+
+
+func _visual_element() -> String:
+	return profile.get("audio", profile.get("audio_voice", "guardian"))
+
+
+func _contact_visual(reach: float) -> void:
+	var element := _visual_element()
+	match _attack_type:
+		"slam", "leap":
+			var shape: String = {
+				"guardian": "soul", "countess": "crystal", "cerberus": "flame",
+				"king": "stone", "ossuary": "bone", "alpha": "stone"
+			}[element]
+			ATTACK_VISUAL.emit(get_parent(), global_position, shape, element, reach * 0.81, facing, 0.53)
+		"melee", "combo", "triple", "sweep_back", "skirmish":
+			var motion: String = _attack[1]
+			var shape := "arc"
+			if motion in ["bite", "double", "triple"]:
+				shape = "bite"
+			elif motion == "claw":
+				shape = "claw"
+			elif element == "countess":
+				shape = "tail"
+			elif motion == "heavy" or element == "king" and _attack_type == "combo":
+				shape = "overhead"
+			var at := global_position - Vector2(0, float(profile.body.y) * (0.56 if shape == "bite" else 0.47))
+			var length := reach
+			if shape == "bite" and _casting():
+				var mouth := _emitter_world(_cast_heads()[0])
+				var shift := clampf((mouth.x - global_position.x) * facing - reach * 0.28, 0, reach * 0.42)
+				at = Vector2(global_position.x + facing * shift, mouth.y)
+				length -= shift
+			ATTACK_VISUAL.emit(get_parent(), at, shape, element, length, facing)
+			if element == "king" and shape == "overhead":
+				var feet := _floor_point(global_position + Vector2(facing * reach * 0.75, -6))
+				if feet.is_finite():
+					ATTACK_VISUAL.emit(get_parent(), feet, "stone", element, reach * 0.38, facing, 0.42)
+		"guard":
+			ATTACK_VISUAL.emit(get_parent(), global_position, "ring", element, reach * 0.52, facing, 0.40)
 
 
 func _melee(reach: float, height: float, either_side := false) -> bool:
@@ -568,7 +607,7 @@ func _melee(reach: float, height: float, either_side := false) -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(global_position - Vector2(0, 33), player.global_position - Vector2(0, 33), 1)
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		return false
-	player.take_damage(float(_attack[8]), global_position, facing * 140.0)
+	player.take_damage(_attack_damage(), global_position, facing * 140.0)
 	return true
 
 
@@ -587,12 +626,13 @@ func _effect(mode: String, at: Vector2, speed: Vector2, radius: float, delay: fl
 	var effect := EFFECT.new()
 	effect.mode = mode
 	effect.sigil_row = SIGIL_ROWS.get(profile.get("audio",""),0)
+	effect.element = mode if mode in ["venom", "night"] else _visual_element()
 	effect.enemy = self
 	effect.player = player
 	effect.tint = {"fire":Color("#ff782c"), "venom":Color("#a3db54"), "night":Color("#975bfd")}.get(mode, profile.effect)
 	effect.speed = speed
 	effect.arena = arena
-	effect.damage = _attack[8]
+	effect.damage = _attack_damage()
 	effect.radius = radius
 	effect.warning = delay
 	effect.lifetime = maxf(effect.lifetime, delay + 0.52)
@@ -701,6 +741,7 @@ func _release_cast() -> void:
 		burst.vframes = 6
 		burst.frame = row * 16
 		burst.z_index = 6
+		burst.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		burst.flip_h = facing < 0
 		var size := 0.72 if _attack_type not in ["portals", "storm", "trinity", "vault"] else 1.0
 		burst.scale = Vector2.ONE * size
@@ -746,7 +787,8 @@ func take_damage(amount: float, _origin: Vector2, _force := 0.0) -> void:
 		amount *= 1.0 - float(profile.get("armor", 0.0))
 	if state in [State.WINDUP, State.ACTIVE] and _attack_type == "guard" and (_origin.x-global_position.x)*facing >= 0:
 		amount *= 0.44
-		Sfx.play_at("block", global_position, 3)
+		_voice("guard", "block", 4)
+		set_meta("audio_guard_contact", true)
 	if hp <= amount:
 		var saved := GameState.claim_discovery(reward_key, int(profile.reward)) if is_miniboss else GameState.defeat_guardian(reward_key, int(profile.reward))
 		if not saved:
@@ -756,13 +798,21 @@ func take_damage(amount: float, _origin: Vector2, _force := 0.0) -> void:
 	GameState.update_boss(hp, max_hp)
 	if hp <= 0.0:
 		_die()
-	elif state in [State.IDLE, State.MOVE] and _phase_from_health() <= phase and elapsed >= _stagger_until:
-		_stagger_until = elapsed + (0.85 if is_miniboss else 1.8 - phase * 0.23)
-		_enter(State.HURT, 0.20, "hurt")
+	else:
+		_voice("hurt", "hit", 2, -4.0)
+		if state in [State.IDLE, State.MOVE] and _phase_from_health() <= phase and elapsed >= _stagger_until:
+			_stagger_until = elapsed + (0.85 if is_miniboss else 1.8 - phase * 0.23)
+			_enter(State.HURT, 0.20, "hurt")
+
+
+func _attack_damage() -> float:
+	var circle := clampi(GameState.level_index, 0, 3)
+	return float(_attack[8]) * [1.0, 1.12, 1.26, 1.42][circle]
 
 
 func _die() -> void:
 	dead = true
+	GameState.add_kill(false)
 	active = false
 	Sfx.boss_ended(self)
 	velocity = Vector2.ZERO
@@ -811,9 +861,13 @@ func _is_cerberus() -> bool:
 
 
 func _voice(cue: String, fallback: String, priority: int, gain := 0.0) -> void:
-	var identity: String = profile.get("audio", "")
+	voice_at(cue, global_position, fallback, priority, gain)
+
+
+func voice_at(cue: String, at: Vector2, fallback: String, priority: int, gain := 0.0) -> void:
+	var identity: String = profile.get("audio_voice", profile.get("audio", ""))
 	var path := "bosses/%s/%s" % [identity, cue] if not identity.is_empty() and not cue.is_empty() else fallback
-	Sfx.play_at(path, global_position, priority, gain)
+	Sfx.play_at(path, at, priority, gain)
 
 
 func _draw() -> void:
@@ -852,15 +906,11 @@ func _draw() -> void:
 			var size := lerpf(13.0,39.0,smoothstep(0,1,progress))
 			var hand := Vector2(facing*profile.body.x*0.46,-profile.body.y*0.58)
 			draw_texture_rect_region(COMBAT_ART[row],Rect2(hand-Vector2.ONE*size/2,Vector2.ONE*size),Rect2(mini(11,int(progress*12))*128,0,128,128),Color(1,1,1,0.45+0.55*progress))
-		elif state == State.ACTIVE and not _casting() and not magical and _attack_type in ["combo","melee","triple","sweep_back"] and progress < 0.76:
-			var extent := minf(100.0,float(_attack[9]))
-			draw_set_transform(Vector2(facing*extent*0.49,-profile.body.y*0.44),0,Vector2(facing,1))
-			draw_texture_rect_region(COMBAT_ART[row],Rect2(-extent*0.50,-32,extent,64),Rect2(mini(11,int(progress*16))*128,128,128,128))
-			draw_set_transform(Vector2.ZERO)
 	if _attack_type == "guard" and state in [State.WINDUP, State.ACTIVE]:
-		draw_set_transform(Vector2(facing*22,-48),0,Vector2(facing,1))
-		draw_texture_rect_region(CRESCENT,Rect2(-24,-52,68,104),Rect2(int(_clock*20)%8*128,0,128,96),color.lightened(0.35))
-		draw_set_transform(Vector2.ZERO)
+		var progress := clampf(_clock / _duration, 0.0, 1.0)
+		var strength := smoothstep(0.0, 0.55, progress) if state == State.WINDUP else 1.0 - smoothstep(0.67, 1.0, progress)
+		ATTACK_VISUAL.shield(self, Vector2(0, -3), Vector2(profile.body.x * 0.91, profile.body.y * 1.02),
+			_clock + (1.0 if state == State.ACTIVE else 0.0), strength, _visual_element())
 	if state == State.PHASE:
 		var progress := clampf(_clock/_duration,0,1)
 		var extent := 42.0 + progress * 146.0 if is_miniboss else 23.0 + progress * 12.0
@@ -877,7 +927,7 @@ func _draw() -> void:
 				var at := Vector2(facing * extent * i / 6.0, -5)
 				draw_line(at - Vector2(8 * facing, 5), at, mark, 2.0, true)
 				draw_line(at, at + Vector2(-8 * facing, 5), mark, 2.0, true)
-		else:
+		elif _attack_type != "guard":
 			var extent := minf(133.0, maxf(35.0, float(_attack[9])))
 			draw_line(Vector2(-extent, -4), Vector2(extent, -4), mark, 2.0)
 	elif _attack_type == "chains" and (not _casting() or _cast_started):

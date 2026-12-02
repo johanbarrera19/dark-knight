@@ -19,10 +19,16 @@ func tick(delta: float) -> void:
 
 
 func spend(id: String, skill: Dictionary) -> bool:
-	if energy < float(skill.energy) or cooldowns.has(id):
+	if cooldowns.has(id) or not consume(float(skill.energy)):
 		return false
-	energy -= float(skill.energy)
 	cooldowns[id] = float(skill.cooldown)
+	return true
+
+
+func consume(amount: float) -> bool:
+	if energy < amount:
+		return false
+	energy -= amount
 	return true
 
 

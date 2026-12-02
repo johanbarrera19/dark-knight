@@ -1,12 +1,19 @@
 extends Node2D
 ## Cada ciclo emite una advertencia y puede acertar una sola vez.
 
-const RAZOR := preload("res://Assets/world/mechanisms/razor.png")
-const WINCH := preload("res://Assets/world/mechanisms/winch.png")
-const GUILLOTINE := preload("res://Assets/world/mechanisms/guillotine.png")
-const MASONRY := preload("res://Assets/world/cathedral/arena_floor.png")
-const OMENS := preload("res://Assets/fx/infernal_invocations.png")
-const EMBERS := preload("res://Assets/fx/ember_ribbon.png")
+const TRAP_ART := [
+	preload("res://Assets/world/mechanisms/traps_forest.png"),
+	preload("res://Assets/world/mechanisms/traps_village.png"),
+	preload("res://Assets/world/mechanisms/traps_catacombs.png"),
+	preload("res://Assets/world/mechanisms/traps_cathedral.png"),
+]
+const PART_SIZE: Array[Vector2] = [
+	Vector2(40,40), Vector2(36,36), Vector2(42,42), Vector2(62,54), Vector2(62,54), Vector2(36,62),
+	Vector2(36,42), Vector2(26,9), Vector2(54,6), Vector2(22,13), Vector2(32,58), Vector2(16,62),
+	Vector2(24,22), Vector2(24,8), Vector2(48,12), Vector2(17,56),
+]
+const HEADS := {"saw": 0, "blade": 1, "axe": 2, "guillotine": 3, "block": 4, "crusher": 5}
+const SPELLS := {"flame": 16, "blood": 20, "poison": 24, "rune": 28}
 const SETTINGS := {
 	"guillotine": [0.96, 0.68, "#cbb6bf"],
 	"spikes": [0.23, 0.42, "#cba67e"],
@@ -43,7 +50,8 @@ var disabled := false
 var travel := Vector2.ZERO
 var cycle_speed := 1.0
 var motif := ""
-var spike_strip: Texture2D
+var circle := 0
+var _art: Texture2D
 var floor_span := 54.0
 var floor_knockup := 0.0
 var affects_enemies := false
@@ -65,8 +73,8 @@ func _ready() -> void:
 	z_index = 1
 	if concealed:
 		hide()
-	if spike_strip != null:
-		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_art = TRAP_ART[clampi(circle, 0, TRAP_ART.size() - 1)]
 	if kind == "collapse":
 		var body := StaticBody2D.new()
 		body.collision_layer = 1
@@ -105,7 +113,7 @@ func _physics_process(delta: float) -> void:
 				_spent = false
 				_arrow_stopped = false
 				_struck_enemies.clear()
-				var effect := "traps/%s/active" % ("blade" if kind == "guillotine" else kind)
+				var effect := "traps/%s/active" % kind
 				if motif in ["branch", "bridge"]:
 					effect = "traps/" + motif
 				var source := global_position + (_moving_head() if kind in ["blade", "axe", "saw"] else Vector2.ZERO)
@@ -116,12 +124,14 @@ func _physics_process(delta: float) -> void:
 				if _deck != null:
 					_deck.set_deferred("disabled", true)
 		2:
+			if kind == "saw" and previous < .48 and elapsed >= .48:
+				Sfx.play_at("traps/saw/active", global_position + _moving_head(), 1, -6.0)
 			_check_hit(previous)
 			if affects_enemies:
 				_hit_enemies()
 			if kind in ["block","guillotine","crusher"] and previous < float(_settings[1])*0.68 and elapsed >= float(_settings[1])*0.68:
 				FX.dust(get_parent(), global_position, 9)
-				Sfx.play_at("traps/impact",global_position,2)
+				Sfx.play_at("traps/%s/impact" % kind, global_position, 2)
 			if elapsed >= float(_settings[1]):
 				phase = 3
 				elapsed = 0.0
@@ -147,7 +157,7 @@ func trigger() -> bool:
 	elapsed = 0.0
 	phase = 1
 	show()
-	Sfx.play_at("traps/%s/warn" % ("blade" if kind == "guillotine" else kind), global_position, 3)
+	Sfx.play_at("traps/%s/warn" % kind, global_position, 3)
 	FX.dust(get_parent(), global_position, 4)
 	queue_redraw()
 	return true
@@ -222,7 +232,7 @@ func _check_hit(previous: float) -> void:
 		_spent = true
 		if (_springs_from_floor() or kind == "rune") and _player.dodge_guard > 0.0:
 			return
-		Sfx.play_at("traps/impact", _player.global_position, 2)
+		Sfx.play_at("traps/%s/impact" % kind, _player.global_position, 2)
 		_player.take_damage(damage, global_position, 0, kind not in INFERNAL)
 		if floor_knockup > 0.0 and not _player.dead:
 			_player.velocity.y = -floor_knockup
@@ -303,167 +313,145 @@ func _draw() -> void:
 	var warning := phase == 1
 	var tint := _color.lightened(0.28) if warning else _color
 	var active := phase == 2
-	var dim := _color.darkened(0.64)
-	var trace := Color(tint, (0.45 + 0.26 * sin(elapsed * 25.0)) if warning else 0.34)
+	var pulse := 0.5 + 0.35 * sin(elapsed * 25.0)
+	var signal_color := Color(tint, pulse)
+	var lit := Color(1.18, 1.13, 1.07) if warning else Color.WHITE
 	match kind:
 		"blade", "axe", "saw":
 			var center := _moving_head()
 			if travel != Vector2.ZERO:
-				draw_line(_rail_center() - travel, _rail_center() + travel, dim, 5)
-				if warning:
-					draw_line(_rail_center() - travel, _rail_center() + travel, trace, 2)
+				_draw_rail(_rail_center() - travel, _rail_center() + travel)
 			elif kind == "saw":
-				draw_line(Vector2(-67, -18), Vector2(67, -18), dim, 5)
+				_draw_rail(Vector2(-67, -22), Vector2(67, -22))
 			else:
 				var mount := Vector2(0, -145)
-				draw_rect(Rect2(-20, -151, 40, 12), dim)
-				draw_circle(mount, 6, tint.darkened(0.35))
 				_chain(mount, center)
-				draw_texture_rect(WINCH, Rect2(mount-Vector2(10,10),Vector2(20,20)), false)
-			_draw_head(center, tint, dim)
+				_draw_part(12, Rect2(mount - Vector2(12, 11), Vector2(24, 22)), lit)
+			var angle := (center - Vector2(0, -145)).angle() - PI * 0.5
+			var size := Vector2.ONE * _radius() * 2.0
+			draw_set_transform(center, rotation_angle if kind == "saw" else angle)
+			_draw_part(HEADS[kind], Rect2(-size * 0.5, size), lit)
+			draw_set_transform(Vector2.ZERO)
 		"arrow", "pressure":
 			var source := _arrow(0)
-			if motif == "launcher":
-				draw_line(source + Vector2(0, 5), Vector2(source.x, 0), dim, 5)
-				draw_line(Vector2(source.x - 9, -2), Vector2(source.x + 9, -2), dim, 3)
-			draw_rect(Rect2(source - Vector2(9, 8), Vector2(18, 16)), dim)
-			draw_circle(source, 5, tint)
-			if warning:
-				draw_line(source, _arrow(0.55), trace, 1)
+			var facing := -1.0 if backwards else 1.0
+			draw_set_transform(source, 0, Vector2(facing, 1))
+			_draw_part(6, Rect2(-5, -7, 32, 42), lit)
+			draw_set_transform(Vector2.ZERO)
 			if kind == "pressure":
-				draw_rect(Rect2(-27, -5, 54, 5), tint.darkened(0.28))
+				_draw_part(8, Rect2(-27, -5, 54, 6), lit)
+			if warning:
+				draw_dashed_line(source, _arrow(0.55), signal_color, 1.0, 7.0)
 			if active and not _arrow_stopped:
-				var tip := _arrow(elapsed)
-				draw_line(tip, tip + Vector2(14 if not backwards else -14, 0), tint, 3)
-				draw_line(tip, tip + Vector2(5 if not backwards else -5, -4), tint, 1)
+				draw_set_transform(_arrow(elapsed), 0, Vector2(facing, 1))
+				_draw_part(7, Rect2(-4, -4, 26, 8))
+				draw_set_transform(Vector2.ZERO)
 		"block", "crusher", "guillotine":
-			var stone := _zone()
-			if kind == "guillotine" or kind == "block":
-				_drop_frame(tint)
-				_chain(Vector2(0,-152),Vector2(0,stone.position.y+4))
-				if kind == "guillotine":
-					draw_texture_rect(GUILLOTINE,stone,false)
-					return
-			if motif == "branch":
-				draw_line(stone.position + Vector2(1, 30), stone.position + Vector2(60, 52), dim, 12)
-				draw_line(stone.position + Vector2(14, 35), stone.position + Vector2(34, 16), tint, 6)
+			var head := _zone()
+			if kind == "crusher":
+				_draw_rail(Vector2(-98, -37), Vector2(0, -37))
 			else:
-				draw_texture_rect_region(MASONRY,stone,Rect2(38,2,100,96),Color.WHITE.lightened(.15) if warning else Color.WHITE)
-			draw_rect(stone.grow(-2), tint.darkened(0.53), false, 1)
-			if motif == "column":
-				for x in range(10, 57, 9):
-					draw_line(stone.position + Vector2(x, 5), stone.position + Vector2(x, 50), tint.darkened(0.17), 2)
-			for y in range(11, int(stone.size.y), 12):
-				draw_line(stone.position + Vector2(0, y), stone.position + Vector2(stone.size.x, y), Color("#23181c"), 2)
+				for x in [-45, 31]:
+					for section in range(3):
+						_draw_part(15, Rect2(x, -154 + section * 51, 14, 52))
+				_chain(Vector2(0, -152), Vector2(0, head.position.y + 4))
+				_draw_part(13, Rect2(-43, -158, 86, 10))
+				_draw_part(12, Rect2(-11, -163, 22, 22), lit)
+			var slot: int = HEADS[kind]
+			if kind == "block":
+				slot = {"branch": 32, "column": 33}.get(motif, slot)
+			_draw_part(slot, head, lit)
 		"collapse":
-			var descent := minf(1.0,elapsed*2.2) if active else _stroke()
-			for i in 8:
-				var dy := descent*descent*(48+i%3*9)
-				draw_rect(Rect2(-44+i*11,dy,10,8),tint.darkened(0.28+0.08*(i%2)))
-				draw_line(Vector2(-44+i*11,dy+1),Vector2(-35+i*11,dy+1),tint,1)
+			var descent := minf(1.0, elapsed * 2.2) if active else _stroke()
+			for i in range(4):
+				var dy := descent * descent * (51 + i % 3 * 12)
+				_draw_part(34 if motif == "bridge" else 9, Rect2(-44 + i * 22, dy, 22, 10), lit)
 		"spikes", "hands":
-			_draw_floor_trap(tint, dim, trace, warning)
+			_draw_floor_trap(lit, signal_color, warning)
 		_:
-			draw_line(Vector2(-27, 0), Vector2(27, 0), dim, 3)
-			if active:
-				var zone := _zone()
-				for i in 7:
-					var x := zone.position.x + (i + 0.5) * zone.size.x / 7.0
-					var height := zone.size.y * (0.65 + 0.28 * sin(i * 4.0 + elapsed * 16.0))
-					if kind == "poison":
-						draw_texture_rect_region(EMBERS,Rect2(x-15,-height*.65,30,height*.65),Rect2((i+int(elapsed*18))%8*128,0,128,96),Color(tint,0.65))
-					elif height > 1.0:
-						draw_texture_rect_region(EMBERS,Rect2(x-14,-height,28,height),Rect2((i+int(elapsed*22))%8*128,0,128,96),tint)
-			elif kind in ["rune", "flame", "blood", "poison"]:
-				var style := int({"poison":2,"flame":2,"rune":3,"blood":1}[kind])
-				draw_texture_rect_region(OMENS,Rect2(-31,-12,62,17),Rect2(int(elapsed*12)%4*128,style*128,128,128),trace.lightened(.35))
+			var zone := _zone()
+			_draw_part(14, Rect2(zone.position.x, -5, zone.size.x, 7), lit)
+			if active and zone.size.y > 1.0:
+				var frame := elapsed * 18.0
+				var current := floori(frame) % 4
+				var first: int = SPELLS[kind]
+				var blend := smoothstep(0.2, 1.0, fposmod(frame, 1.0))
+				_draw_part(first + current, zone, Color(1, 1, 1, 1.0 - blend))
+				_draw_part(first + (current + 1) % 4, zone, Color(1, 1, 1, blend))
+			elif phase == 3 and kind in ["poison", "rune"] and elapsed < 0.26:
+				var fade := 0.42 * (1.0 - smoothstep(0.0, 0.26, elapsed))
+				var first: int = SPELLS[kind]
+				_draw_part(first + 3, zone, Color(1, 1, 1, fade))
+			elif warning:
+				var rune: int = SPELLS[kind]
+				var ring := _region(rune)
+				ring.position.y += ring.size.y - 12
+				ring.size.y = 12
+				draw_texture_rect_region(_art, Rect2(zone.position.x, -10, zone.size.x, 12), ring, Color(1, 1, 1, pulse))
 	if warning:
 		var half_width := 42.0 if kind in ["block", "crusher", "rune", "poison"] else 27.0
 		if kind == "spikes":
 			half_width = floor_span * 0.5
-		draw_line(Vector2(-half_width, 1), Vector2(half_width, 1), tint, 2)
-		for mark in range(-2, 3):
-			var x := half_width * mark / 2.0
-			var wobble := sin(mark + elapsed * 31.0)
-			draw_line(Vector2(x, -2), Vector2(x + wobble * 3.0, -7), trace, 1.4)
+		draw_dashed_line(Vector2(-half_width, 1), Vector2(half_width, 1), signal_color, 2.0, 6.0)
 
 
-func _drop_frame(tint: Color) -> void:
-	var iron := Color("#342c33")
-	var edge := tint.darkened(0.50)
-	for x in [-37.0, 37.0]:
-		draw_texture_rect_region(MASONRY, Rect2(x - 7, -154, 14, 154), Rect2(40, 2, 19, 96), Color(0.76, 0.69, 0.68))
-		draw_line(Vector2(x, -151), Vector2(x, -8), edge, 2)
-		for y in [-137.0, -95.0, -52.0, -11.0]:
-			draw_rect(Rect2(x - 5, y, 10, 4), iron)
-			draw_circle(Vector2(x, y + 2), 1.5, edge)
-		draw_rect(Rect2(x - 9, -7, 18, 7), iron)
-	draw_rect(Rect2(-43, -158, 86, 13), iron)
-	draw_line(Vector2(-41, -156), Vector2(41, -156), edge, 2)
-	draw_texture_rect(WINCH, Rect2(-11, -163, 22, 22), false)
+func _region(slot: int) -> Rect2:
+	var size := Vector2(56, 62)
+	if slot < 16:
+		size = PART_SIZE[slot]
+	elif slot >= 32:
+		size = Vector2(22, 13) if slot == 34 else Vector2(62, 54)
+	return Rect2(Vector2((slot % 8) * 64, (slot >> 3) * 64), size)
 
 
-func _draw_head(center: Vector2, tint: Color, dim: Color) -> void:
-	if kind == "saw":
-		draw_set_transform(center, rotation_angle)
-		draw_texture_rect(RAZOR,Rect2(-18,-18,36,36),false)
-		draw_set_transform(Vector2.ZERO)
-
-	else:
-		var tangent := (center - Vector2(0, -145)).angle() - PI * 0.5
-		var outline := PackedVector2Array([Vector2(-14, -8), Vector2(0, -5), Vector2(14, -8), Vector2(16, 4), Vector2(10, 12), Vector2(0, 15), Vector2(-10, 12), Vector2(-16, 4)])
-		var edge := PackedVector2Array()
-		var factor := 1.27 if kind == "axe" else 0.93
-		for i in outline.size():
-			outline[i] = center + (outline[i] * factor).rotated(tangent)
-			if i >= 3:
-				edge.append(outline[i])
-		draw_colored_polygon(outline, tint.darkened(0.38))
-		draw_polyline(edge, tint, 2)
-	draw_circle(center, 4, dim)
+func _draw_part(slot: int, target: Rect2, tint := Color.WHITE) -> void:
+	draw_texture_rect_region(_art, target, _region(slot), tint)
 
 
-func _chain(a: Vector2,b: Vector2) -> void:
-	var links := maxi(1,ceili(a.distance_to(b)/7))
-	draw_line(a,b,Color("#312a30"),3)
-	for i in links:
-		var pos := a.lerp(b,(i+0.5)/links)
-		draw_arc(pos,2.7,0.25,5.6,7,Color("#a99a86"),1,true)
+func _draw_rail(start: Vector2, finish: Vector2) -> void:
+	var distance := start.distance_to(finish)
+	var count := maxi(1, ceili(distance / 24.0))
+	var width := distance / count
+	draw_set_transform(start, (finish - start).angle())
+	for i in range(count):
+		_draw_part(13, Rect2(i * width, -4, width, 8))
+	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_floor_trap(tint: Color, dim: Color, trace: Color, warning: bool) -> void:
+func _chain(a: Vector2, b: Vector2) -> void:
+	var links := maxi(1, ceili(a.distance_to(b) / 8.0))
+	draw_line(a, b, Color("#302831"), 3)
+	for i in range(links):
+		var pos := a.lerp(b, (i + 0.5) / links)
+		_draw_part(12, Rect2(pos - Vector2(3, 4), Vector2(6, 8)))
+
+
+func _draw_floor_trap(lit: Color, signal_color: Color, warning: bool) -> void:
 	var zone := _zone()
-	draw_rect(Rect2(zone.position.x, -2.0, zone.size.x, 4.0), dim)
+	var count := ceili(zone.size.x / 27.0)
+	var width := zone.size.x / count
+	for i in range(count):
+		_draw_part(14, Rect2(zone.position.x + i * width, -4, width, 6), lit)
 	if kind == "hands":
 		if warning:
-			draw_texture_rect_region(OMENS, Rect2(-27, -11, 54, 14), Rect2(0, 0, 128, 128), trace)
+			var ring := _region(28)
+			ring.position.y += 50
+			ring.size.y = 12
+			draw_texture_rect_region(_art, Rect2(-27, -11, 54, 13), ring, signal_color)
 		for i in HAND_OFFSETS.size():
 			var height: float = zone.size.y * HAND_REACH[i]
-			if height > 1.0:
-				_draw_hand(Vector2(HAND_OFFSETS[i], 0), height, tint)
-	elif zone.size.y > 1.0:
-		if spike_strip != null:
-			draw_texture_rect_region(spike_strip, zone, Rect2(Vector2.ZERO, Vector2(floor_span, spike_strip.get_height())))
-			return
-		for i in 6:
-			var x := -22.5 + i * 9.0
-			var tip := Vector2(x + (-1 if i % 2 == 0 else 1), zone.position.y)
-			var left := Vector2(x - 3, 0)
-			var right := Vector2(x + 3, 0)
-			draw_colored_polygon(PackedVector2Array([left, tip, right]), tint.darkened(0.23))
-			draw_colored_polygon(PackedVector2Array([left, tip, Vector2(x, 0)]), tint.lightened(0.32))
+			_reveal(11, HAND_OFFSETS[i] - 7.0, 14.0, height, HAND_HEIGHT * HAND_REACH[i])
+	else:
+		for i in range(count):
+			_reveal(10, zone.position.x + width * i, width, zone.size.y, SPIKE_HEIGHT)
 
 
-func _draw_hand(origin: Vector2, height: float, tint: Color) -> void:
-	var wrist := origin + Vector2(0, -height * 0.62)
-	var palm := origin + Vector2(-1, -height * 0.80)
-	draw_line(origin, wrist, tint.darkened(0.44), 5)
-	draw_line(wrist, palm, tint.darkened(0.25), 6)
-	for finger in range(-2, 3):
-		var joint := origin + Vector2(finger * 2.4, -height * (0.93 - absf(finger) * 0.024))
-		var tip := origin + Vector2(finger * 2.4 + 1, -height * (1.0 - absf(finger) * 0.03))
-		draw_line(palm, joint, tint, 1.4)
-		draw_line(joint, tip, tint.lightened(0.24), 1.1)
+func _reveal(slot: int, x: float, width: float, height: float, full_height: float) -> void:
+	if height < 1.0:
+		return
+	var crop := _region(slot)
+	crop.size.y *= height / full_height
+	draw_texture_rect_region(_art, Rect2(x, -height, width, height), crop)
 
 
 func suspend_for_boss(suspended: bool) -> void:

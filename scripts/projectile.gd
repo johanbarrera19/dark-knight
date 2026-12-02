@@ -39,6 +39,7 @@ func _ready() -> void:
 		_sprite.flip_h = velocity.x < 0.0
 
 	if texture_path.contains("fireball"):
+		Sfx.play_at("traps/flame/active", global_position, 1, -5.0)
 		var trail := CPUParticles2D.new()
 		trail.texture = preload("res://Assets/fx/dot_red.png")
 		trail.amount = FX.particle_count(10)
@@ -78,9 +79,10 @@ func _on_body_entered(body: Node) -> void:
 		_dead = true
 		body.take_damage(damage, global_position, signf(velocity.x) * 130.0)
 		FX.hit_spark(get_parent(), global_position, Color(1.0, 0.65, 0.3))
-		Sfx.play("hit")
+		Sfx.play_at("traps/arrow/impact", global_position, 3)
 		queue_free()
 	elif body is StaticBody2D:
 		_dead = true
+		Sfx.play_at("combat/stone", global_position, 2, -4.0)
 		FX.hit_spark(get_parent(), global_position, Color(1.0, 0.6, 0.35))
 		queue_free()

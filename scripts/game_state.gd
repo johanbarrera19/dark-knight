@@ -17,6 +17,7 @@ signal souls_lost(amount: int)
 signal potions_changed
 signal weapon_progress_changed(index: int)
 
+const CONTROLLER_INPUT := preload("res://scripts/controller_input.gd")
 const POTIONS := preload("res://scripts/potion_data.gd")
 const MAX_HEALTH := 100.0
 const SAVE_PATH := "user://dark_knight.cfg"
@@ -52,6 +53,7 @@ var _katana: Dictionary = WEAPONS[0].merged({
 	],
 }, true)
 var health := MAX_HEALTH
+var health_upgrades: Dictionary = {}
 var potions := PackedInt64Array([0, 0, 0])
 var selected_potion := 0
 var potion_cooldown := 0.0
@@ -90,6 +92,8 @@ var sanctuary := ""
 var retry_at_sanctuary := false
 var deaths := 0
 var game_time := 0.0
+var attempt_time := 0.0
+var attempt_kills := 0
 var run_active := false
 
 var sfx_volume := 0.8
@@ -102,6 +106,8 @@ var screen_shake := true
 var blood_enabled := true
 var handheld := OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 enum Encounter { TRAIL, CHECKPOINT, DEFEATED }
+var boss_portrait_id := ""
+var boss_is_final := false
 var encounter := Encounter.TRAIL
 var _starting_visit := false
 var fullscreen := false
@@ -117,11 +123,13 @@ var _completed_circles := 0
 var _cinematic: CanvasLayer
 var _map: CanvasLayer
 var _settings_timer: Timer
+var controller := CONTROLLER_INPUT.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	add_child(controller)
 	_create_fade()
 	load_all()
 	_apply_window_mode()
@@ -136,6 +144,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if run_active and not transitioning and not get_tree().paused:
 		game_time += delta
+		if health > 0.0:
+			attempt_time += delta
 		potion_cooldown = maxf(0.0, potion_cooldown - delta)
 		potion_ward = maxf(0.0, potion_ward - delta)
 
@@ -159,6 +169,9 @@ func _setup_input() -> void:
 	_add_action("crouch", [KEY_S, KEY_DOWN])
 	_add_action("dash", [KEY_R])
 	_add_action("heal", [KEY_H])
+	_add_action("potion_energy", [])
+	_add_action("potion_ward", [])
+	_add_action("inventory", [])
 	_add_action("potion_next", [KEY_U])
 	_add_action("potion_use", [KEY_I])
 	_add_action("recharge_energy", [KEY_G])
@@ -166,22 +179,6 @@ func _setup_input() -> void:
 	_add_action("explore_interact", [KEY_F])
 	for slot in SKILLS.ACTIONS.size():
 		_add_action(SKILLS.ACTIONS[slot], [[KEY_Z, KEY_B, KEY_N][slot]])
-	var pad := {
-		"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "charge_attack": JOY_BUTTON_Y,
-		"dash": JOY_BUTTON_B, "block": JOY_BUTTON_LEFT_SHOULDER, "run": JOY_BUTTON_RIGHT_SHOULDER,
-		"potion_next": JOY_BUTTON_BACK, "recharge_energy": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START, "explore_interact": JOY_BUTTON_DPAD_DOWN,
-		"skill_one": JOY_BUTTON_DPAD_UP,
-		"skill_two": JOY_BUTTON_DPAD_RIGHT, "skill_three": JOY_BUTTON_DPAD_LEFT,
-		"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B,
-	}
-	for action in pad:
-		_add_pad_button(action, pad[action])
-	for binding in [["move_left", JOY_AXIS_LEFT_X, -1.0], ["move_right", JOY_AXIS_LEFT_X, 1.0], ["crouch", JOY_AXIS_TRIGGER_LEFT, 1.0], ["potion_use", JOY_AXIS_TRIGGER_RIGHT, 1.0]]:
-		var axis := InputEventJoypadMotion.new()
-		axis.device = -1
-		axis.axis = binding[1]
-		axis.axis_value = binding[2]
-		InputMap.action_add_event(binding[0], axis)
 	if not OS.has_feature("android"):
 		_add_mouse_action("attack", MOUSE_BUTTON_LEFT)
 	_add_mouse_action("charge_attack", MOUSE_BUTTON_MIDDLE)
@@ -214,16 +211,6 @@ func _add_mouse_action(action: String, button: int) -> void:
 	InputMap.action_add_event(action, ev)
 
 
-func _add_pad_button(action: String, index: int) -> void:
-	for event in InputMap.action_get_events(action):
-		if event is InputEventJoypadButton and event.button_index == index:
-			return
-	var button := InputEventJoypadButton.new()
-	button.device = -1
-	button.button_index = index
-	InputMap.action_add_event(action, button)
-
-
 func _create_fade() -> void:
 	_fade_layer = CanvasLayer.new()
 	_fade_layer.layer = 128
@@ -250,6 +237,7 @@ func new_game(character: String = KAEL) -> void:
 	_seen_circles = 0
 	_completed_circles = 0
 	kills = 0
+	health_upgrades.clear()
 	souls = 0
 	rest_souls = 0
 	level_entry_souls = 0
@@ -273,7 +261,7 @@ func new_game(character: String = KAEL) -> void:
 	deaths = 0
 	game_time = 0.0
 	weapon_index = 0
-	health = MAX_HEALTH
+	health = max_health()
 	hero_energy = SKILLS.max_energy
 	has_save = true
 	save_game()
@@ -300,6 +288,9 @@ func play_circle(idx: int) -> void:
 
 
 func begin_level(idx: int) -> void:
+	attempt_time = 0.0
+	attempt_kills = 0
+	hide_boss()
 	if idx != level_index or _starting_visit:
 		_begin_circle_progress(idx)
 		var prefix := "%d:" % idx
@@ -310,7 +301,7 @@ func begin_level(idx: int) -> void:
 			souls = 0
 			potion_cooldown = 0.0
 			potion_ward = 0.0
-			health = MAX_HEALTH
+			health = max_health()
 			hero_energy = SKILLS.max_energy
 		encounter = Encounter.TRAIL
 		sanctuary = ""
@@ -333,7 +324,7 @@ func begin_level(idx: int) -> void:
 	max_level_reached = maxi(max_level_reached, level_index)
 	run_active = true
 	save_game()
-	health_changed.emit(health, MAX_HEALTH)
+	health_changed.emit(health, max_health())
 	level_started.emit(level_index)
 	souls_changed.emit(souls)
 
@@ -361,18 +352,24 @@ func _load_level(idx: int) -> void:
 	get_tree().paused = true
 	Engine.time_scale = 1.0
 	var path: String = LEVEL_SCENES[idx]
-	var loading := OS.has_feature("android") and ResourceLoader.load_threaded_request(path, "PackedScene") == OK
+	var previous := get_tree().current_scene
+	var release_before_load := handheld and is_instance_valid(previous) and previous.scene_file_path in LEVEL_SCENES
 	await fade_to(1.0, 0.28)
-	var scene: PackedScene
-	if loading:
-		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await get_tree().process_frame
-		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED:
-			scene = ResourceLoader.load_threaded_get(path) as PackedScene
-	var err := get_tree().change_scene_to_packed(scene) if scene != null else get_tree().change_scene_to_file(path)
+	if release_before_load:
+		# Release the previous level's atlases before Android allocates the next
+		# scene. The transition overlay persists independently of either level.
+		get_tree().unload_current_scene()
+		await get_tree().process_frame
+	# Resolve GDScript and dynamic dependencies on the main thread behind
+	# the fade so a stalled worker cannot leave the game paused indefinitely.
+	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
 		_starting_visit = false
 		push_error("No se pudo cargar el nivel %d (error %d)" % [idx, err])
+		if release_before_load:
+			run_active = false
+			if get_tree().change_scene_to_file(MENU_SCENE) == OK:
+				await get_tree().scene_changed
 		await fade_to(0.0, 0.35)
 		get_tree().paused = false
 		transitioning = false
@@ -409,7 +406,7 @@ func _prepare_retry(in_boss := false) -> void:
 		_apply_progress(_rest_progress)
 	deaths += 1
 	zone_id = ""
-	health = MAX_HEALTH
+	health = max_health()
 	save_game()
 	souls_changed.emit(souls)
 	potions_changed.emit()
@@ -467,8 +464,10 @@ func open_map(selectable := false) -> int:
 		return -1
 	_map = load(INFERNO_MAP).new()
 	_map.selectable = selectable
+	Sfx.score.map_open = true
 	add_child(_map)
 	await _map.closed
+	Sfx.score.map_open = false
 	var selected: int = _map.selected_index
 	_map = null
 	return selected
@@ -504,11 +503,11 @@ func _record_victory() -> void:
 
 
 # ---------------------------------------------------------------- combat
-func apply_damage(amount: float) -> void:
+func apply_damage(amount: float, ward_applies := true) -> void:
 	var was_alive := health > 0.0
-	if potion_ward > 0.0:
+	if ward_applies and potion_ward > 0.0:
 		amount *= 0.75
-	health = clampf(health - amount, 0.0, MAX_HEALTH)
+	health = clampf(health - amount, 0.0, max_health())
 	if was_alive and health <= 0:
 		var lost := souls
 		var scene := get_tree().current_scene
@@ -523,19 +522,22 @@ func apply_damage(amount: float) -> void:
 		souls_changed.emit(souls)
 		if lost > 0:
 			souls_lost.emit(lost)
-	health_changed.emit(health, MAX_HEALTH)
+	health_changed.emit(health, max_health())
 
 
 func heal(amount: float) -> bool:
-	if health >= MAX_HEALTH:
+	if health >= max_health():
 		return false
-	health = clampf(health + amount, 0.0, MAX_HEALTH)
-	health_changed.emit(health, MAX_HEALTH)
+	health = clampf(health + amount, 0.0, max_health())
+	health_changed.emit(health, max_health())
 	return true
 
 
-func add_kill() -> void:
-	kills += 1
+func add_kill(count_in_history := true) -> void:
+	if count_in_history:
+		kills += 1
+	if health > 0.0:
+		attempt_kills += 1
 
 
 func defeat_guardian(reward_key: String, reward: int) -> bool:
@@ -567,6 +569,8 @@ func defeat_guardian(reward_key: String, reward: int) -> bool:
 				_circle_entries[next_key] = earned.duplicate(true)
 			recorded_entry = true
 	if claim_discovery(reward_key, reward):
+		if max_level_reached > previous_unlock:
+			Sfx.play("ui/unlock")
 		return true
 	if first_clear:
 		_circle_clears.erase(clear_key)
@@ -646,7 +650,7 @@ func can_drink(id: int) -> bool:
 	if id < 0 or id >= POTIONS.ITEMS.size() or health <= 0 or potions[id] == 0 or potion_cooldown > 0.0:
 		return false
 	match id:
-		0: return health < MAX_HEALTH
+		0: return health < max_health()
 		1: return hero_energy < SKILLS.max_energy
 		2: return potion_ward <= 0.0
 	return false
@@ -661,7 +665,7 @@ func drink_potion(id: int) -> bool:
 	potions[id] -= 1
 	potion_cooldown = POTIONS.COOLDOWN
 	match id:
-		0: health = minf(MAX_HEALTH, health + MAX_HEALTH * 0.35)
+		0: health = minf(max_health(), health + max_health() * 0.35)
 		1: hero_energy = minf(SKILLS.max_energy, hero_energy + SKILLS.max_energy * 0.5)
 		2: potion_ward = POTIONS.WARD_TIME
 	if not save_game():
@@ -671,7 +675,7 @@ func drink_potion(id: int) -> bool:
 		hero_energy = previous_energy
 		potion_ward = previous_ward
 		return false
-	health_changed.emit(health, MAX_HEALTH)
+	health_changed.emit(health, max_health())
 	potions_changed.emit()
 	return true
 
@@ -763,11 +767,11 @@ func save_at_sanctuary(id: String, spent := 0) -> bool:
 
 func restore_at_sanctuary(id: String) -> bool:
 	var previous := health
-	health = MAX_HEALTH
+	health = max_health()
 	if not save_at_sanctuary(id):
 		health = previous
 		return false
-	health_changed.emit(health, MAX_HEALTH)
+	health_changed.emit(health, max_health())
 	return true
 
 
@@ -807,6 +811,46 @@ func upgrade_armor(id: String, expected_rank := -1, expected_cost := -1) -> bool
 		if used_ember:
 			embers += 1
 		return false
+	souls_changed.emit(souls)
+	return true
+
+
+func health_rank() -> int:
+	return clampi(int(health_upgrades.get(selected_character, 0)), 0, ECONOMY.health_costs.size())
+
+
+func max_health() -> float:
+	return MAX_HEALTH + ECONOMY.health_per_rank * health_rank()
+
+
+func health_quote() -> Dictionary:
+	var rank := health_rank()
+	var limit := ECONOMY.health_costs.size()
+	var cost := ECONOMY.health_costs[rank] if rank < limit and rank < ECONOMY.health_limit(level_index) else 0
+	return {
+		"rank": rank, "max_rank": limit, "cost": cost,
+		"required_circle": ECONOMY.health_required_circle(rank),
+		"current": max_health(),
+		"next": MAX_HEALTH + ECONOMY.health_per_rank * mini(rank + 1, limit),
+	}
+
+
+func upgrade_health(id: String, expected_rank: int, expected_cost: int) -> bool:
+	var offer := health_quote()
+	var cost: int = offer.cost
+	if cost <= 0 or souls < cost or offer.rank != expected_rank or cost != expected_cost:
+		return false
+	var previous_health := health
+	var previous_rank := health_rank()
+	souls -= cost
+	health_upgrades[selected_character] = previous_rank + 1
+	health = minf(max_health(), health + ECONOMY.health_per_rank)
+	if not save_at_sanctuary(id, cost):
+		health_upgrades[selected_character] = previous_rank
+		health = previous_health
+		souls += cost
+		return false
+	health_changed.emit(health, max_health())
 	souls_changed.emit(souls)
 	return true
 
@@ -1004,7 +1048,9 @@ func get_weapon(index := -1) -> Dictionary:
 	return improved
 
 
-func show_boss(boss_name: String, maximum: float) -> void:
+func show_boss(boss_name: String, maximum: float, portrait_id := "", is_final := false) -> void:
+	boss_portrait_id = portrait_id
+	boss_is_final = is_final
 	boss_visibility.emit(true, boss_name)
 	boss_health_changed.emit(maximum, maximum)
 
@@ -1014,6 +1060,8 @@ func update_boss(current: float, maximum: float) -> void:
 
 
 func hide_boss() -> void:
+	boss_portrait_id = ""
+	boss_is_final = false
 	boss_visibility.emit(false, "")
 
 
@@ -1063,11 +1111,13 @@ func save_game() -> bool:
 	cfg.set_value("exploration", "upgrades", weapon_upgrades)
 	cfg.set_value("exploration", "skills", skill_upgrades)
 	cfg.set_value("exploration", "skill_loadouts", skill_loadouts)
+	cfg.set_value("exploration", "explicit_skill_loadouts", true)
 	cfg.set_value("training", "entries", _circle_entries)
 	cfg.set_value("training", "clears", _circle_clears)
 	cfg.set_value("training", "rest", _rest_progress)
 	cfg.set_value("training", "version", 2)
 	cfg.set_value("exploration", "armor_rank", armor_rank)
+	cfg.set_value("exploration", "health_upgrades", health_upgrades)
 	cfg.set_value("exploration", "sanctuary", sanctuary)
 	cfg.set_value("progress", "deaths", deaths)
 	cfg.set_value("progress", "health", health)
@@ -1101,7 +1151,8 @@ func load_all() -> void:
 	var playable_circles := (1 << LEVEL_SCENES.size()) - 1
 	_seen_circles = int(cfg.get_value("progress", "seen_circles", legacy_circles)) & playable_circles
 	_completed_circles = int(cfg.get_value("progress", "completed_circles", legacy_circles)) & playable_circles
-	health = clampf(float(cfg.get_value("progress", "health", MAX_HEALTH)), 0.0, MAX_HEALTH)
+	health_upgrades = _saved_dictionary(cfg, "health_upgrades")
+	health = clampf(float(cfg.get_value("progress", "health", max_health())), 0.0, max_health())
 	potions.fill(0)
 	var stock: Variant = cfg.get_value("consumables", "stock", [])
 	if stock is PackedInt64Array or stock is PackedInt32Array or stock is Array:
@@ -1150,15 +1201,25 @@ func load_all() -> void:
 	var loadouts := _saved_dictionary(cfg, "skill_loadouts")
 	skill_loadouts.clear()
 	for hero in [KAEL]:
-		var saved: Variant = loadouts.get(hero, [])
-		if not saved is Array:
+		if not loadouts.has(hero):
+			continue
+		var saved: Variant = loadouts[hero]
+		if not saved is Array or saved.is_empty():
 			continue
 		var slots := ["","",""]
+		var defaults := SKILLS.for_hero(hero)
+		var recognized := false
 		for slot in mini(saved.size(), slots.size()):
 			var id: Variant = saved[slot]
-			if id is String and not slots.has(id) and SKILLS.for_hero(hero).has(id):
+			if id is String and not slots.has(id) and defaults.has(id):
 				slots[slot] = id
-		skill_loadouts[hero] = slots
+				recognized = true
+		# Empty lists written by old saves mean that no loadout was chosen.
+		# A deliberately cleared loadout is saved explicitly by newer builds.
+		var deliberately_empty: bool = saved.size() == slots.size() and saved.all(
+			func(id): return id is String and id.is_empty())
+		if recognized or (deliberately_empty and bool(cfg.get_value("exploration", "explicit_skill_loadouts", false))):
+			skill_loadouts[hero] = slots
 	_migrate_weapon("knight:0", SWORD_ID)
 	_migrate_weapon("kael:0", KATANA_ID)
 	if old_ranks:

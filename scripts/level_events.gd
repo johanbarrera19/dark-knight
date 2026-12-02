@@ -2,7 +2,6 @@ extends Node2D
 
 const MECHANISM := preload("res://scripts/level_mechanism.gd")
 const ENEMY := preload("res://Scenes/Enemies/Enemy.tscn")
-const GATE := preload("res://Assets/world/castle/gate.png")
 const SMOKE := preload("res://Assets/fx/smoke.png")
 const TILE := 48.0
 
@@ -204,7 +203,6 @@ func _gate(feet: Vector2, width: float, height: float) -> Node2D:
 	gate.width = width
 	gate.height = height
 	gate.gate = true
-	gate.texture = GATE
 	add_child(gate)
 	return gate
 
@@ -342,8 +340,8 @@ func _release_scene() -> void:
 			FX.dust(self, foe.position, 6)
 			foe.queue_free()
 	spawned.clear()
-	for trap in cast_points:
-		trap.suspend_for_boss(true)
+	# Controlled traps return to idle on their own. Let a moving head finish
+	# retracting when the encounter director closes the scene.
 	started = false
 	next_wave = 0
 	queue_redraw()

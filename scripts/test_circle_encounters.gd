@@ -257,8 +257,8 @@ func _verify_casts_and_stacks() -> void:
 	assert(GameState.health == GameState.MAX_HEALTH and GameState.potions == remaining)
 	var hud: CanvasLayer = tree.current_scene.get_node("GameUI")
 	for id in remaining.size():
-		assert(hud._potion_counts[id].text == "×%d" % remaining[id])
-		assert(hud._potion_icons[id].size == Vector2(25, 25))
+		assert(hud._shared_hud._potion_count(id) == str(remaining[id]))
+		assert(hud._shared_hud._potions[id] != null)
 	# Legacy saves use PackedInt32Array. New stacks retain values above the old limits.
 	var legacy := ConfigFile.new()
 	assert(legacy.load(GameState.SAVE_PATH) == OK)
@@ -266,7 +266,7 @@ func _verify_casts_and_stacks() -> void:
 	assert(legacy.save(GameState.SAVE_PATH) == OK)
 	GameState.load_all()
 	assert(GameState.potions == PackedInt64Array([0, 8, 4]) and not GameState.can_drink(0))
-	assert(hud._potion_counts[0].text == "×0" and hud._potion_icons[0].modulate.a < 1.0)
+	assert(hud._shared_hud._potion_count(0) == "0" and hud._shared_hud._potion_tint(0).a < 1.0)
 	print("PASS repeat purchases, one-unit consumption, cooldown, death, Continue, legacy stock and HUD")
 	await _shutdown()
 
@@ -321,7 +321,7 @@ func _run() -> void:
 			assert(altar_marker.z_index < actor.z_index)
 		var hud = level.get_node("GameUI")
 		var pad = _touch_pad(hud)
-		assert(pad.is_visible_in_tree(), "Touch fixture should be visible during gameplay")
+		await _until(func(): return pad.is_visible_in_tree(), "touch pad appears after transition")
 		assert(GameState.souls == 0 and GameState.potions == prior_stock)
 		if repeat_visit and idx == 0:
 			assert(GameState.upgrade_rank(2) == 0)
@@ -340,7 +340,7 @@ func _run() -> void:
 			assert(GameState.souls == 0 and GameState.rest_souls == 0 and GameState.upgrade_rank() == 1 and GameState.weapon_index == 0)
 		for target in level.exploration._targets:
 			if target.node.get("kind") == "hatch":
-				assert(target.node.z_index < actor.z_index)
+				assert(target.node.z_index == level.exploration.PORTAL_Z and not target.node.z_as_relative)
 		assert(not level.exit_area.position.is_equal_approx(level.exploration._midpoint_altar))
 		if idx == 0 and not repeat_visit and "--smoke-fast" not in OS.get_cmdline_user_args():
 			if "--capture-encounters" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
@@ -369,7 +369,9 @@ func _run() -> void:
 			actor.invuln = 0.0
 			var previous: int = level.get_instance_id()
 			actor.take_damage(5000, actor.position + Vector2.RIGHT)
-			await _until(func(): return not GameState.transitioning and tree.current_scene.get_instance_id() != previous, "automatic reload of unfinished section", 18.0)
+			await _until(func(): return hud.gameover_panel.visible, "defeat before retrying unfinished section")
+			hud.retry_button.pressed.emit()
+			await _until(func(): return not GameState.transitioning and tree.current_scene.get_instance_id() != previous, "reload of unfinished section", 18.0)
 			level = tree.current_scene
 			actor = level.player
 			actor.invuln = 90.0
@@ -416,6 +418,8 @@ func _run() -> void:
 			actor.invuln = 0.0
 			var old_scene := level.get_instance_id()
 			actor.take_damage(5000, actor.position + Vector2.RIGHT)
+			await _until(func(): return hud.gameover_panel.visible, "defeat at second-phase checkpoint")
+			hud.retry_button.pressed.emit()
 			await _until(func(): return not GameState.transitioning and tree.current_scene.get_instance_id() != old_scene, "second-phase checkpoint reload", 18.0)
 			level = tree.current_scene
 			actor = level.player
@@ -436,9 +440,10 @@ func _run() -> void:
 			route._finish()
 			assert(not level._arena_access and not GameState.transitioning)
 			if section + 1 < route.zones.size():
-				actor.position.x = district.right + 50
-				route.tick(0.1)
-				assert(route.current == section and actor.position.x < district.right)
+				actor.position = route.main_portals[section].marker.position - Vector2(0, 3)
+				await tree.physics_frame
+				await tree.physics_frame
+				assert(route.current == section and not GameState.transitioning)
 			for slot in district.spec.foes.size():
 				if district._foe_finished(slot):
 					continue
@@ -453,7 +458,7 @@ func _run() -> void:
 				await _open_passage(district, actor, level.exploration)
 			if section + 1 < route.zones.size():
 				var phase_start_ms := Time.get_ticks_msec()
-				actor.position = Vector2(district.right - 66, district.foot(float(district.spec.floor.back()[0])-1.4).y - 3)
+				actor.position = route.main_portals[section].marker.position - Vector2(70, 3)
 				route.tick(0.016)
 				assert(not GameState.transitioning)
 				Input.action_press("move_right")
@@ -463,10 +468,7 @@ func _run() -> void:
 				assert(GameState.checkpoint_section == section+1)
 				route.tick(0.1)
 		actor.position = route.zones.back().foot(float(route.zones.back().spec.floor.back()[0])-2.1) - Vector2(0,3)
-		await tree.physics_frame
-		assert(not level.boss.active)
-		_interact(level.exploration)
-		await _until(func(): return level.boss.active and not route.inside, "boss door interaction")
+		await _until(func(): return level.boss.active and not route.inside and not GameState.transitioning, "automatic boss portal")
 		if repeat_visit and idx == 0:
 			assert(GameState.claim_discovery("0:unsecured_test",120))
 			assert(GameState.purchase_potion(0))
@@ -504,10 +506,8 @@ func _run() -> void:
 				assert(GameState.upgrade_rank(2) == 0)
 				actor.invuln = 90.0
 				Input.action_press("move_right")
-				await _until(func(): return level.exploration._target.get("prompt") == "Entrar al recinto del jefe", "reach the boss door from the checkpoint")
+				await _until(func(): return level.boss.active, "enter the boss portal after checkpoint reload")
 				Input.action_release("move_right")
-				_interact(level.exploration)
-				await _until(func(): return level.boss.active, "enter the boss door after checkpoint reload")
 			print("PASS Continue, death and touch controls on retry")
 		var boss = level.boss
 		assert(boss.is_visible_in_tree() and hud.boss_panel.visible)
@@ -567,7 +567,8 @@ func _run() -> void:
 			Input.action_press(action)
 			await tree.physics_frame
 			Input.action_release(action)
-			await tree.create_timer(0.48 if action == "attack" else 1.08, false, true).timeout
+			# The final guardian can open the epilogue while this swing is settling.
+			await tree.create_timer(0.48 if action == "attack" else 1.08, true, true).timeout
 			if action == "attack" and boss.hp < hp_before and energy_before < 100 and actor.skill_energy.energy > energy_before:
 				gained_from_basic = true
 			if boss.hp > 0 and boss.hp <= boss.max_hp * float(boss.profile.thresholds.back()) and manifestations.is_empty():
@@ -613,7 +614,7 @@ func _run() -> void:
 			var carried := GameState.souls
 			var stock := GameState.potions.duplicate()
 			var ranks := GameState._capture_progress()
-			actor.position = level.exit_area.position + Vector2(-48,54)
+			actor.position = level.exit_area.position - Vector2(48, 4)
 			Input.action_press("move_right")
 			await _until(func(): return not GameState.transitioning and GameState.level_index == idx + 1,"walk through unlocked exit",18.0)
 			Input.action_release("move_right")
@@ -791,7 +792,7 @@ func _until(condition: Callable, description: String, seconds := 10.0) -> void:
 
 func _touch_pad(hud: CanvasLayer) -> Control:
 	var native_pad := hud.get_node_or_null("TouchLayer/TouchControls") as Control
-	if OS.has_feature("android"):
+	if preload("res://scripts/screen_layout.gd").mobile_hud():
 		assert(native_pad != null, "Android should automatically install the controls")
 		return native_pad
 	assert(native_pad == null, "Desktop should have no mobile input layer")
@@ -856,12 +857,12 @@ func _check_spell_damage(level: Node2D, actor: CharacterBody2D, pad: Control, gu
 	foe.hp = 9999
 	foe.max_hp = 9999
 	var side := -1 if guardian.position.x - level._boss_bounds.x > 100 else 1
-	var spot: Vector2 = level.expansion._base_foot(guardian.position.x+side*48)
-	actor.position = spot - Vector2(0,2)
-	actor.velocity = Vector2.ZERO
-	actor.facing = -side
-	foe.position = guardian.position + Vector2(side*12,0)
 	for slot in 3:
+		var spot: Vector2 = level.expansion._base_foot(guardian.position.x + side * (88 if slot == 0 else 48))
+		actor.position = spot - Vector2(0, 2)
+		actor.velocity = Vector2.ZERO
+		actor.facing = -side
+		foe.position = guardian.position + Vector2(side * (66 if slot == 0 else 12), 0)
 		var id: String = GameState.skill_slots()[slot]
 		var skill: Dictionary = GameState.SKILLS.for_hero(GameState.selected_character)[id]
 		await _recharge_for_test(actor,pad,float(skill.energy))
@@ -872,8 +873,13 @@ func _check_spell_damage(level: Node2D, actor: CharacterBody2D, pad: Control, gu
 		_touch(pad, action, true)
 		await get_tree().physics_frame
 		_touch(pad, action, false)
-		await _until(func(): return foe.hp < enemy_hp and guardian.hp < boss_hp, id+" hits enemy and boss")
-		await _until(func(): return actor.state == "normal","spell recovery")
+		if slot == 0:
+			await _until(func(): return foe.hp < enemy_hp, id + " hits the first enemy")
+		else:
+			await _until(func(): return foe.hp < enemy_hp and guardian.hp < boss_hp, id + " hits enemy and boss")
+		await _until(func(): return actor.state == "normal", "spell recovery")
+		if slot == 0:
+			assert(is_equal_approx(guardian.hp, boss_hp), "the wave stops before the boss")
 		print("PASS spell damage ",id)
 	foe.queue_free()
 	guardian.hp = guardian.max_hp
@@ -1017,9 +1023,10 @@ func _check_potions(actor: CharacterBody2D, pad: Control) -> void:
 	assert(GameState.selected_potion == 1 and not pad._potion_picker)
 	actor.skill_energy.energy = 0
 	await _until(func(): return GameState.can_drink(1) and actor.is_on_floor(), "shared cooldown")
+	actor.skill_energy.energy = 0
 	_key_tap(KEY_I)
 	await _until(func(): return GameState.potions[1] == previous_stock[1], "keyboard uses selected blue potion")
-	assert(is_equal_approx(actor.skill_energy.energy,50))
+	assert(is_equal_approx(actor.skill_energy.energy, 50.0), "Blue potion yielded %.2f energy" % actor.skill_energy.energy)
 	_key_tap(KEY_U)
 	assert(GameState.selected_potion == 2)
 	await _until(func(): return GameState.can_drink(2) and actor.is_on_floor(), "ward ready")
@@ -1071,10 +1078,10 @@ func _check_touch(level: Node) -> void:
 	assert(pad.is_visible_in_tree())
 	for index in pad.KEYS.size():
 		assert(InputMap.has_action(pad.KEYS[index]))
-		var hit_radius: float = pad.BUTTON_RADIUS * pad.PAD_SCALE
+		var hit_radius: float = pad.button_radius(index)
 		assert(Rect2(Vector2.ZERO,pad.size).grow(-hit_radius).has_point(pad.button_pos(index)))
 		for previous in index:
-			assert(pad.button_pos(index).distance_to(pad.button_pos(previous)) >= hit_radius * 2.0)
+			assert(pad.button_pos(index).distance_to(pad.button_pos(previous)) >= hit_radius + pad.button_radius(previous))
 		for pressed in [true,false]:
 			var touch := InputEventScreenTouch.new()
 			touch.index = 5
@@ -1097,6 +1104,7 @@ func _check_touch(level: Node) -> void:
 		Input.flush_buffered_events()
 		for action in actions:
 			assert(Input.is_action_pressed(action) == pressed)
+		assert(Input.is_action_pressed("run") == pressed)
 	print("PASS multitouch")
 	var canceled := InputEventScreenTouch.new()
 	canceled.index = 4
@@ -1108,9 +1116,9 @@ func _check_touch(level: Node) -> void:
 	Input.flush_buffered_events()
 	assert(not Input.is_action_pressed("block"))
 	if not OS.has_feature("android"):
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
 		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
 			click.pressed = pressed
 			Input.parse_input_event(click)
 			Input.flush_buffered_events()

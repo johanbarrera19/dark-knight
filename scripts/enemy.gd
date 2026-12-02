@@ -91,6 +91,13 @@ var combo_followup := false
 var attack_connected := false
 var has_howled := false
 var close_strikes := 0
+var _awareness := 1.0
+var _tempo := 1.0
+var _circle := 0
+var _pressure := 0.0
+var _scan_interval := 0.14
+var _scan_wait := 0.0
+var _support_wait := 0.0
 
 var sprite: CanvasItem
 var body_shape: CollisionShape2D
@@ -103,9 +110,14 @@ func _ready() -> void:
 	add_to_group("enemies")
 	data = DATA[int(enemy_type)]
 	style = STYLE[int(enemy_type)]
-	var circle := clampi(GameState.level_index, 0, GameState.ECONOMY.ENEMY_HEALTH.size() - 1)
-	max_hp = float(data.hp) * GameState.ECONOMY.ENEMY_HEALTH[circle]
-	_damage_scale = GameState.ECONOMY.ENEMY_DAMAGE[circle]
+	_circle = clampi(GameState.level_index, 0, GameState.ECONOMY.ENEMY_HEALTH.size() - 1)
+	_pressure = mini(_circle, 3) / 3.0
+	_awareness = lerpf(1.06, 1.37, _pressure)
+	_tempo = lerpf(1.0, 0.70, _pressure)
+	_scan_interval = lerpf(0.14, 0.06, _pressure)
+	_scan_wait = randf_range(0.0, _scan_interval)
+	max_hp = float(data.hp) * GameState.ECONOMY.ENEMY_HEALTH[_circle]
+	_damage_scale = GameState.ECONOMY.ENEMY_DAMAGE[_circle]
 	hp = max_hp
 	player = get_tree().get_first_node_in_group("player")
 	z_index = 1
@@ -203,7 +215,8 @@ func _ready() -> void:
 	wall_ray.position = Vector2(0, -26)
 	add_child(wall_ray)
 
-	cooldown = randf_range(0.2, 0.9)
+	cooldown = randf_range(0.15, 0.68)
+	_scan_wait = randf_range(0.0, 0.08)
 
 
 func _add_ambience() -> CPUParticles2D:
@@ -249,6 +262,9 @@ func _physics_process(delta: float) -> void:
 
 	if player == null or not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player")
+	if not has_meta("audio_entered") and is_instance_valid(player) and global_position.distance_squared_to(player.global_position) < 330.0 ** 2:
+		set_meta("audio_entered", true)
+		Sfx.enemy("spawn", enemy_type, global_position, 0)
 
 	if player == null or not is_instance_valid(player) or player.dead:
 		_patrol(delta)
@@ -261,12 +277,22 @@ func _physics_process(delta: float) -> void:
 		if _step_wait <= 0.0:
 			_step_wait = clampf(35.0 / absf(velocity.x), .24, .68)
 			Sfx.enemy("step", enemy_type, global_position, 0)
+			if state == "chase" and fmod(anim_time, 2.1) < .42:
+				Sfx.enemy("chase", enemy_type, global_position, 0)
 	_animate()
 
 
 func _run_ai(delta: float) -> void:
 	var offset := player.global_position - global_position
 	var distance := absf(offset.x)
+	var on_course := distance < float(data.detect) * _awareness and absf(offset.y) < 155.0
+	_scan_wait -= delta
+	_support_wait -= delta
+	if state in ["idle", "patrol"] and on_course and _scan_wait <= 0.0:
+		_scan_wait = _scan_interval
+		if _clear_path(player):
+			state = "chase"
+			Sfx.enemy("alert", enemy_type, global_position)
 	match state:
 		"idle":
 			velocity.x = 0.0
@@ -275,23 +301,27 @@ func _run_ai(delta: float) -> void:
 				state = "patrol"
 		"patrol":
 			_patrol(delta)
-			if distance < float(data.detect) and absf(offset.y) < 150.0 and _clear_path(player):
-				state = "chase"
-				Sfx.enemy("alert", enemy_type, global_position)
 		"chase":
-			if distance > float(data.detect) * 1.25 or absf(offset.y) > 180.0:
+			if distance > float(data.detect) * _awareness * lerpf(1.20, 1.37, _pressure) or absf(offset.y) > 180.0:
 				state = "patrol"
 				return
 			dir = 1 if offset.x > 0.0 else -1
-			_update_rays()
-			var pace := 0.74 + 0.26 * sin(anim_time * 8.0) if enemy_type == Type.ZOMBIE else 1.12
-			velocity.x = dir * float(data.speed) * pace
-			if not _safe_step(dir, 32.0):
-				velocity.x = 0.0
-			var can_support := enemy_type == Type.SOLDIER and support_charges > 0
-			if cooldown <= 0.0 and absf(offset.y) < 68.0 and (distance < 184.0 or can_support) and _clear_path(player):
-				_choose_attack(distance)
-			if state == "chase" and offset.y < -46.0:
+			var pace := 0.83 + 0.17 * sin(anim_time * 8.0) if enemy_type == Type.ZOMBIE else 1.16
+			var near_height := absf(offset.y) < 58.0
+			var spacing := float(data.range) * 0.62
+			if enemy_type == Type.SOLDIER:
+				spacing = 67.0
+			var move_dir := dir
+			if near_height and distance < spacing:
+				move_dir = -dir if enemy_type == Type.SOLDIER and distance < 44.0 else 0
+			velocity.x = move_dir * float(data.speed) * pace * (1.0 + 0.19 * _pressure) if move_dir != 0 and _safe_step(move_dir, 31.0) else 0.0
+			if not _try_support(distance) and cooldown <= 0.0 and absf(offset.y) < 68.0 and distance < 184.0:
+				if _scan_wait <= 0.0:
+					_scan_wait = _scan_interval
+					if _clear_path(player):
+						_choose_attack(distance)
+			if state == "chase" and offset.y < -46.0 and bool(style.hop) and hop_cd <= 0.0:
+				_update_rays()
 				_try_hop(offset, distance, absf(offset.y))
 		"guard", "evade", "recover":
 			timer -= delta
@@ -321,12 +351,18 @@ func _run_ai(delta: float) -> void:
 				_recover(0.48)
 
 
+func _try_support(distance: float) -> bool:
+	if enemy_type != Type.SOLDIER or support_charges <= 0 or cooldown > 0.0 or _support_wait > 0.0 or distance < 37.0:
+		return false
+	_support_wait = 0.24
+	support_target = _wounded_ally()
+	if not is_instance_valid(support_target):
+		return false
+	_begin_attack("mend")
+	return true
+
+
 func _choose_attack(distance: float) -> void:
-	if enemy_type == Type.SOLDIER and support_charges > 0:
-		support_target = _wounded_ally()
-		if is_instance_valid(support_target):
-			_begin_attack("mend")
-			return
 	if distance < 110.0 and player.get("state") == "attack" and guard_cd <= 0.0:
 		if enemy_type == Type.VAMPIRE and _safe_step(-dir, 57.0):
 			state = "evade"
@@ -354,7 +390,7 @@ func _wounded_ally() -> Node2D:
 	for ally in get_tree().get_nodes_in_group("enemies"):
 		if ally == self or not ally.has_method("receive_support"):
 			continue
-		if not ally.dead and ally.hp < ally.max_hp * 0.65 and ally.global_position.distance_to(global_position) < 166.0 and _clear_path(ally):
+		if not ally.dead and ally.hp < ally.max_hp * 0.72 and ally.global_position.distance_squared_to(global_position) < 166.0 * 166.0 and _clear_path(ally):
 			return ally
 	return null
 
@@ -408,7 +444,7 @@ func _patrol(_delta: float) -> void:
 	if is_on_floor() and (wall_ray.is_colliding() or not floor_ray.is_colliding()):
 		dir *= -1
 		state = "idle"
-		timer = 0.32
+		timer = 0.22
 		velocity.x = 0.0
 
 
@@ -424,7 +460,7 @@ func _update_rays() -> void:
 func _begin_attack(kind: String) -> void:
 	state = "attack"
 	action = kind
-	timer = float(data.windup) + (0.16 if kind in ["howl", "mend", "bite"] else 0.0)
+	timer = float(data.windup) * lerpf(1.04, 0.79, _pressure) + (0.16 if kind in ["howl", "mend", "bite"] else 0.0)
 	attack_connected = false
 	(sprite as AnimatedSprite2D).play("attack")
 	(sprite as AnimatedSprite2D).set_frame_and_progress(0, 0.0)
@@ -467,7 +503,7 @@ func _execute_action(adist: float, ydist: float) -> void:
 			var reach := 44.0 if bite else float(data.range) + (26.0 if infection else 17.0)
 			if adist < reach and ydist < 62.0:
 				_strike_player(1.18 if bite else (0.78 if action == "followup" else 1.0))
-			combo_followup = action == "melee" and enemy_type in [Type.SKELETON, Type.VAMPIRE] and randf() < 0.60
+			combo_followup = action == "melee" and enemy_type in [Type.SKELETON, Type.VAMPIRE] and randf() < lerpf(0.44, 0.72, _pressure)
 			_recover(0.32 if combo_followup else 0.50)
 
 
@@ -480,8 +516,8 @@ func _strike_player(multiplier: float) -> bool:
 
 func _recover(duration: float) -> void:
 	state = "recover"
-	timer = duration
-	cooldown = float(data.cooldown)
+	timer = maxf(0.29, duration * _tempo)
+	cooldown = maxf(timer, float(data.cooldown) * _tempo * randf_range(0.94, 1.06))
 
 
 func _animate() -> void:
@@ -523,7 +559,7 @@ func _animate() -> void:
 			elif not asp.is_playing():
 				asp.play()
 		else:
-			asp.speed_scale = 1.0
+			asp.speed_scale = 1.0 + 0.22 * _pressure if state == "attack" else 1.0
 
 	# Movimiento orgánico y sutil de balanceo/respiración
 	var bob := 0.0
@@ -593,6 +629,7 @@ func take_damage(amount: float, from_pos: Vector2, force: float = 0.0) -> void:
 		hp -= amount
 		GameState.shake(1.5)
 		Sfx.play_at("block", global_position, 2)
+		set_meta("audio_guard_contact", true)
 		FX.hit_spark(get_parent(), global_position + Vector2(dir * 20.0, -40.0), style.aura)
 		sprite.modulate = Color(1.8, 2.0, 2.2)
 		var tw := create_tween()
@@ -615,6 +652,8 @@ func take_damage(amount: float, from_pos: Vector2, force: float = 0.0) -> void:
 	GameState.shake(2.0)
 	if hp <= 0.0:
 		_die()
+	else:
+		Sfx.enemy("hurt", enemy_type, global_position, 2)
 
 
 func _die() -> void:
@@ -634,7 +673,7 @@ func _die() -> void:
 	if not source.is_empty() and not GameState.exploration_flags.has(source):
 		var drop := preload("res://scripts/soul_drop.gd").new()
 		drop.source = source
-		drop.value = GameState.ECONOMY.enemy_reward(int(enemy_type),bool(get_meta("soul_veteran",false)))
+		drop.value = GameState.ECONOMY.enemy_reward(int(enemy_type), bool(get_meta("soul_veteran", false)), _circle)
 		drop.position = get_parent().to_local(global_position-Vector2(0,25))
 		get_parent().add_child.call_deferred(drop)
 	Sfx.enemy("death", enemy_type, global_position, 2)

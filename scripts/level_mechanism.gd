@@ -1,6 +1,8 @@
 extends Node2D
 ## Mecanismos locales. El director de eventos conserva solo los resultados permanentes.
 
+const WORN := preload("res://scripts/world_interaction_art.gd")
+
 var body: AnimatableBody2D
 var collider: CollisionShape2D
 var texture: Texture2D
@@ -18,6 +20,7 @@ var _player: Node2D
 
 func _ready() -> void:
 	body = AnimatableBody2D.new()
+	body.set_meta("audio_surface", "metal")
 	body.collision_mask = 0
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(width, height)
@@ -28,10 +31,15 @@ func _ready() -> void:
 	body.add_child(collider)
 	add_child(body)
 	var visual := Node2D.new()
+	visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visual.draw.connect(func():
-		if texture:
-			var art_height := clampf(width * texture.get_height() / texture.get_width(), 55.0, 143.0) if gate else 27.0
-			visual.draw_texture_rect(texture, Rect2(-width * 0.5, -art_height if gate else 0.0, width, art_height), false, tint)
+		if gate:
+			var face_width := maxf(34.0, width + 10.0)
+			var art_height := minf(height, 143.0)
+			visual.draw_texture_rect_region(WORN.TEXTURE, Rect2(-face_width * 0.5, -art_height, face_width, art_height),
+				WORN.region(WORN.Part.GATE, GameState.level_index))
+		elif texture:
+			visual.draw_texture_rect(texture, Rect2(-width * 0.5, 0.0, width, 27.0), false, tint)
 		else:
 			visual.draw_rect(Rect2(-width * 0.5, 0, width, height), tint)
 	)

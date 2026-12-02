@@ -1,6 +1,6 @@
 extends CharacterBody2D
 ## Caballero encapuchado del nuevo protagonista.
-## Movimiento, salto/caída, tres armas, combos, ataque cargado, bloqueo y muerte.
+## Movimiento, espada, combos, guardia y técnicas de energía.
 
 const SPEED := 220.0
 const RUN_SPEED := 265.0
@@ -29,7 +29,13 @@ const RAEL_COMBO_BUFFER := 0.28
 const SKILL_ENERGY := preload("res://scripts/skill_energy.gd")
 const RECHARGE_AURA := preload("res://scripts/recharge_aura.gd")
 const SKILL_WAVE := preload("res://scripts/skill_wave.gd")
+const POWER_SPRITE := preload("res://scripts/power_sprite.gd")
 const STRIKE := preload("res://scripts/combat_strike.gd")
+
+const RAEL_CHARGE_GLOW := Color("#e13a40")
+const RAEL_WALK_STRIDE := 102.0
+const RAEL_RUN_STRIDE := 116.0
+var _gait_phase := 0.0
 
 const SPRITE_SCALE := 0.40
 const SPRITE_BASE_Y := -48.0
@@ -60,6 +66,7 @@ var combo_window := 0.0
 var attack_buffer := 0.0
 var charge_timer := 0.0
 var charge_ratio := 0.0
+var _charge_device := -1
 var invuln := 0.0
 var hurt_timer := 0.0
 var coyote := 0.0
@@ -78,6 +85,8 @@ var bob := 0.0
 var visual_push := 0.0
 var charge_fx_timer := 0.0
 var skill_energy := SKILL_ENERGY.new()
+var _power_textures: Dictionary = {}
+var _power_preparation: Sprite2D
 var _skills: Dictionary
 var _special: Dictionary = {}
 var _special_rank := 0
@@ -93,7 +102,11 @@ var _aerial := false
 var dodge_guard := 0.0
 var crouching := false
 var _recharge_left := 0.0
-var _recharge_pulse := 0.0
+var _recharge_start_energy := 0.0
+const RECHARGE_TIME := 3.0
+const RECHARGE_AMOUNT := 34.0
+const RECHARGE_CANCEL_HELD := ["move_left", "move_right", "run", "block", "crouch"]
+const RECHARGE_CANCEL_PRESSED := ["jump", "dash", "attack", "charge_attack"]
 var _recharge_input := 0.0
 var _recharge_aura
 var _dash_remaining := 0.0
@@ -109,10 +122,15 @@ var charge_light: PointLight2D
 
 
 func _ready() -> void:
+	GameState.controller.controller_disconnected.connect(_controller_disconnected)
 	add_to_group("player")
 	_skills = GameState.SKILLS.for_hero(GameState.selected_character)
+	for id in _skills:
+		_power_textures[id] = POWER_SPRITE.atlas(GameState.selected_character, id)
+	_power_textures["recharge"] = POWER_SPRITE.atlas(GameState.selected_character, "recharge")
 	z_index = 2
 	sprite = $Sprite
+	sprite.frame_changed.connect(_gait_contact)
 	attack_area = $AttackArea
 	attack_shape = $AttackArea/Shape
 	camera = $Camera
@@ -133,11 +151,11 @@ func _ready() -> void:
 	light.texture_scale = 0.9
 	if charge_light != null:
 		charge_light.texture = LIGHT_TEX
-		charge_light.color = Color(0.55, 0.25, 1.0)
+		charge_light.color = RAEL_CHARGE_GLOW if GameState.selected_character == GameState.KNIGHT else Color(0.55, 0.25, 1.0)
 		charge_light.energy = 0.0
 		charge_light.texture_scale = 0.8
 	GameState.shake_requested.connect(_on_shake)
-	GameState.health_changed.emit(GameState.health, GameState.MAX_HEALTH)
+	GameState.health_changed.emit(GameState.health, GameState.max_health())
 
 
 func _add_shadow() -> void:
@@ -152,6 +170,15 @@ func _add_shadow() -> void:
 
 
 # ---------------------------------------------------------------- main loop
+func _input(event: InputEvent) -> void:
+	if state != "recharge":
+		return
+	for action in RECHARGE_CANCEL_HELD + RECHARGE_CANCEL_PRESSED + GameState.SKILLS.ACTIONS:
+		if event.is_action_pressed(action, false, true):
+			_cancel_recharge()
+			return
+
+
 func _physics_process(delta: float) -> void:
 	if dead:
 		_dead_process(delta)
@@ -196,6 +223,8 @@ func _physics_process(delta: float) -> void:
 		if _ward_glimmer <= 0.0:
 			_ward_glimmer = 0.24
 			FX.spark(get_parent(), global_position + Vector2(randf_range(-16, 16), randf_range(-62, -16)), GameState.POTIONS.ITEMS[2].tint, 2)
+	if state == "recharge" and _recharge_interrupted():
+		_cancel_recharge()
 	if state == "drink":
 		_update_drink(delta)
 	elif state == "recharge":
@@ -223,8 +252,31 @@ func _physics_process(delta: float) -> void:
 		FX.dust(get_parent(), global_position + Vector2(0, -4), 5)
 		if was_falling:
 			Sfx.hero("land", global_position, 1)
+			_foot_contact(false, -5.0)
+			if state == "normal" and GameState.selected_character == GameState.KNIGHT:
+				_fit_clip("land", 0.16)
 	was_on_floor = floor_now
 	_update_visuals(delta)
+
+
+func _gait_contact() -> void:
+	if state != "normal" or dead or not is_on_floor() or absf(velocity.x) < 25.0:
+		return
+	if sprite.animation not in [&"walk", &"run"]:
+		return
+	var frames := sprite.sprite_frames.get_frame_count(sprite.animation)
+	if sprite.frame == 1 or sprite.frame == floori(frames * .5) + 1:
+		_foot_contact(sprite.animation == &"run")
+
+
+func _foot_contact(running: bool, gain := 0.0) -> void:
+	var material := "stone"
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_normal().dot(up_direction) > 0.71:
+			material = Sfx.surface(hit.get_collider())
+			break
+	Sfx.hero("steps/%s/%s" % [material, "run" if running else "walk"], global_position, 1, gain)
 
 
 func start_drink(id: int) -> bool:
@@ -244,7 +296,7 @@ func start_drink(id: int) -> bool:
 	_flask.show()
 	_add_drink_clip()
 	_fit_clip("drink_potion", _drink_remaining)
-	Sfx.play_at("interactions/clasp", global_position, 2)
+	Sfx.hero("drink", global_position, 2)
 	return true
 
 
@@ -284,7 +336,7 @@ func _update_drink(delta: float) -> void:
 		var tint: Color = GameState.POTIONS.ITEMS[_drink_id].tint
 		FX.spark(get_parent(), global_position + Vector2(0, -49), tint, 18)
 		FX.invocation(get_parent(), global_position + Vector2(0, -34), [5, 0, 3][_drink_id], 67, 0.38)
-		Sfx.play_at(["ui/rest", "ui/technique", "ui/armor"][_drink_id], global_position, 2)
+		Sfx.hero(["heal", "recharge", "ward"][_drink_id], global_position, 3)
 	_flask.hide()
 	state = "normal"
 
@@ -313,8 +365,11 @@ func _handle_move(delta: float) -> void:
 	var wants_low := on_floor and Input.is_action_pressed("crouch")
 	if wants_low != crouching and (wants_low or not test_move(global_transform,Vector2.UP * 26.0)):
 		crouching = wants_low
+		Sfx.hero("crouch", global_position, 1, 0.0 if crouching else -4.0)
 		body.shape.size.y = 44.0 if crouching else 70.0
 		body.position.y = -body.shape.size.y * 0.5
+		if not crouching and GameState.selected_character == GameState.KNIGHT:
+			_fit_clip("crouch_release", 0.13)
 	if state == "dash":
 		_dash_remaining -= delta
 		if _dash_remaining > 0 and not is_on_wall():
@@ -323,10 +378,11 @@ func _handle_move(delta: float) -> void:
 		dodge_guard = 0
 		velocity.x = clampf(velocity.x,-DASH_EXIT_SPEED,DASH_EXIT_SPEED)
 	if on_floor and _dash_cooldown <= 0 and Input.is_action_just_pressed("dash"):
-		var direction := Input.get_axis("move_left","move_right")
+		var direction := GameState.controller.movement()
 		if absf(direction) > 0.01:
 			facing = 1 if direction > 0 else -1
-		var nimble := sprite.sprite_frames.has_animation("dash")
+		var has_dash := sprite.sprite_frames.has_animation("dash")
+		var nimble := has_dash and GameState.selected_character == GameState.KAEL
 		state = "dash"
 		_dash_remaining = 0.16 if nimble else 0.20
 		_dash_cooldown = 0.39 if nimble else 0.55
@@ -336,8 +392,8 @@ func _handle_move(delta: float) -> void:
 		combo_window = 0
 		attack_buffer = 0
 		jump_buffer = 0
-		_fit_clip("dash" if nimble else "run", _dash_remaining)
-		Sfx.hero("dash" if nimble else "aerial", global_position, 3)
+		_fit_clip("dash" if has_dash else "run", _dash_remaining)
+		Sfx.hero("dash", global_position, 3)
 		return
 	if on_floor:
 		coyote = COYOTE_TIME
@@ -349,13 +405,14 @@ func _handle_move(delta: float) -> void:
 	else:
 		jump_buffer = maxf(0.0, jump_buffer - delta)
 
-	var axis := Input.get_axis("move_left", "move_right")
+	var axis := GameState.controller.movement()
 	if absf(axis) > 0.01:
 		facing = 1 if axis > 0.0 else -1
 
 	if Input.is_action_pressed("block") and on_floor:
 		if state != "block":
 			_play("weapon_guard" if sprite.sprite_frames.has_animation("weapon_guard") else "block",true)
+			Sfx.hero("guard", global_position, 2)
 		elif GameState.selected_character == GameState.KNIGHT and sprite.animation in [&"weapon_guard", &"guard_impact"] and not sprite.is_playing():
 			_play("guard_hold")
 		elif sprite.animation == &"guard_impact" and not sprite.is_playing():
@@ -384,18 +441,18 @@ func _handle_move(delta: float) -> void:
 			return
 		state = "normal"
 
-	if on_floor and _recharge_input > 0.0 and skill_energy.energy < GameState.SKILLS.max_energy:
+	if on_floor and _recharge_input > 0.0 and not _recharge_interrupted() and skill_energy.energy < GameState.SKILLS.max_energy:
 		_recharge_input = 0.0
 		state = "recharge"
-		_recharge_left = 3.0
-		_recharge_pulse = 0.0
+		_recharge_left = RECHARGE_TIME
+		_recharge_start_energy = skill_energy.energy
 		_fit_clip("recharge_entry", 0.52)
 		if is_instance_valid(_recharge_aura):
 			_recharge_aura.queue_free()
 		_recharge_aura = RECHARGE_AURA.new()
-		_recharge_aura.tint = Color("#d1588b") if GameState.selected_character == GameState.KAEL else Color("#9b73d4")
+		_recharge_aura.texture = _power_textures["recharge"]
 		add_child(_recharge_aura)
-		Sfx.play_at("characters/skills/charge",global_position,3)
+		Sfx.recharge(_recharge_aura)
 		return
 
 	if Input.is_action_just_pressed("attack") and (attack_cooldown <= 0.0 or combo_window > 0.0):
@@ -404,16 +461,23 @@ func _handle_move(delta: float) -> void:
 		else:
 			combo_index = 0
 		combo_window = 0.0
+		_try_jump(on_floor)
 		_begin_attack(false)
+		_update_movement(delta, axis, on_floor, 0.75)
 		return
 
 	if attack_cooldown <= 0.0 and _poll_special():
 		return
 
-	if Input.is_action_just_pressed("charge_attack") and attack_cooldown <= 0.0:
+	if Input.is_action_just_pressed("charge_attack") and attack_cooldown <= 0.0 and skill_energy.energy >= GameState.SKILLS.CHARGED_COST:
 		_begin_charge()
 		return
 
+	_try_jump(on_floor)
+	_update_movement(delta, axis, on_floor)
+
+
+func _try_jump(on_floor: bool) -> void:
 	if jump_buffer > 0.0 and not crouching and (on_floor or coyote > 0.0):
 		velocity.y = JUMP_VELOCITY
 		jump_buffer = 0.0
@@ -421,20 +485,21 @@ func _handle_move(delta: float) -> void:
 		land_squash = -0.7
 		Sfx.hero("jump", global_position, 1)
 		FX.dust(get_parent(), global_position + Vector2(0, -4), 6)
-
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= 0.45
 
+
+func _update_movement(delta: float, axis: float, on_floor: bool, speed_scale := 1.0) -> void:
 	var w: Dictionary = GameState.get_weapon()
 	var target_speed := 0.0
 	if crouching:
 		velocity.x = move_toward(velocity.x, 0.0, (FRICTION + ACCEL) * delta)
 		return
-	if Input.is_action_pressed("run"):
+	if GameState.controller.running(axis):
 		target_speed = RUN_SPEED * float(w.run_mult)
 	else:
 		target_speed = SPEED * float(w.move_mult)
-	target_speed *= absf(axis)
+	target_speed *= absf(axis) * speed_scale
 	var target := signf(axis) * target_speed
 	if absf(axis) > 0.01:
 		velocity.x = move_toward(velocity.x, target, (ACCEL if on_floor else AIR_ACCEL) * delta)
@@ -452,7 +517,7 @@ func _begin_attack(charged: bool = false) -> void:
 	state = "attack"
 	attack_kind = "charged" if charged else "normal"
 	attack_variant = 0 if charged else combo_index
-	_aerial = not is_on_floor() and not charged
+	_aerial = not charged and (not is_on_floor() or velocity.y < 0.0)
 	var sequence: Array = w.get("sequence", LEGACY_COMBO)
 	_combo_step = sequence[attack_variant]
 	attack_phase = "windup"
@@ -492,10 +557,21 @@ func _track_rael_cut(progress: float) -> void:
 func _update_attack(delta: float) -> void:
 	var w: Dictionary = GameState.get_weapon()
 	var quick := _is_rael_swing()
+	var mobile_attack := attack_kind == "normal"
+	if mobile_attack:
+		var on_floor := is_on_floor()
+		if Input.is_action_just_pressed("jump"):
+			jump_buffer = JUMP_BUFFER
+		else:
+			jump_buffer = maxf(0.0, jump_buffer - delta)
+		coyote = COYOTE_TIME if on_floor else maxf(0.0, coyote - delta)
+		_try_jump(on_floor)
+		_update_movement(delta, GameState.controller.movement(), on_floor, 0.75)
 	attack_timer -= delta
 	match attack_phase:
 		"windup":
-			velocity.x = move_toward(velocity.x, 0.0, (420.0 if _aerial else 1800.0) * delta)
+			if not mobile_attack:
+				velocity.x = move_toward(velocity.x, 0.0, 1800.0 * delta)
 			if attack_timer <= 0.0:
 				var remaining := attack_timer if quick else 0.0
 				attack_phase = "active"
@@ -519,7 +595,8 @@ func _update_attack(delta: float) -> void:
 					_play_phase("recovery", true)
 				attack_timer += remaining
 		"recovery":
-			velocity.x = move_toward(velocity.x, 0.0, (480.0 if _aerial and not is_on_floor() else 1400.0) * delta)
+			if not mobile_attack:
+				velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
 			if attack_timer <= 0.0:
 				var remaining := attack_timer
 				_end_attack()
@@ -529,7 +606,7 @@ func _update_attack(delta: float) -> void:
 
 func _current_damage(w: Dictionary) -> float:
 	if attack_kind == "charged":
-		return float(w.charged_damage) * (0.75 + 0.5 * charge_ratio)
+		return float(w.damage) * (GameState.SKILLS.CHARGED_MULTIPLIER + 0.20 * charge_ratio)
 	return float(w.damage) * float(_combo_step[ComboStat.DAMAGE])
 
 
@@ -546,6 +623,11 @@ func _perform_strike() -> void:
 	var knock := _current_knockback(w)
 	strike_damage = dmg
 	strike_knockback = knock
+	_play_weapon_sound()
+	var weapon_origin := global_position + Vector2(0, attack_area.position.y)
+	var wall := STRIKE.terrain_between(get_world_2d().direct_space_state, weapon_origin, attack_area.global_position)
+	if not wall.is_empty():
+		Sfx.play_at("combat/stone", wall.position, 2, -4.0)
 	_check_hits(dmg, knock, w.color)
 	var scale_mult := float(w.slash_scale)
 	if charged:
@@ -563,7 +645,8 @@ func _perform_strike() -> void:
 			global_position + Vector2(facing * (24.0 + 7.0 * attack_variant), slash_y),
 			facing,
 			w.color,
-			scale_mult * (0.60 if _aerial else 1.0), tilt
+			scale_mult * (0.60 if _aerial else 1.0), tilt,
+			0.56 if GameState.selected_character == GameState.KNIGHT else 1.0
 		)
 	if not charged and _combo_step[ComboStat.DAMAGE] >= 1.28:
 		FX.spark(get_parent(), global_position + Vector2(facing * 43.0, -39.0), w.color, 7)
@@ -572,7 +655,6 @@ func _perform_strike() -> void:
 	if charged:
 		FX.spark(get_parent(), global_position + Vector2(facing * 34.0, -54.0), w.color, 18)
 		GameState.shake(4.0)
-	_play_weapon_sound()
 
 
 func _show_melee_slash() -> bool:
@@ -657,45 +739,75 @@ func _fit_clip(animation: String, duration: float) -> void:
 
 
 func _play_weapon_sound() -> void:
-	if GameState.selected_character == GameState.KAEL:
-		Sfx.hero("aerial" if _aerial else "swing", global_position, 3)
-	else:
-		Sfx.play_at("slash", global_position, 3)
+	var cue := "combo_%d" % (attack_variant + 1)
+	if attack_kind == "charged":
+		cue = "charged"
+	elif _aerial:
+		cue = "aerial"
+	Sfx.hero(cue, global_position, 3)
 
 
 # ---------------------------------------------------------------- techniques
 func _update_recharge(delta: float) -> void:
 	velocity.x = move_toward(velocity.x,0.0,FRICTION*delta)
-	_recharge_left -= delta
-	_recharge_pulse -= delta
+	var elapsed := minf(delta, _recharge_left)
+	_recharge_left -= elapsed
+	skill_energy.restore(RECHARGE_AMOUNT * elapsed / RECHARGE_TIME)
 	var katana := GameState.selected_character == GameState.KAEL
-	var tint := Color("#df5481") if katana else Color("#b18cf1")
+	var tint := Color("#9b63ed") if katana else RAEL_CHARGE_GLOW
 	if is_instance_valid(_recharge_aura):
-		_recharge_aura.charge_progress = clampf(1.0 - _recharge_left / 3.0, 0.0, 1.0)
+		_recharge_aura.charge_progress = clampf(1.0 - _recharge_left / RECHARGE_TIME, 0.0, 1.0)
 	if sprite.animation == &"recharge_entry" and not sprite.is_playing():
 		_play("recharge_hold", true)
 	if charge_light:
 		charge_light.color = tint
-		charge_light.energy = 0.16 + (1.0-_recharge_left/3.0)*0.48
-	if _recharge_pulse <= 0:
-		_recharge_pulse = 0.48
-		FX.spark(get_parent(), global_position + Vector2(facing * 13, -49), tint, 3)
-	if _recharge_left <= 0:
-		skill_energy.restore(34.0)
+		charge_light.energy = 0.16 + (1.0-_recharge_left / RECHARGE_TIME)*0.48
+	if _recharge_left <= 0.0 or skill_energy.energy >= GameState.SKILLS.max_energy:
+		skill_energy.energy = maxf(skill_energy.energy, _recharge_start_energy + RECHARGE_AMOUNT)
 		state = "normal"
-		_stop_recharge_visual()
+		_stop_recharge_visual(true)
 		_fit_clip("recharge_release", 0.30)
-		attack_cooldown = 0.30
-		Sfx.play_at("characters/skills/blood_moon" if katana else "characters/skills/reaper_storm",global_position,3,-7)
+		Sfx.hero("heal", global_position, 3, -6.0)
 
 
-func _stop_recharge_visual() -> void:
+func _recharge_interrupted() -> bool:
+	if not is_on_floor() or absf(GameState.controller.movement()) > 0.01:
+		return true
+	for action in RECHARGE_CANCEL_HELD:
+		if Input.is_action_pressed(action):
+			return true
+	for action in RECHARGE_CANCEL_PRESSED + GameState.SKILLS.ACTIONS:
+		if Input.is_action_just_pressed(action):
+			return true
+	return false
+
+
+func _cancel_recharge() -> void:
+	if state != "recharge":
+		return
+	state = "normal"
+	_recharge_input = 0.0
+	_recharge_left = 0.0
+	_stop_recharge_visual()
+	_play("idle", true)
+
+
+func _stop_recharge_visual(finished := false) -> void:
+	if charge_light:
+		charge_light.energy = 0.0
 	if is_instance_valid(_recharge_aura):
-		_recharge_aura.release()
+		_recharge_aura.get_node("RechargeSound").stop()
+		if finished:
+			_recharge_aura.release()
+		else:
+			_recharge_aura.hide()
+			_recharge_aura.queue_free()
 		_recharge_aura = null
 
 
 func _install_recharge_clips() -> void:
+	if sprite.sprite_frames.has_animation("recharge_entry"):
+		return
 	# Use frames from the equipped hero's own canvas; their pivot and proportions
 	# remain identical for every entry, hold and exit pose.
 	var frames := sprite.sprite_frames.duplicate(true) as SpriteFrames
@@ -752,14 +864,13 @@ func _begin_special(id: String) -> bool:
 	attack_phase = "windup"
 	attack_timer = skill.windup
 	_fit_clip(skill.poses[0], attack_timer)
-	FX.invocation(self,global_position+Vector2(facing*21,-43),int(skill.get("vfx",2)),40,attack_timer)
+	_power_preparation = POWER_SPRITE.flash(self, _power_textures[id], global_position + Vector2(facing * 19, -41),
+		64.0, facing, attack_timer, 0, 4, .72)
 	if charge_light != null:
 		charge_light.color = skill.color
 		charge_light.energy = 0.72 if _special_rank < 3 else 0.96
 		charge_light.texture_scale = 0.9
-	FX.spark(get_parent(), global_position + Vector2(facing * 16, -40), skill.color, 6)
-	FX.skill_motes(get_parent(), global_position + Vector2(facing * 16, -44), skill.color, int(skill.get("vfx", 2)), 6)
-	Sfx.play_at("characters/skills/charge", global_position, 2, -3.0)
+	Sfx.power(id, "gather", global_position, 2, -2.0)
 	return true
 
 
@@ -770,11 +881,13 @@ func _update_special(delta: float) -> void:
 	if attack_phase == "active" and is_on_floor() and _special.has("advance"):
 		velocity.x = float(_special.get("advance", 0.0)) * facing
 	else:
-		var drift := 0.0 if _special.get("floor",false) else Input.get_axis("move_left","move_right") * SPEED * 0.65
+		var drift := 0.0 if _special.get("floor",false) else GameState.controller.movement() * SPEED * 0.65
 		velocity.x = move_toward(velocity.x, drift, 1900.0 * delta)
 	if attack_timer > 0.0:
 		return
 	if attack_phase == "recovery":
+		if not _special.has("range"):
+			Sfx.power(_special_sound, "fade", global_position, 1, -5.0)
 		_cancel_special()
 		attack_cooldown = 0.08
 	elif _special_hit < int(_special.hits):
@@ -808,19 +921,28 @@ func _special_impact() -> void:
 		contact_point = origin + Vector2(facing * blade.x, blade.y)
 		if not STRIKE.terrain_between(world, origin, contact_point).is_empty():
 			contact_point = origin
-	FX.skill_signature(get_parent(), contact_point, facing, tint, int(_special.get("vfx", 2)), _special_hit)
+	if is_instance_valid(_power_preparation):
+		_power_preparation.queue_free()
+		_power_preparation = null
+	var art: Texture2D = _power_textures[_special_sound]
 	Sfx.play_at("characters/skills/" + String(_special.get("sound", _special_sound)), origin, 3)
 	if _special.has("range"):
 		var wave := SKILL_WAVE.new()
-		wave.style = int(_special.get("vfx",0))
+		wave.audio_id = _special_sound
+		wave.art = art
 		wave.direction = facing
 		wave.distance = _special.range
 		wave.damage = _special_damage
 		wave.color = tint
 		wave.extent = extent
 		wave.rank = _special_rank
+		wave.stop_on_hit = _special.get("stop_on_hit", false)
+		var launch := contact_point if _special.has("blade_contact") and not wave.stop_on_hit else origin
+		wave.position = (get_parent() as Node2D).to_local(launch)
 		get_parent().add_child(wave)
-		wave.global_position = contact_point if _special.has("blade_contact") else origin
+		POWER_SPRITE.flash(get_parent(), art, launch - Vector2(facing * 12, 0),
+			66.0, facing, .14, 3, 8, .68, true)
+		Sfx.power(_special_sound, "travel", launch, 2, -4.0)
 		return
 
 	var both: bool = _special.get("centered", false)
@@ -829,31 +951,26 @@ func _special_impact() -> void:
 	var heavy := final_cut or float(_special.damage) >= 1.6
 	if final_cut:
 		extent *= Vector2(1.24, 1.10)
-	if not storm or final_cut:
-		FX.invocation(get_parent(), contact_point if grounded else origin, int(_special.get("vfx", 2)), extent.x, 0.43)
 	var center := origin if both else origin + Vector2(extent.x * 0.50 * facing, 0)
-	if grounded:
-		FX.skill_arc(get_parent(), contact_point, tint, extent.x * 0.5, 7.0, _special_rank)
-		FX.skill_arc(get_parent(), contact_point - Vector2(0, 4), tint.darkened(0.55), extent.x * 0.42, 15.0, _special_rank)
-		FX.skill_motes(get_parent(), contact_point, tint, 2, 22)
-	elif both:
-		FX.skill_arc(get_parent(), origin, tint, extent.x * 0.5, 29.0, _special_rank)
-	else:
-		var slash_origin := origin + Vector2(facing * extent.x * 0.24, 0)
-		var tilt: float = [0.02, -0.70, 0.26, 0.77][_special_hit - 1] if storm else -0.22
-		if storm:
-			FX.slash(get_parent(), slash_origin - Vector2(facing * 7, 0), facing, tint.darkened(0.57), 1.22 if heavy else 0.86, tilt)
-		FX.slash(get_parent(), slash_origin, facing, tint, 1.1 if final_cut else (0.98 if heavy else 0.65), tilt)
-	FX.spark(get_parent(), origin + Vector2(facing * 28, 13 if grounded else 0), tint, (12 if heavy else 5) + _special_rank)
+	var width := extent.x * (1.06 if grounded else (.92 if final_cut else .85))
+	var visual_origin := center if not grounded else Vector2(center.x, contact_point.y - width * .33)
+	var flare := POWER_SPRITE.flash(get_parent(), art, visual_origin, width, facing,
+		.42 if heavy else .18, 4 if heavy else 2, 11, .86 if heavy else .72)
+	if storm:
+		flare.rotation = [0.0, -.38, .24, -.14][_special_hit - 1] * facing
 	_special_shape.size = extent
 	attack_hits.clear()
+	var visible_contacts := 0
 	for overlap in STRIKE.targets(world, center, _special_shape):
 		var target: Node2D = overlap.collider
 		var contact := Vector2(target.global_position.x, origin.y)
 		if STRIKE.terrain_between(world, origin, contact).is_empty():
 			var direction := signf(contact.x - origin.x) if both else float(facing)
 			var damage := _special_damage * float(_special.finisher) if final_cut else _special_damage
-			STRIKE.hit(get_parent(), target, origin, damage, direction * (265.0 if heavy else 62.0), tint, attack_hits, heavy)
+			if STRIKE.hit(get_parent(), target, origin, damage, direction * (265.0 if heavy else 62.0), tint, attack_hits, heavy, _special_sound):
+				if visible_contacts < (1 if GameState.handheld else 3):
+					POWER_SPRITE.flash(get_parent(), art, contact, 61.0, facing, .23, 7, 11, .80, true)
+					visible_contacts += 1
 	if heavy:
 		GameState.shake(4.5)
 		if not attack_hits.is_empty():
@@ -863,6 +980,9 @@ func _special_impact() -> void:
 func _cancel_special() -> void:
 	if state != "special":
 		return
+	if is_instance_valid(_power_preparation):
+		_power_preparation.queue_free()
+		_power_preparation = null
 	state = "normal"
 	attack_phase = ""
 	attack_hits.clear()
@@ -874,6 +994,8 @@ func _cancel_special() -> void:
 
 # ---------------------------------------------------------------- charge
 func _begin_charge() -> void:
+	var device := GameState.controller.active_device
+	_charge_device = device if Input.get_connected_joypads().has(device) else -1
 	state = "charge"
 	attack_kind = "charged"
 	attack_variant = 0
@@ -886,12 +1008,12 @@ func _begin_charge() -> void:
 	attack_buffer = 0.0
 	velocity.x = 0.0
 	if charge_light != null:
-		charge_light.color = Color(0.55, 0.25, 1.0)
+		charge_light.color = RAEL_CHARGE_GLOW if GameState.selected_character == GameState.KNIGHT else Color(0.55, 0.25, 1.0)
 		charge_light.energy = 0.4
 		charge_light.texture_scale = 0.8
 	var katana_pose := GameState.selected_character == GameState.KAEL and sprite.sprite_frames.has_animation("katana_charge_windup")
 	_play("katana_charge_windup" if katana_pose else "charged_windup", true)
-	Sfx.play_at("characters/skills/charge", global_position, 2, -5.0)
+	Sfx.hero("charge", global_position, 2, -3.0)
 
 
 func _update_charge(delta: float) -> void:
@@ -903,16 +1025,22 @@ func _update_charge(delta: float) -> void:
 		charge_light.texture_scale = 0.7 + charge_ratio * 0.9
 	if charge_fx_timer <= 0.0:
 		charge_fx_timer = 0.12
-		FX.spark(get_parent(), global_position + Vector2(facing * 24.0, -50.0), Color(0.7, 0.4, 1.0), 4)
+		FX.spark(get_parent(), global_position + Vector2(facing * 24.0, -50.0), RAEL_CHARGE_GLOW if GameState.selected_character == GameState.KNIGHT else Color(0.7, 0.4, 1.0), 4)
 	var released := Input.is_action_just_released("charge_attack")
 	if not released and not Input.is_action_pressed("charge_attack") and charge_timer > 0.05:
 		released = true
 	if released:
-		_release_charge()
+		if _charge_device >= 0 and not Input.get_connected_joypads().has(_charge_device):
+			_cancel_charge()
+		else:
+			_release_charge()
 
 
 func _release_charge() -> void:
 	if state != "charge":
+		return
+	if not skill_energy.consume(GameState.SKILLS.CHARGED_COST):
+		_cancel_charge()
 		return
 	var w: Dictionary = GameState.get_weapon()
 	_aerial = false
@@ -929,6 +1057,17 @@ func _release_charge() -> void:
 		charge_light.energy = 0.0
 	charge_ratio = 0.0
 	GameState.shake(4.0)
+	GameState.controller.rumble(0.26, 0.12)
+
+
+func _controller_disconnected(device: int) -> void:
+	if GameState.controller.active_device == device:
+		_recharge_input = 0.0
+		_spell_buffer = 0.0
+		attack_buffer = 0.0
+		jump_buffer = 0.0
+	if state == "charge" and device == _charge_device:
+		_cancel_charge()
 
 
 func _cancel_charge() -> void:
@@ -957,14 +1096,13 @@ func take_damage(amount: float, from_pos: Vector2, _force: float = 0.0, armor_ap
 		_play("guard_impact",true)
 		amount *= 0.15
 		invuln = 0.35
-		Sfx.play_at("block", global_position, 3)
+		Sfx.hero("block", global_position, 4)
 		_guard_contact_fx()
 		GameState.shake(2.5)
 	else:
 		if state == "drink":
 			_flask.hide()
-		if state == "recharge":
-			_stop_recharge_visual()
+		_cancel_recharge()
 		_cancel_special()
 		_cancel_charge()
 		_recharge_input = 0.0
@@ -982,14 +1120,17 @@ func take_damage(amount: float, from_pos: Vector2, _force: float = 0.0, armor_ap
 		GameState.shake(6.0)
 		FX.blood(get_parent(), global_position + Vector2(0, -52), dir, 16)
 
+	GameState.controller.rumble(0.23 if blocked else 0.48, 0.15)
 	GameState.apply_damage(amount * (1.0 - GameState.armor_reduction()) if armor_applies else amount)
 	if GameState.health <= 0.0:
 		_die()
 
 
 func _guard_contact_fx() -> void:
-	FX.hit_spark(get_parent(), global_position + Vector2(facing * 25.0, -49.0), Color(0.8, 0.9, 1.0))
-	FX.guard(get_parent(), global_position + Vector2(facing * 22.0, -48.0), facing)
+	var crimson := GameState.selected_character == GameState.KNIGHT
+	FX.hit_spark(get_parent(), global_position + Vector2(facing * 25.0, -49.0),
+		RAEL_CHARGE_GLOW if crimson else Color(0.8, 0.9, 1.0))
+	FX.guard(get_parent(), global_position + Vector2(facing * 22.0, -48.0), facing, crimson)
 
 
 func _play_hurt() -> void:
@@ -1033,7 +1174,10 @@ func _update_visuals(delta: float) -> void:
 		prev_facing = facing
 	sprite.flip_h = facing < 0
 
-	if state == "normal" and not (sprite.animation == &"recharge_release" and sprite.is_playing() and absf(velocity.x) < 12.0 and is_on_floor()):
+	var finishing_pose := sprite.is_playing() and is_on_floor() and (
+		(sprite.animation in [&"recharge_release", &"crouch_release"] and absf(velocity.x) < 12.0)
+		or (sprite.animation == &"land" and not crouching))
+	if state == "normal" and not finishing_pose:
 		if not is_on_floor():
 			if velocity.y < 0.0:
 				_play("jump")
@@ -1042,9 +1186,9 @@ func _update_visuals(delta: float) -> void:
 		elif crouching:
 			_play("crouch" if sprite.sprite_frames.has_animation("crouch") else "idle")
 		elif absf(velocity.x) > SPEED + 15.0:
-			_play("run")
+			_play_gait("run", RAEL_RUN_STRIDE)
 		elif absf(velocity.x) > 12.0:
-			_play("walk")
+			_play_gait("walk", RAEL_WALK_STRIDE)
 		else:
 			_play("idle")
 
@@ -1091,13 +1235,21 @@ func _update_visuals(delta: float) -> void:
 	elif state == "charge":
 		lean = -facing * 2.0
 
+	if GameState.selected_character == GameState.KNIGHT:
+		# The poses already contain body rise, lean and follow-through.
+		bob = 0.0
+		lean = 0.0
+		visual_push = 0.0
 	var jitter := Vector2.ZERO
 	if hit_jitter > 0.0:
 		jitter = Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0)) * hit_jitter
 	sprite.position = Vector2(visual_push, SPRITE_BASE_Y + bob) + jitter
-	if crouching and state == "normal":
+	if GameState.selected_character == GameState.KNIGHT:
+		sprite.rotation = 0.0
+	elif crouching and state == "normal":
 		sprite.rotation = 0.0 if sprite.animation == &"crouch" else facing * 0.12
-		sprite.position += Vector2(facing * 3.0, 9.0)
+		if sprite.animation != &"crouch":
+			sprite.position += Vector2(facing * 3.0, 9.0)
 	else:
 		sprite.rotation = deg_to_rad(lean)
 	# Original atlas drawings keep their proportions throughout movement and combat.
@@ -1109,6 +1261,18 @@ func _update_visuals(delta: float) -> void:
 			charge_light.energy = move_toward(charge_light.energy, 0.0, delta * 4.0)
 
 	_update_damage_and_camera_visuals(delta)
+
+
+func _play_gait(animation: String, stride: float) -> void:
+	_play(animation)
+	if GameState.selected_character != GameState.KNIGHT:
+		return
+	# Advance by actual travel, so acceleration, analog movement and walls
+	# cannot run the feet faster than the body.
+	_gait_phase = fposmod(_gait_phase + absf(get_position_delta().x) / stride, 1.0)
+	var frame := _gait_phase * sprite.sprite_frames.get_frame_count(animation)
+	sprite.speed_scale = 0.0
+	sprite.set_frame_and_progress(floori(frame), fposmod(frame, 1.0))
 
 
 func _update_damage_and_camera_visuals(delta: float) -> void:
@@ -1151,19 +1315,9 @@ func set_camera_limits(bounds: Rect2) -> void:
 	camera.reset_smoothing()
 
 
-func fall_respawn(pos: Vector2) -> void:
-	if dead:
+func die_in_void() -> void:
+	if dead or GameState.transitioning:
 		return
-	_cancel_special()
-	global_position = pos
-	velocity = Vector2.ZERO
-	invuln = 1.4
-	dodge_guard = 0.0
-	state = "normal"
-	attack_phase = ""
-	_cancel_charge()
-	GameState.apply_damage(10.0)
-	Sfx.hero("hurt", global_position, 3)
-	FX.blood(get_parent(), pos + Vector2(0, -40), 0, 12)
-	if GameState.health <= 0.0:
-		_die()
+	# Run the ordinary death flow, including soul loss, even with a potion ward.
+	GameState.apply_damage(GameState.health, false)
+	_die()

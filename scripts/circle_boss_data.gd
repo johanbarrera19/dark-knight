@@ -57,7 +57,6 @@ const ATTACKS := {
 	"champion": ["Parada del campeón", "cast", "guard", 0, 148, 0.31, 0.43, 0.61, 15, 94],
 	"bone": ["Círculo de huesos", "heavy", "slam", 0, 210, 0.70, 0.29, 0.81, 15, 86],
 }
-const KNIGHT := "res://Assets/BOSS/caballero_frames.tres"
 const ENEMY := {
 	"slash": "attack", "heavy": "attack", "windup": "defend", "cast": "defend",
 	"dash": "run", "intro": "idle", "recover": "idle",
@@ -65,7 +64,7 @@ const ENEMY := {
 const CIRCLES := [
 	{
 		"name": "Acheron, el guardián de las almas", "health": 700.0, "pace": 0.97,
-		"frames": "res://Assets/boses/acheron/frames.tres", "scale": 1.13, "offset": -62.0, "body": Vector2(50, 100),
+		"portrait": "acheron", "frames": "res://Assets/boses/acheron/frames.tres", "scale": 1.13, "offset": -62.0, "body": Vector2(50, 100),
 		"tint": Color("#a5afc9"), "effect": Color("#9a8ad7"),
 		"audio": "guardian", "energy": 68.0, "armor": 0.12, "spell_interval": 5.7, "charge_rate": 8.7, "recover_step": 0.06,
 		"thresholds": [0.56], "phases": [
@@ -76,7 +75,7 @@ const CIRCLES := [
 	},
 	{
 		"name": "Minos, el juez de los condenados", "health": 1040.0, "pace": 1.03,
-		"frames": "res://Assets/boses/minos/frames.tres", "scale": 1.14, "offset": -62.0, "body": Vector2(51, 109),
+		"portrait": "minos", "frames": "res://Assets/boses/minos/frames.tres", "scale": 1.14, "offset": -62.0, "body": Vector2(51, 109),
 		"tint": Color.WHITE, "effect": Color("#e55773"),
 		"audio": "countess", "energy": 78.0, "armor": 0.19, "spell_interval": 5.2, "charge_rate": 9.4, "recover_step": 0.08,
 		"thresholds": [0.70, 0.35], "phases": [
@@ -88,7 +87,7 @@ const CIRCLES := [
 	},
 	{
 		"name": "Cerbero, el devorador eterno", "health": 1490.0, "pace": 1.03,
-		"frames": "res://Assets/boses/cerbero/frames.tres", "scale": 1.22, "offset": -62.0, "body": Vector2(119, 91),
+		"portrait": "cerbero", "frames": "res://Assets/boses/cerbero/frames.tres", "scale": 1.22, "offset": -62.0, "body": Vector2(119, 91),
 		"tint": Color.WHITE, "effect": Color("#ff594e"),
 		"audio": "cerberus", "energy": 88.0, "armor": 0.25, "spell_interval": 4.8, "charge_rate": 10.3, "recover_step": 0.10,
 		"thresholds": [0.70, 0.35], "phases": [
@@ -100,7 +99,7 @@ const CIRCLES := [
 	},
 	{
 		"name": "Plutón, el señor de la codicia", "health": 2070.0, "pace": 1.11,
-		"frames": "res://Assets/boses/pluton/frames.tres", "scale": 1.12, "offset": -62.0, "body": Vector2(65, 116),
+		"portrait": "pluton", "frames": "res://Assets/boses/pluton/frames.tres", "scale": 1.12, "offset": -62.0, "body": Vector2(65, 116),
 		"tint": Color.WHITE, "effect": Color("#ecbc65"),
 		"audio": "king", "energy": 98.0, "armor": 0.31, "spell_interval": 4.4, "charge_rate": 11.2, "recover_step": 0.12,
 		"thresholds": [0.70, 0.35], "phases": [
@@ -113,6 +112,7 @@ const CIRCLES := [
 ]
 const MINIBOSSES := {
 	0: {
+		"audio_voice": "ossuary",
 		"name": "Campeón del Osario", "health": 125.0, "pace": 0.91,
 		"frames": "res://Assets/enemies/esqueletos new/frames.tres", "scale": 0.65, "offset": -112.0,
 		"body": Vector2(30, 65), "tint": Color("#b7b1ab"), "effect": Color("#cccfac"),
@@ -120,6 +120,7 @@ const MINIBOSSES := {
 		"map": ENEMY, "spawn": Vector2(176, 0), "bounds": Vector2(111, 216),
 	},
 	2: {
+		"audio_voice": "alpha",
 		"name": "Alfa del Relicario", "health": 164.0, "pace": 1.0,
 		"frames": "res://Assets/enemies/hombres lobo new/frames.tres", "scale": 0.74, "offset": -112.0,
 		"body": Vector2(44, 74), "tint": Color("#c59187"), "effect": Color("#dc6d52"),

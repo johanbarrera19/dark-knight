@@ -29,22 +29,31 @@ func _ready() -> void:
 	body_entered.connect(_hit)
 	if _kind == "~":
 		_build_pool()
+		var water := Node2D.new()
+		water.position.x = _span * .5
+		Sfx.tag_emitter(water, "water")
+		add_child(water)
 	else:
-		var visual := Sprite2D.new()
-		visual.texture = _spike
-		visual.centered = false
-		visual.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		visual.region_enabled = true
-		visual.region_rect = Rect2(Vector2.ZERO, Vector2(_span, _spike.get_height()))
-		visual.scale.y = SPIKE_HEIGHT / _spike.get_height()
-		visual.position.y = -SPIKE_HEIGHT
-		add_child(visual)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_active = true
+
+
+func _draw() -> void:
+	if _kind != "^" or _spike == null:
+		return
+	var count := maxi(1, ceili((_span - 8.0) / 32.0))
+	var width := (_span - 8.0) / count
+	for i in range(count):
+		draw_texture_rect_region(_spike, Rect2(4.0 + i * width, -SPIKE_HEIGHT, width, SPIKE_HEIGHT),
+			Rect2(128, 64, 32, 58))
 
 func _hit(body: Node2D) -> void:
 	if not _active or not body.is_in_group("player") or body.dead or body.invuln > 0.0:
 		return
-	Sfx.play_at("traps/blood/active" if _kind == "~" else "traps/impact", body.global_position, 2, -5.0)
+	if _kind == "~":
+		Sfx.hero("steps/water/run", body.global_position, 2, -2.0)
+	else:
+		Sfx.play_at("traps/spikes/impact", body.global_position, 2, -5.0)
 	body.take_damage(_damage, global_position + Vector2(_span * 0.5, 18.0), 0.0, _kind != "~")
 	if not body.dead:
 		body.velocity.y = -360.0 if _kind != "~" else -290.0

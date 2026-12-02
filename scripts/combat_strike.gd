@@ -20,10 +20,12 @@ static func targets(world: PhysicsDirectSpaceState2D, center: Vector2, rect: Rec
 	return world.intersect_shape(query, 24)
 
 
-static func hit(parent: Node, target: Node2D, origin: Vector2, damage: float, force: float, color: Color, hits: Dictionary, heavy := false) -> bool:
+static func hit(parent: Node, target: Node2D, origin: Vector2, damage: float, force: float, color: Color, hits: Dictionary, heavy := false, power := "") -> bool:
 	if not is_instance_valid(target) or not target.has_method("take_damage") or hits.has(target.get_instance_id()):
 		return false
 	hits[target.get_instance_id()] = true
+	var prior_hp: Variant = target.get("hp")
+	target.set_meta("audio_guard_contact", false)
 	target.take_damage(damage, origin, force)
 	if GameState.selected_character == GameState.KAEL:
 		var contact := Sprite2D.new()
@@ -38,5 +40,11 @@ static func hit(parent: Node, target: Node2D, origin: Vector2, damage: float, fo
 		glow.tween_callback(contact.queue_free)
 	FX.spark(parent, target.global_position + Vector2(0, -42), color, 7)
 	FX.damage_number(parent, target.global_position + Vector2(0, -66), damage, color)
-	Sfx.hero("heavy" if heavy else "impact", target.global_position, 3)
+	if not target.get_meta("audio_guard_contact", false) and (prior_hp == null or target.get("hp") < prior_hp):
+		if not power.is_empty():
+			Sfx.power(power, "contact", target.global_position, 4)
+		elif target.is_in_group("boss") or target.get("enemy_type") == 0:
+			Sfx.play_at("combat/armor", target.global_position, 4)
+		else:
+			Sfx.hero("heavy" if heavy else "impact", target.global_position, 4)
 	return true

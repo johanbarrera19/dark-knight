@@ -8,7 +8,6 @@ const CHUNK_COLUMNS := 16
 const ARCHITECTURE := preload("res://scripts/exploration_architecture.gd")
 const ENEMY := preload("res://Scenes/Enemies/Enemy.tscn")
 const MECHANISM := preload("res://scripts/level_mechanism.gd")
-const STONE_GATE := preload("res://Assets/world/castle/gate.png")
 const GLOW := preload("res://Assets/fx/light.png")
 const SMOKE := preload("res://Assets/fx/smoke.png")
 const FLAME := preload("res://Assets/world/props/flame.gdshader")
@@ -119,7 +118,7 @@ func install(owner_level: Node2D, plan: Dictionary, start_x: float) -> void:
 			while column < DATA.width(spec)-4.5 and DATA.ground(spec,floori(column)) != approach_row:
 				column += 1.0
 		altar = foot(column, spec.get("altar_row", -1))
-		exploration._place_altar(altar, altar_tag(), true)
+		altar = exploration._place_altar(altar, altar_tag(), Rect2(), _support_grid, left)
 
 
 func foot(x: float, row := -1) -> Vector2:
@@ -155,6 +154,8 @@ func _build_terrain() -> void:
 			var ledge := surface == "="
 			var size := Vector2((x - first) * DATA.TILE, 12 if ledge else DATA.TILE)
 			var body := StaticBody2D.new()
+			body.set_meta("audio_surface", "wood" if ledge else (
+				"dirt" if spec.mood in ["forest", "haunted"] else "stone"))
 			body.collision_mask = 0
 			body.position = Vector2(first * DATA.TILE, y * DATA.TILE)
 			var collider := CollisionShape2D.new()
@@ -198,8 +199,6 @@ func gate_at(at: Vector2) -> Node2D:
 	gate.gate = true
 	gate.width = 30
 	gate.height = 530
-	gate.texture = STONE_GATE
-	gate.tint = Color("#857373")
 	gate.position = at - position
 	add_child(gate)
 	return gate
@@ -229,7 +228,6 @@ func _pull(lever: Node2D, key: String, index: int) -> void:
 		return
 	if GameState.claim_discovery(key):
 		lever.animate_open()
-		Sfx.play_at("interactions/lever", lever.global_position, 3)
 	_refresh_gate()
 
 
@@ -474,6 +472,32 @@ func _build_visual() -> void:
 		var decoration: Sprite2D = painter.place_supported(asset,at,art_height,-6 if use_landmark else entry[3],0.91,_support_grid,left)
 		if decoration:
 			decoration.reparent(visual)
+	var detail_id := posmod(String(spec.id).hash(), 6)
+	var previous_detail := -INF
+	var details_placed := 0
+	for fraction: float in [0.24, 0.35, 0.46, 0.58, 0.70, 0.82]:
+		var column := DATA.width(spec) * fraction
+		var feet := foot(column)
+		if feet.y <= 0 or feet.distance_to(altar) < 130.0 or feet.x - previous_detail < 300.0:
+			continue
+		var occupied := false
+		for entry in spec.props:
+			if absf(float(entry[1]) - column) < 1.3:
+				occupied = true
+				break
+		for trap in _traps:
+			if absf(trap.global_position.x - feet.x) < 96.0:
+				occupied = true
+				break
+		if not occupied:
+			var accent: Sprite2D = painter.place_circle_detail(detail_id, feet, _support_grid, left)
+			if accent != null:
+				accent.reparent(visual)
+				previous_detail = feet.x
+				details_placed += 1
+				detail_id += 2
+				if details_placed >= 2:
+					break
 	for x in spec.lamps:
 		if DATA.ground(spec, floori(x)) > 0:
 			_place_lamp(foot(x))

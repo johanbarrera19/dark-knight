@@ -57,13 +57,6 @@ func _play_hurt() -> void:
 	_play("hurt", true)
 
 
-func fall_respawn(pos: Vector2) -> void:
-	super.fall_respawn(pos)
-	if not dead:
-		_getting_up = true
-		_land_animation = false
-
-
 func _update_visuals(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	if charge_light and state != "recharge":
@@ -195,11 +188,6 @@ func _perform_strike() -> void:
 func _show_melee_slash() -> bool:
 	# The original grounded swings draw their blade arcs in the sprites.
 	return attack_kind != "normal" or _aerial
-
-func _special_impact() -> void:
-	super._special_impact()
-	if not _special.get("floor", false) or is_on_floor():
-		_katana_trail(float(_special.get("y", -36.0)))
 
 func _katana_trail(height: float) -> void:
 	var trail := Sprite2D.new()

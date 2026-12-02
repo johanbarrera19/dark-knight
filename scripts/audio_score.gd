@@ -37,12 +37,27 @@ var _music_target := -1
 var _ambi_target := -1
 var _story_stream: AudioStream
 var _story_pitch := 1.0
+var map_open := false
+var paused := false
+var stinger: AudioStreamPlayer
+var _stinger_gain := 1.0
 
 
 func _ready() -> void:
 	for slot in 2:
 		players.append(_channel("Music"))
 		atmospheres.append(_channel("Ambience"))
+	stinger = _channel("Music")
+	stinger.volume_db = -2.0
+	stinger.finished.connect(func(): stinger.stream = null)
+
+
+func accent(cue: String) -> void:
+	var track := ResourceLoader.load(MUSIC_ROOT + "stingers/" + cue + ".wav") as AudioStream
+	if track == null:
+		return
+	stinger.stream = track
+	stinger.play()
 
 
 func _channel(bus: String) -> AudioStreamPlayer:
@@ -57,6 +72,8 @@ func enter_level(theme: String) -> void:
 	if level_theme != theme:
 		_cursor.clear()
 	level_theme = theme
+	_story_stream = null
+	area_tension = 0.0
 	mode = "exploration"
 	phase = 0
 	requested = "world/" + theme
@@ -81,10 +98,12 @@ func request(next: String, step: int) -> void:
 
 func stop() -> void:
 	requested = ""
+	_story_stream = null
 	level_theme = ""
 	_music_target = -1
 	_ambi_target = -1
 	_cursor.clear()
+	map_open = false
 
 
 func mix(delta: float) -> void:
@@ -92,10 +111,13 @@ func mix(delta: float) -> void:
 	var bed := level_theme if not level_theme.is_empty() else ("forest" if requested == "prologue" else "")
 	_update_ambience_target(bed)
 	var level_gains: Vector4 = LEVEL_MIX.get(mode, LEVEL_MIX.combat)
+	_stinger_gain = move_toward(_stinger_gain, .32 if stinger.playing else 1.0, delta * (6.0 if stinger.playing else 1.1))
+	var duck := _stinger_gain * (.38 if paused and mode != "rest" and not map_open else 1.0)
+	var music_fade := .32 if not map_open and requested.begins_with("boss/") and active != requested else FADE_SECONDS
 	if mode == "exploration" and not level_theme.is_empty():
 		level_gains.y = area_tension
 	for slot in 2:
-		_music_share[slot] = move_toward(_music_share[slot], 1.0 if slot == _music_target else 0.0, delta / FADE_SECONDS)
+		_music_share[slot] = move_toward(_music_share[slot], 1.0 if slot == _music_target else 0.0, delta / music_fade)
 		_ambi_share[slot] = move_toward(_ambi_share[slot], 1.0 if slot == _ambi_target else 0.0, delta / FADE_SECONDS)
 		var key := _music_keys[slot]
 		if not key.is_empty():
@@ -113,12 +135,13 @@ func mix(delta: float) -> void:
 					var db := _db(_weights[slot][stem])
 					if not is_equal_approx(db, sync.get_sync_stream_volume(stem)):
 						sync.set_sync_stream_volume(stem, db)
-			player.volume_db = _db(_music_share[slot] * .91 * (_weights[slot].x if sync == null else 1.0))
+			var volume := _db(_music_share[slot] * .91 * duck * (_weights[slot].x if sync == null else 1.0))
+			player.volume_db = lerpf(player.volume_db, volume, 1.0 - exp(-delta * 18.0))
 			if _music_share[slot] <= 0.0 and slot != _music_target:
 				_release_music(slot)
 		var air := atmospheres[slot]
 		if not _ambi_keys[slot].is_empty():
-			var gain: float = 0.42 if mode == "boss" else level_gains.w
+			var gain: float = (0.42 if mode == "boss" else level_gains.w) * (.30 if paused or map_open else 1.0)
 			air.volume_db = move_toward(air.volume_db, _db(_ambi_share[slot] * gain), delta * 39.0)
 			if _ambi_share[slot] <= 0.0 and slot != _ambi_target:
 				air.stop()
@@ -127,39 +150,40 @@ func mix(delta: float) -> void:
 
 
 func _update_music_target() -> void:
-	if requested.is_empty():
+	var next := "map" if map_open else ("rest" if mode == "rest" and not level_theme.is_empty() else requested)
+	if next.is_empty():
 		active = ""
 		return
-	var same := _music_keys.find(requested)
+	var same := _music_keys.find(next)
 	if same >= 0:
 		_music_target = same
-		active = requested
+		active = next
 		return
 	var slot := _music_keys.find("")
 	if slot < 0:
 		# Finish the current crossfade before loading a third score.
 		return
 	var track: AudioStream
-	var lengths := ["score", "rise", "fury"] if requested.begins_with("boss/") else ["score", "tension", "combat"]
-	if requested.contains("/"):
-		var folder := "bosses/" if requested.begins_with("boss/") else "circles/"
-		var theme := requested.get_slice("/", 1)
+	var lengths := ["score", "rise", "fury"] if next.begins_with("boss/") else ["score", "tension", "combat"]
+	if next.contains("/"):
+		var folder := "bosses/" if next.begins_with("boss/") else "circles/"
+		var theme := next.get_slice("/", 1)
 		track = _load_score(MUSIC_ROOT + folder + theme + "/", lengths)
 		if track == null:
-			track = loop("res://Assets/world/%s/music.wav" % theme)
+			track = loop(MUSIC_ROOT + folder + theme + "/score.wav")
 	else:
-		track = _story_stream
+		track = loop(MUSIC_ROOT + "menus/" + next + ".wav") if next in ["rest", "map"] else _story_stream
 	if track == null:
 		return
 	var player := players[slot]
 	player.stream = track
-	player.pitch_scale = _story_pitch if not requested.contains("/") else 1.0
+	player.pitch_scale = _story_pitch if next == requested and not next.contains("/") else 1.0
 	player.volume_db = SILENT_DB
-	_music_keys[slot] = requested
+	_music_keys[slot] = next
 	_music_target = slot
-	active = requested
-	_weights[slot] = Vector3(.90, 0.0, 0.0) if requested.begins_with("world/") else Vector3(.97, 0.10, 0.0)
-	player.play(float(_cursor.get(requested, 0.0)))
+	active = next
+	_weights[slot] = Vector3(.90, 0.0, 0.0) if next.begins_with("world/") else Vector3(.97, 0.10, 0.0)
+	player.play(float(_cursor.get(next, 0.0)))
 
 
 func _release_music(slot: int) -> void:
@@ -185,8 +209,6 @@ func _update_ambience_target(theme: String) -> void:
 	if slot < 0:
 		return
 	var track := loop("res://Assets/audio/ambience/%s/bed.wav" % theme)
-	if track == null:
-		track = loop("res://Assets/world/%s/ambience.wav" % theme)
 	if track == null:
 		return
 	var player := atmospheres[slot]

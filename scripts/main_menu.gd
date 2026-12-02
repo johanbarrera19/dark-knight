@@ -1,24 +1,30 @@
 extends Control
 
 const MENU_IMAGE := preload("res://Assets/Menu/menu_clean.png")
-const BUTTON_PLATE := preload("res://Assets/Menu/buttons/selection_plate.png")
-const BUTTON_LABELS := preload("res://Assets/Menu/buttons/selection_labels.png")
+const OPTIONS_MENU := "res://scripts/options_menu.gd"
 const SELECTION_ENERGY := preload("res://Assets/Menu/selection_energy.gdshader")
-const BUTTON_SIZE := Vector2(147, 28)
+const SELECTION_MASK := preload("res://Assets/Menu/gothic_buttons/selection_mask.png")
+const BUTTON_SIZE := Vector2(164, 31)
+const GRAPHIC_SIZE := Vector2(164, 43.63) # 654 × 174 in the reference crops.
+# Bounds of the existing title and the reconstructed buttons.
+const MENU_FOCUS := Rect2(343, 38, 185, 220)
 const CONFIRM_TIME := 0.24
-const LABEL_REST := Color.WHITE
-const LABEL_LIT := Color(1.16, 1.12, 1.07)
 const CHARACTER_SELECT := "res://scripts/character_select.gd"
 const SCREEN_LAYOUT := preload("res://scripts/screen_layout.gd")
 
 const BUTTONS := [
-	{"id":"play", "label":"Jugar", "name":"PlayButton"},
-	{"id":"continue", "label":"Continuar", "name":"ContinueButton"},
-	{"id":"options", "label":"Opciones", "name":"OptionsButton"},
-	{"id":"quit", "label":"Salir", "name":"QuitButton"}
+	{"id": "play", "label": "Jugar", "name": "PlayButton",
+		"art": preload("res://Assets/Menu/gothic_buttons/jugar.png")},
+	{"id": "continue", "label": "Continuar", "name": "ContinueButton",
+		"art": preload("res://Assets/Menu/gothic_buttons/continuar.png")},
+	{"id": "options", "label": "Opciones", "name": "OptionsButton",
+		"art": preload("res://Assets/Menu/gothic_buttons/opciones.png")},
+	{"id": "quit", "label": "Salir", "name": "QuitButton",
+		"art": preload("res://Assets/Menu/gothic_buttons/salir.png")},
 ]
 
 var _art := Control.new()
+var _edge_fill: TextureRect
 
 var _buttons: Array[Dictionary] = []
 var _menu_buttons: Array[Button] = []
@@ -29,8 +35,9 @@ var _menu_locked := false
 var _last_focus := 0
 
 var _options_root: Control
-var _options_panel: Panel
-var _options_back: Button
+var _selection: ColorRect
+var _selection_material: ShaderMaterial
+var _selection_elapsed := 0.0
 var _options_open := false
 var _character_select: Control
 
@@ -43,9 +50,8 @@ func _ready() -> void:
 	resized.connect(_layout_art)
 	_layout_art()
 	_build_buttons()
-	_build_options()
 	call_deferred("_focus_initial")
-	Sfx.play_music(0.9)
+	Sfx.play_music()
 	GameState.fade_to(0.0, 0.45)
 
 
@@ -58,10 +64,20 @@ func _focus_initial() -> void:
 func _layout_art() -> void:
 	var safe := SCREEN_LAYOUT.safe_rect(get_viewport(), Rect2(Vector2.ZERO, size))
 	var ratio := minf(safe.size.x / _art.size.x, safe.size.y / _art.size.y)
+	var origin := safe.get_center()
+	if is_instance_valid(_edge_fill):
+		var cover := maxf(size.x / _art.size.x, size.y / _art.size.y)
+		var fit_focus := minf(safe.size.x / MENU_FOCUS.size.x, safe.size.y / MENU_FOCUS.size.y)
+		ratio = minf(cover, fit_focus)
+		origin = size * 0.5
 	_art.scale = Vector2.ONE * ratio
-	_art.position = safe.get_center() - _art.size * ratio / 2.0
-	if is_instance_valid(_options_panel):
-		_options_panel.position = safe.get_center() - _options_panel.size / 2.0
+	_art.position = origin - _art.size * ratio / 2.0
+	if is_instance_valid(_edge_fill) and size.x > 0.0 and size.y > 0.0:
+		_art.position = _art.position.clamp(safe.position - MENU_FOCUS.position * ratio, safe.end - MENU_FOCUS.end * ratio)
+		_edge_fill.visible = not Rect2(_art.position, _art.size * ratio).grow(0.01).encloses(Rect2(Vector2.ZERO, size))
+		var start := _art.position / size
+		var dimensions := _art.size * ratio / size
+		_edge_fill.material.set_shader_parameter("art_rect", Vector4(start.x, start.y, dimensions.x, dimensions.y))
 
 
 func _notification(what: int) -> void:
@@ -69,7 +85,21 @@ func _notification(what: int) -> void:
 		_layout_art.call_deferred()
 
 func _build_background() -> void:
+	if SCREEN_LAYOUT.mobile_hud():
+		_edge_fill = TextureRect.new()
+		_edge_fill.texture = MENU_IMAGE
+		_edge_fill.z_index = -4
+		_edge_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_edge_fill.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_edge_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var extension := ShaderMaterial.new()
+		extension.shader = preload("res://Assets/Menu/menu_extension.gdshader")
+		_edge_fill.material = extension
+		add_child(_edge_fill)
+		_edge_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_art.size = MENU_IMAGE.get_size() * (550.0 / MENU_IMAGE.get_width())
+	# Keep every button layer below modal siblings, while preserving their internal order.
+	_art.z_index = -3
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_art)
 	var image := TextureRect.new()
@@ -81,23 +111,12 @@ func _build_background() -> void:
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _process(delta: float) -> void:
-	for i in _buttons.size():
-		var entry := _buttons[i]
-		var selected := (i == _active and not _menu_locked) or i == _confirming
-		var glow: ColorRect = entry.glow
-		if not selected and not glow.visible:
-			continue
-		entry.presence = move_toward(entry.presence, float(selected), delta * (5.0 if selected else 6.0))
-		entry.elapsed += delta
-		var confirmation := _confirmation if i == _confirming else 0.0
-		var strength := smoothstep(0.0, 1.0, entry.presence)
-		glow.visible = strength > 0.0
-		var effect: ShaderMaterial = glow.material
-		effect.set_shader_parameter("presence", strength)
-		effect.set_shader_parameter("confirmation", confirmation)
-		effect.set_shader_parameter("elapsed", entry.elapsed)
-		var shimmer := strength * (0.62 + 0.16 * sin(entry.elapsed * 3.3)) + confirmation * 0.20
-		entry.label.modulate = LABEL_REST.lerp(LABEL_LIT, shimmer)
+	if not _selection.visible:
+		return
+	_selection_elapsed += delta
+	_selection_material.set_shader_parameter("elapsed", _selection_elapsed)
+	_selection_material.set_shader_parameter("presence", smoothstep(0.0, 0.19, _selection_elapsed))
+	_selection_material.set_shader_parameter("confirmation", _confirmation)
 
 
 func _build_buttons() -> void:
@@ -117,46 +136,46 @@ func _build_buttons() -> void:
 		button.focus_entered.connect(_on_focus_entered.bind(i))
 		button.focus_exited.connect(_on_focus_exited.bind(i))
 		button.mouse_entered.connect(_on_mouse_entered.bind(i))
+		button.z_index = 3
 		_art.add_child(button)
-		button.position = Vector2(360, [124,155,185,215][i])
+		button.position = Vector2(434, 139 + i * 32) - BUTTON_SIZE * 0.5
 		button.size = BUTTON_SIZE
-		_add_button_art(button, BUTTON_PLATE)
 
-		var effect := ShaderMaterial.new()
-		effect.shader = SELECTION_ENERGY
-		var glow := ColorRect.new()
-		glow.material = effect
-		glow.hide()
-		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(glow)
-		glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-		var title := AtlasTexture.new()
-		title.atlas = BUTTON_LABELS
-		title.region = Rect2(0, i * 112, 588, 112)
-		title.filter_clip = true
-		var label := _add_button_art(button, title)
-		_buttons.append({"button": button, "enabled": enabled, "glow": glow,
-			"label": label, "presence": 0.0, "elapsed": 0.0})
+		var plate := TextureRect.new()
+		plate.texture = definition.art
+		plate.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.position = (BUTTON_SIZE - GRAPHIC_SIZE) * 0.5
+		plate.size = GRAPHIC_SIZE
+		button.add_child(plate)
+		_buttons.append({"button": button, "enabled": enabled})
 		if enabled:
 			_menu_buttons.append(button)
 
+	_selection_material = ShaderMaterial.new()
+	_selection_material.shader = SELECTION_ENERGY
+	_selection_material.set_shader_parameter("selection_mask", SELECTION_MASK)
+	_selection = ColorRect.new()
+	_selection.name = "CrimsonSelection"
+	_selection.material = _selection_material
+	_selection.size = GRAPHIC_SIZE
+	_selection.z_index = 2
+	_selection.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_selection.hide()
+	_art.add_child(_selection)
 	_connect_focus_neighbors()
 
-	if _buttons[0]["enabled"]:
-		_buttons[0]["button"].grab_focus()
 
-
-func _add_button_art(button: Button, texture: Texture2D) -> TextureRect:
-	var art := TextureRect.new()
-	art.texture = texture
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(art)
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return art
-
+func _select(index: int) -> void:
+	# Keep neighboring engravings above the halo where the finials overlap.
+	for i in _buttons.size():
+		_buttons[i].button.z_index = 1 if i == index else 3
+	_selection_elapsed = 0.0
+	_selection_material.set_shader_parameter("presence", 0.0)
+	var button: Button = _buttons[index].button
+	_selection.position = button.position + (BUTTON_SIZE - GRAPHIC_SIZE) * 0.5
+	_selection.show()
 
 func _connect_focus_neighbors() -> void:
 	if _menu_buttons.size() <= 1:
@@ -184,20 +203,22 @@ func _on_focus_entered(index: int) -> void:
 	if _menu_locked:
 		return
 	_active = index
-	if not _buttons[index].glow.visible:
-		_buttons[index].elapsed = 0.0
+	_select(index)
 	Sfx.play("ui/select")
 
 
 func _on_focus_exited(index: int) -> void:
 	if _active == index:
 		_active = -1
+		_selection.hide()
 
 
 func _on_option_pressed(index: int) -> void:
 	if _menu_locked or not _buttons[index].enabled:
 		return
 	_last_focus = index
+	if _active != index:
+		_select(index)
 	_confirming = index
 	_lock_menu()
 	Sfx.play("ui/confirm")
@@ -205,6 +226,7 @@ func _on_option_pressed(index: int) -> void:
 	burst.tween_property(self, "_confirmation", 1.0, 0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	burst.tween_property(self, "_confirmation", 0.0, CONFIRM_TIME - 0.055).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await burst.finished
+	_selection.hide()
 	_confirming = -1
 
 	match BUTTONS[index].id:
@@ -245,6 +267,7 @@ func _unlock_menu() -> void:
 
 
 func _close_character_select() -> void:
+	Sfx.play_music()
 	_character_select.queue_free()
 	_character_select = null
 	_unlock_menu()
@@ -253,152 +276,25 @@ func _close_character_select() -> void:
 
 # ---------------------------------------------------------------- options
 func _build_options() -> void:
-	_options_root = Control.new()
-	_options_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_options_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_options_root.visible = false
-	_options_root.modulate = Color(1, 1, 1, 1)
-	_options_root.theme = _options_theme()
-	add_child(_options_root)
-
-	var dim := ColorRect.new()
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.005, 0.003, 0.012, 0.74)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_options_root.add_child(dim)
-
-	_options_panel = Panel.new()
-	_options_panel.position = Vector2(94, 29)
-	_options_panel.size = Vector2(452, 302)
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.020, 0.060, 0.97)
-	panel_style.border_color = Color(0.48, 0.25, 0.82, 0.85)
-	panel_style.set_border_width_all(1)
-	panel_style.set_corner_radius_all(4)
-	panel_style.shadow_color = Color(0.38, 0.10, 0.75, 0.25)
-	panel_style.shadow_size = 16
-	_options_panel.add_theme_stylebox_override("panel", panel_style)
-	_options_root.add_child(_options_panel)
-	_layout_art()
-
-	var title := _label("OPCIONES", 18, Color(0.90, 0.82, 1.0))
-	title.position = Vector2(20, 12)
-	title.size = Vector2(412, 24)
-	_options_panel.add_child(title)
-
-	var line := ColorRect.new()
-	line.color = Color(0.55, 0.30, 0.90, 0.45)
-	line.position = Vector2(20, 38)
-	line.size = Vector2(412, 1)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_options_panel.add_child(line)
-
-	preload("res://scripts/audio_options.gd").build(_options_panel, Color("#c5b8d3"))
-	_add_check(_options_panel, 88, "VIBRACIÓN DE PANTALLA", GameState.screen_shake, func(v: bool) -> void:
-		GameState.screen_shake = v
-		GameState.save_settings()
-	)
-	_add_check(_options_panel, 120, "SANGRE Y DECALCADOS", GameState.blood_enabled, func(v: bool) -> void:
-		GameState.blood_enabled = v
-		GameState.save_settings()
-	)
-	if not OS.has_feature("android"):
-		_add_check(_options_panel, 152, "PANTALLA COMPLETA", GameState.fullscreen, func(v: bool) -> void:
-			GameState.fullscreen = v
-			GameState.save_settings()
-		)
-
-	var flask_guide := UIStyle.label(GameState.POTIONS.CONTROL_GUIDE, 9, Color("#c5b8d3"), HORIZONTAL_ALIGNMENT_CENTER)
-	flask_guide.position = Vector2(20, 207)
-	flask_guide.size = Vector2(412, 26)
-	_options_panel.add_child(flask_guide)
-
-	_options_back = Button.new()
-	_options_back.name = "OptionsBack"
-	_options_back.text = "VOLVER"
-	_options_back.position = Vector2(20, 246)
-	_options_back.size = Vector2(412, 30)
-	_options_back.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_options_back.pressed.connect(_hide_options)
-	_options_panel.add_child(_options_back)
-
-	var hint := _label("ESC PARA VOLVER", 8, Color(0.52, 0.46, 0.62), HORIZONTAL_ALIGNMENT_CENTER)
-	hint.position = Vector2(20, 280)
-	hint.size = Vector2(412, 14)
-	_options_panel.add_child(hint)
-
-
-func _options_theme() -> Theme:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Cinzel", "Trajan Pro", "Georgia", "Times New Roman", "serif"])
-	font.font_weight = 500
-
-	var theme := Theme.new()
-	theme.default_font = font
-	theme.default_font_size = 10
-	theme.set_color("font_color", "Label", Color(0.78, 0.75, 0.86))
-	theme.set_color("font_color", "Button", Color(0.86, 0.80, 0.97))
-	theme.set_color("font_hover_color", "Button", Color(1.0, 0.93, 1.0))
-	theme.set_color("font_pressed_color", "Button", Color(1, 1, 1))
-	theme.set_color("font_focus_color", "Button", Color(1.0, 0.93, 1.0))
-	theme.set_font_size("font_size", "Button", 11)
-	theme.set_color("font_color", "CheckButton", Color(0.78, 0.75, 0.86))
-	theme.set_font_size("font_size", "CheckButton", 9)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		theme.set_stylebox(state, "CheckButton", StyleBoxEmpty.new())
-
-	var normal := _stylebox(Color(0.055, 0.032, 0.085, 0.95), Color(0.38, 0.22, 0.62, 0.8), 1)
-	var hover := _stylebox(Color(0.11, 0.055, 0.17, 0.98), Color(0.70, 0.42, 1.0, 0.95), 1)
-	var pressed := _stylebox(Color(0.16, 0.07, 0.23, 1.0), Color(0.85, 0.60, 1.0, 1.0), 1)
-	var focus := _stylebox(Color(0.08, 0.04, 0.12, 0.35), Color(0.80, 0.55, 1.0, 0.9), 2)
-	theme.set_stylebox("normal", "Button", normal)
-	theme.set_stylebox("hover", "Button", hover)
-	theme.set_stylebox("pressed", "Button", pressed)
-	theme.set_stylebox("focus", "Button", focus)
-	return theme
-
-
-func _stylebox(bg: Color, border: Color, width: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(width)
-	box.set_corner_radius_all(3)
-	box.set_content_margin_all(6)
-	return box
-
-
-func _label(text: String, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = align
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0.02, 0.01, 0.03))
-	label.add_theme_constant_override("outline_size", maxi(2, size / 7))
-	return label
-
-
-func _add_check(parent: Control, y: float, text: String, value: bool, callback: Callable) -> void:
-	var check := CheckButton.new()
-	check.text = text
-	check.position = Vector2(275, y)
-	check.button_pressed = value
-	check.add_theme_font_size_override("font_size", 9)
-	check.toggled.connect(callback)
-	parent.add_child(check)
-	check.size = Vector2(153, 22)
-
+	var options: Control = load(OPTIONS_MENU).new()
+	_options_root = options
+	options.show_keyboard_hint = true
+	options.hide()
+	add_child(options)
+	options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	options.back_button.pressed.connect(_hide_options)
 
 func _show_options() -> void:
 	if _options_open:
 		return
+	if _options_root == null:
+		_build_options()
 	_options_open = true
 	_options_root.visible = true
 	_options_root.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(_options_root, "modulate:a", 1.0, 0.18)
-	_options_back.grab_focus()
+	_options_root.focus_back()
 
 
 func _hide_options() -> void:
@@ -419,9 +315,6 @@ func _hide_options() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _options_open and event.is_action_pressed("pause"):
+	if _options_open and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		_hide_options()
 		get_viewport().set_input_as_handled()
-
-
-# ---------------------------------------------------------------- helpers

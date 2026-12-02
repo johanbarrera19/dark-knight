@@ -24,6 +24,7 @@ const ZONES := [
     "lamps": [3,16,25,40,48,57,72,83,91],
     "altar": 47.8,
     "task": ["switches",86,[[45,14],[76.5,15]],"Las dos válvulas de hueso levantan la esclusa."],
+    "pocket_column": 84.55,
     "secrets": [[85.7,13,83.5,"rare","En los juncos hallaron el último pago del guardián.",98,"ember"]],
     "sign": "Los vados se anuncian con burbujas. Usa las plataformas de piedra."
   },

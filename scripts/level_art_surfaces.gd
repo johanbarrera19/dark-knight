@@ -42,6 +42,27 @@ func floor_near(feet: Vector2, up: float, down: float) -> Rect2:
 	return found
 
 
+func altar_floor(feet: Vector2, preferred: Rect2, first_column := 0, end_column := -1) -> Rect2:
+	const HALF_WIDTH := 63.0
+	if preferred.size.x >= HALF_WIDTH * 2.0:
+		return preferred
+	var column := floori(feet.x / TILE)
+	var last := _columns.size() if end_column < 0 else end_column
+	var best := INF
+	var result := preferred
+	for x in range(maxi(first_column, column - 7), mini(last, column + 8)):
+		for band: Rect2 in _columns[x]:
+			var rise := absf(band.position.y - feet.y)
+			if band.size.x < HALF_WIDTH * 2.0 or rise > TILE:
+				continue
+			var center := clampf(feet.x, band.position.x + HALF_WIDTH, band.end.x - HALF_WIDTH)
+			var score := absf(center - feet.x) + rise * 3.0
+			if score < best:
+				best = score
+				result = band
+	return result
+
+
 func terrain_at(column: int) -> Rect2:
 	for distance in _columns.size():
 		for x in [column - distance, column + distance]:

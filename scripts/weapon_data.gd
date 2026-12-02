@@ -23,7 +23,7 @@ const WEAPONS := [
 		"charged_windup": 0.20,
 		"charged_active": 0.16,
 		"charged_recovery": 0.26,
-		"color": Color(0.72, 0.55, 1.0),
+		"color": Color("#e04148"),
 		"slash_scale": 1.05,
 		"ranged": false,
 		"sequence": [

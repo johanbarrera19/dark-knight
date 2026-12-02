@@ -102,12 +102,16 @@ var killed_enemies := 0
 var exit_locked := true
 var exit_area: Area2D
 var exit_gate: Sprite2D
+var exit_portal: Node2D
 var exit_barrier: StaticBody2D
 var gate_label: Label
 
 var _art: Node2D
+var _terrain_chunks: Array[Sprite2D] = []
+var _visible_terrain := Vector2i(-1, -1)
+var _exterior_foes: Array[CharacterBody2D] = []
+var _exterior_tick := 0.0
 var _arena_gate := false
-var _spike_art: Texture2D
 var _fall_y := 0.0
 var exploration: Node2D
 var dynamic_events: Node2D
@@ -136,7 +140,6 @@ func _ready() -> void:
 	_art.setup(theme_name, map_rows)
 	add_child(_art)
 
-	_spike_art = load("res://Assets/world/%s/trap_spikes.png" % theme_name)
 	_build_painted_terrain()
 	_build_map()
 	_spawn_player()
@@ -155,6 +158,8 @@ func _ready() -> void:
 	expansion.name = "Districts"
 	add_child(expansion)
 	expansion.install(self)
+	if not _arena_gate:
+		exit_portal = expansion.main_portals[-1].marker
 	GameState.retry_at_sanctuary = false
 	if _arena_access and not can_enter_section(expansion.zones.size()):
 		_arena_access = false
@@ -174,8 +179,9 @@ func _ready() -> void:
 	_update_gate_label()
 
 	add_child(UI_SCENE.instantiate())
-	Sfx.play_level(theme_name, player)
+	Sfx.play_level(data.get("audio_theme", theme_name), player)
 	expansion.update_soundscape()
+	_update_painted_terrain()
 
 
 func _build_map() -> void:
@@ -213,6 +219,7 @@ func _place_marker(marker: String, x: int, y: int) -> void:
 		enemy.died.connect(record_foe.bind(-1, slot), CONNECT_ONE_SHOT)
 		enemy.died.connect(_on_enemy_died)
 		entities.add_child(enemy)
+		_exterior_foes.append(enemy)
 		required_enemies += 1
 		return
 	match marker:
@@ -239,6 +246,8 @@ func _make_surface(first: int, end: int, y: int, ledge: bool) -> void:
 	var span_width := float((end - first) * TILE)
 	var depth := 12.0 if ledge else float(TILE)
 	var body := StaticBody2D.new()
+	body.set_meta("audio_surface", "wood" if ledge and theme_name in ["forest", "village"] else (
+		"dirt" if theme_name == "forest" else "stone"))
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.position = Vector2(left, top)
@@ -255,11 +264,32 @@ func _build_painted_terrain() -> void:
 	var sections := ceili(float(width) / PAINTED_CHUNK_COLUMNS)
 	for index in sections:
 		var terrain := Sprite2D.new()
-		terrain.texture = load("res://Assets/world/%s/terrain/section_%02d.png" % [theme_name, index])
 		terrain.centered = false
 		terrain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		terrain.position = Vector2(index * PAINTED_CHUNK_COLUMNS * TILE, 8 * TILE)
 		world.add_child(terrain)
+		_terrain_chunks.append(terrain)
+
+
+func _update_painted_terrain() -> void:
+	var span := PAINTED_CHUNK_COLUMNS * TILE
+	var camera := player.get_node("Camera") as Camera2D
+	var center := camera.get_screen_center_position().x
+	# Keep a buffer around both the camera and the actor so portal travel and
+	# camera smoothing cannot expose an unloaded chunk.
+	var reach := get_viewport_rect().size.x / (2.0 * camera.zoom.x) + 180.0
+	var first := floori((minf(center, player.global_position.x) - reach) / span)
+	var last := floori((maxf(center, player.global_position.x) + reach) / span)
+	var keep := Vector2i(clampi(first, 0, _terrain_chunks.size()), clampi(last, -1, _terrain_chunks.size() - 1))
+	if keep == _visible_terrain:
+		return
+	_visible_terrain = keep
+	for index in _terrain_chunks.size():
+		var chunk := _terrain_chunks[index]
+		if index < keep.x or index > keep.y:
+			chunk.texture = null
+		elif chunk.texture == null:
+			chunk.texture = load("res://Assets/world/%s/terrain/section_%02d.png" % [theme_name, index])
 
 
 func _make_hazard(first: int, end: int, y: int, marker: String) -> void:
@@ -268,19 +298,19 @@ func _make_hazard(first: int, end: int, y: int, marker: String) -> void:
 	if marker == "!":
 		place_trap("spikes", pos + Vector2(span * 0.5, 0), float(data.trap_damage), {
 			"floor_span": span,
-			"spike_strip": _spike_art,
 			"floor_knockup": 360.0,
 		})
 		return
 	var hazard := HAZARD.new()
 	hazard.position = pos
-	hazard.configure(marker, span, float(data.trap_damage), _spike_art)
+	hazard.configure(marker, span, float(data.trap_damage), CIRCLE_TRAP.TRAP_ART[level_index])
 	world.add_child(hazard)
 
 
 func place_trap(kind: String, at: Vector2, damage: float, options := {}) -> Node2D:
 	var trap := CIRCLE_TRAP.new()
 	trap.kind = kind
+	trap.circle = level_index
 	trap.position = at
 	trap.damage = damage
 	trap.backwards = level_index % 2 != 0
@@ -312,10 +342,11 @@ func _setup_exit(feet: Vector2, arena: bool) -> void:
 	_arena_gate = arena
 	exit_area = Area2D.new()
 	exit_area.name = "Exit"
-	exit_area.position = feet - Vector2(0, 58)
+	exit_area.position = feet
 	exit_area.collision_layer = 0
 	exit_area.collision_mask = 2
-	exit_area.add_child(_rect_shape(Vector2(54, 115)))
+	var aperture := EXPLORATION.PORTAL_ART.PORTAL_APERTURE
+	exit_area.add_child(_rect_shape(aperture.size, aperture.get_center()))
 	exit_area.body_entered.connect(_on_exit)
 	add_child(exit_area)
 
@@ -330,7 +361,10 @@ func _setup_exit(feet: Vector2, arena: bool) -> void:
 
 	_art.place_prop("arch", feet, 164.0, -3, 0.95)
 	exit_gate = Sprite2D.new()
-	exit_gate.texture = preload("res://Assets/world/castle/gate.png")
+	var art := preload("res://scripts/world_interaction_art.gd")
+	exit_gate.texture = art.sprite_texture(art.Part.GATE, level_index)
+	exit_gate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	exit_gate.scale = Vector2(64, 126) / exit_gate.texture.get_size()
 	exit_gate.position = feet - Vector2(0, 63)
 	exit_gate.modulate = Color(0.60, 0.49, 0.55, 0.93)
 	exit_gate.z_index = -1
@@ -368,13 +402,17 @@ func _unlock_exit() -> void:
 		tween.tween_property(exit_gate, "position:y", exit_gate.position.y - 46.0, 0.45)
 		tween.tween_property(exit_gate, "modulate:a", 0.0, 0.45)
 		Sfx.play_at("interactions/gate", exit_gate.global_position, 2)
+		if is_instance_valid(exit_portal):
+			Sfx.play_at("interactions/portal_open", exit_portal.global_position, 3)
 	if not _arena_gate and is_instance_valid(player) and exit_area.get_overlapping_bodies().has(player):
 		_on_exit.call_deferred(player)
 
 
 func _on_exit(body: Node) -> void:
-	if body == player and not _arena_gate and not _boss_ready and not exit_locked and not GameState.transitioning:
-		Sfx.play("pickup")
+	if body == player and not player.dead and not _arena_gate and not _boss_ready and not exit_locked \
+			and not GameState.transitioning and exploration.portal_touches_actor(exit_portal):
+		exit_portal.visual.pulse()
+		Sfx.play_at("interactions/portal_travel", exit_portal.global_position, 3)
 		GameState.advance_level(int(data.next))
 
 
@@ -438,7 +476,7 @@ func _begin_arena() -> void:
 func _finish_arena() -> void:
 	_boss_ready = false
 	gate_label.show()
-	var exit_feet := exit_area.position + Vector2(-88,58)
+	var exit_feet := exit_area.position - Vector2(88, 0)
 	if is_instance_valid(guardian_arena):
 		guardian_arena.queue_free()
 		guardian_arena = null
@@ -452,6 +490,8 @@ func _finish_arena() -> void:
 	_refresh_gate()
 	if _arena_gate:
 		_present_victory()
+	else:
+		Sfx.score.accent("victory")
 
 
 func _present_victory() -> void:
@@ -464,16 +504,35 @@ func _present_victory() -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(expansion):
 		expansion.tick(_delta)
+	_update_painted_terrain()
+	if is_instance_valid(expansion):
 		if expansion.inside:
 			return
+	if is_instance_valid(player) and not player.dead and not exploration.underground and player.global_position.y > _fall_y:
+		player.die_in_void()
+		return
+	if GameState.handheld:
+		_exterior_tick -= _delta
+		if _exterior_tick <= 0.0:
+			_exterior_tick = .24
+			_update_exterior_foes()
 	if is_instance_valid(player) and not player.dead and not exploration.underground:
-		if not GameState.transitioning and player.position.x >= _boss_trigger_x and _boss_ready and not _arena_started:
-			_begin_arena()
-		elif _arena_gate and not _boss_ready and not GameState.transitioning:
+		if _arena_gate and not _boss_ready and not GameState.transitioning:
 			_present_victory()
-	if is_instance_valid(player) and not exploration.underground and player.global_position.y > _fall_y:
-		player.fall_respawn(start_pos)
 	# An enemy knocked into a ravine still counts toward opening the gate.
 	for enemy in entities.get_children():
 		if enemy is CharacterBody2D and not enemy.is_in_group("boss") and not enemy.dead and enemy.global_position.y > _fall_y:
 			enemy.take_damage(100000.0, enemy.global_position)
+
+
+func _update_exterior_foes() -> void:
+	var player_x := player.global_position.x
+	for foe in _exterior_foes:
+		if not is_instance_valid(foe) or foe.dead:
+			continue
+		var awake := foe.is_physics_processing()
+		var radius := 1170.0 if awake else 970.0
+		if awake != (absf(foe.global_position.x - player_x) < radius):
+			foe.set_physics_process(not awake)
+			foe.sprite.speed_scale = 0.0 if awake else 1.0
+			foe.aura.enabled = not awake

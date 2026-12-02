@@ -8,6 +8,9 @@ const TEX_SLASH := preload("res://Assets/fx/slash.png")
 const TEX_SPARK := preload("res://Assets/fx/hit_spark.png")
 const TEX_SMOKE := preload("res://Assets/fx/smoke.png")
 const TEX_BLOOD := preload("res://Assets/fx/blood_pool.png")
+const CRIMSON_SHADER := preload("res://scripts/rael_crimson.gdshader")
+static var _crimson_material: ShaderMaterial
+
 const SOUL_ART := preload("res://Assets/fx/soul_essence.png")
 
 
@@ -40,9 +43,20 @@ static func particle_count(requested: int) -> int:
 	return maxi(2, roundi(requested * (0.48 if fps > 0 and fps < 52 else 0.76)))
 
 
-static func invocation(parent: Node2D, at: Vector2, row: int, reach: float, duration: float) -> void:
+static func crimson_material() -> ShaderMaterial:
+	if _crimson_material == null:
+		_crimson_material = ShaderMaterial.new()
+		_crimson_material.shader = CRIMSON_SHADER
+	return _crimson_material
+
+
+static func invocation(parent: Node2D, at: Vector2, row: int, reach: float, duration: float,
+		crimson := false, facing := 1) -> void:
 	var flash := Sprite2D.new()
 	flash.texture = preload("res://Assets/fx/hero_invocations.png")
+	if crimson:
+		flash.material = crimson_material()
+		flash.flip_h = facing < 0
 	flash.hframes = 8
 	flash.vframes = 6
 	flash.frame = row*8
@@ -54,54 +68,6 @@ static func invocation(parent: Node2D, at: Vector2, row: int, reach: float, dura
 	motion.tween_property(flash,"scale",Vector2.ONE*reach/96.0,duration)
 	motion.tween_property(flash,"modulate:a",0.0,duration*0.4).set_delay(duration*0.6)
 	motion.chain().tween_callback(flash.queue_free)
-
-
-static func skill_motes(parent: Node, at: Vector2, color: Color, style: int, amount := 12) -> void:
-	# One short emitter per strike; particle density scales down on mobile.
-	var cloud := CPUParticles2D.new()
-	# The smoke sheet contains several shapes; drawing it as one particle would
-	# expose the whole sheet as a rectangular fragment.
-	cloud.texture = TEX_DOT
-	cloud.amount = particle_count(amount)
-	cloud.lifetime = 0.38 if style in [4, 5] else 0.58
-	cloud.one_shot = true
-	cloud.explosiveness = 0.88
-	cloud.direction = Vector2(1.0 if style in [0, 3, 4, 5] else 0.0, -0.35)
-	cloud.spread = 46.0 if style in [4, 5] else 105.0
-	cloud.initial_velocity_min = 32.0
-	cloud.initial_velocity_max = 104.0 if style == 4 else 76.0
-	cloud.gravity = Vector2(0, -30)
-	cloud.scale_amount_min = 0.11 if style in [0, 1, 3] else 0.25
-	cloud.scale_amount_max = 0.32 if style in [0, 1, 3] else 0.65
-	cloud.color = Color(color.r, color.g, color.b, 0.7)
-	cloud.z_index = 3
-	_spawn(parent, cloud, at)
-	cloud.emitting = true
-	_cleanup(parent, cloud, cloud.lifetime + 0.12)
-
-
-static func skill_signature(parent: Node, at: Vector2, facing: int, color: Color, style: int, hit: int) -> void:
-	skill_motes(parent, at, color, style, 10 if style == 4 else 15)
-	match style:
-		3: # Sombra: a dark violet afterimage that disperses behind the blade.
-			var shade := color.darkened(0.67)
-			shade.a = 0.68
-			slash(parent, at - Vector2(facing * 15, 0), facing, shade, 0.52)
-		4: # Danza: each of the three cuts traces a distinct direction.
-			var streak := Line2D.new()
-			streak.width = 2.6
-			streak.default_color = Color(color.r, color.g, color.b, 0.86)
-			for point in 9:
-				var t := float(point) / 8.0
-				streak.add_point(Vector2(facing * lerpf(-39, 39, t), sin(t * PI + hit * 1.3) * 16.0))
-			_spawn(parent, streak, at)
-			var fade := streak.create_tween()
-			fade.tween_property(streak, "modulate:a", 0.0, 0.17)
-			fade.tween_callback(streak.queue_free)
-		5: # Luna: layered crimson crescent, then a brief glow at its tip.
-			slash(parent, at, facing, Color(color.r, color.g, color.b, 0.44), 1.02)
-			hit_spark(parent, at + Vector2(facing * 28, -8), color)
-		_: hit_spark(parent, at + Vector2(facing * 15, 0), color)
 
 
 static func _spawn(parent: Node, node: Node2D, pos: Vector2) -> void:
@@ -202,14 +168,15 @@ static func spark(parent: Node, pos: Vector2, color: Color = Color(1.0, 0.9, 0.7
 	_cleanup(parent, p, 0.7)
 
 
-static func slash(parent: Node, pos: Vector2, facing: int, color: Color, size: float, angle := -0.22) -> void:
+static func slash(parent: Node, pos: Vector2, facing: int, color: Color, size: float,
+		angle := -0.22, opacity := 1.0) -> void:
 	var s := Sprite2D.new()
 	var sc := 0.62 * size
 	s.texture = TEX_SLASH
 	s.centered = true
 	s.flip_h = facing < 0
 	s.scale = Vector2(sc, sc)
-	s.modulate = Color(color.r, color.g, color.b, 0.92)
+	s.modulate = Color(color, opacity * 0.92)
 	s.rotation = angle * facing
 	s.z_index = 4
 	_spawn(parent, s, pos)
@@ -218,29 +185,6 @@ static func slash(parent: Node, pos: Vector2, facing: int, color: Color, size: f
 	tw.tween_property(s, "scale", Vector2(sc * 1.3, sc * 1.3), 0.18)
 	tw.tween_property(s, "modulate:a", 0.0, 0.18)
 	tw.chain().tween_callback(s.queue_free)
-
-
-static func skill_arc(parent: Node, pos: Vector2, color: Color, radius: float, height: float, rank: int) -> void:
-	var effect := Node2D.new()
-	effect.z_index = 4
-	var ring := Line2D.new()
-	ring.closed = true
-	ring.width = 2.0 if rank < 3 else 3.0
-	ring.default_color = color
-	for point in 32:
-		var angle := TAU * point / 32.0
-		ring.add_point(Vector2(cos(angle) * radius, sin(angle) * height))
-	effect.add_child(ring)
-	var halo := ring.duplicate() as Line2D
-	halo.width *= 3.0
-	halo.default_color = Color(color, 0.24)
-	effect.add_child(halo)
-	effect.scale = Vector2(0.45, 0.65)
-	_spawn(parent, effect, pos)
-	var fade := effect.create_tween().set_parallel(true)
-	fade.tween_property(effect, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	fade.tween_property(effect, "modulate:a", 0.0, 0.26)
-	fade.chain().tween_callback(effect.queue_free)
 
 
 static func dust(parent: Node, pos: Vector2, amount: int = 8) -> void:
@@ -298,7 +242,7 @@ static func hit_spark(parent: Node, pos: Vector2, color: Color = Color(1.0, 0.9,
 	tw.chain().tween_callback(s.queue_free)
 
 
-static func guard(parent: Node, pos: Vector2, facing: int = 1) -> void:
+static func guard(parent: Node, pos: Vector2, facing: int = 1, crimson := false) -> void:
 	## Arco de guardia del protagonista al bloquear un ataque.
 	var s := Sprite2D.new()
 	s.texture = preload("res://Assets/fx/guard_arc.png")
@@ -306,6 +250,8 @@ static func guard(parent: Node, pos: Vector2, facing: int = 1) -> void:
 	s.flip_h = facing < 0
 	s.scale = Vector2(0.5, 0.5)
 	s.modulate = Color(0.72, 0.84, 1.0, 0.95)
+	if crimson:
+		s.material = crimson_material()
 	s.z_index = 7
 	_spawn(parent, s, pos)
 	var tw := s.create_tween()

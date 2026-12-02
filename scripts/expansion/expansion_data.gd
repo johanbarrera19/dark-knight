@@ -28,7 +28,7 @@ static func pocket(index: int) -> Dictionary:
 	side_room.owner = 0
 	if not first.secrets.is_empty():
 		var niche: Array = first.secrets[0]
-		side_room.entrance = [float(niche[2]) + 1.5, int(niche[1])]
+		side_room.entrance = [float(first.get("pocket_column", float(niche[2]) + 1.5)), int(niche[1])]
 	return side_room
 
 

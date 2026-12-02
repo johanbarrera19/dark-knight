@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 			_approach_ready = false
 			_collect()
 		return
-	if GameState.health >= GameState.MAX_HEALTH:
+	if GameState.health >= GameState.max_health():
 		return
 	var to_player: Vector2 = player.global_position - global_position
 	var dist := to_player.length()
@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 
 
 func _collect() -> void:
-	if GameState.health >= GameState.MAX_HEALTH:
+	if GameState.health >= GameState.max_health():
 		return
 	if GameState.heal(amount):
 		Sfx.play("pickup")

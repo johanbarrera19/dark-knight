@@ -5,7 +5,10 @@ const SMOKE := preload("res://Assets/fx/smoke.png")
 const LIGHT := preload("res://Assets/fx/light.png")
 const SHADOW := preload("res://Assets/fx/shadow.png")
 const BLOOD := preload("res://Assets/fx/blood_pool.png")
+const WINGS := preload("res://Assets/world/interactions/dusk_wings.png")
+const WEB := preload("res://Assets/world/interactions/ledge_web.png")
 const SURFACES := preload("res://scripts/level_art_surfaces.gd")
+const PORTAL_ART := preload("res://scripts/sanctuary_art.gd")
 const FLAME_SHADER := preload("res://Assets/world/props/flame.gdshader")
 const DRIP_SHADER := preload("res://Assets/world/props/drips.gdshader")
 const TILE := LevelData.TILE
@@ -52,6 +55,18 @@ const MARKERS := {
 	"a": ["altar", 66.0], "m": ["gibbet", 121.0],
 }
 const SCENIC_ASSETS := ["vista_a", "vista_b", "relief"]
+const MACABRE_DETAILS := {
+	"forest": [[11, "abandoned_blade", 16], [23, "scattered_bones", 10], [45, "gnarled_roots", 22]],
+	"village": [[19, "fallen_guard", 16], [39, "scattered_bones", 12], [71, "abandoned_blade", 21]],
+	"catacombs": [[17, "jaw_heap", 15], [36, "beast_vertebrae", 13], [81, "rib_cage", 19]],
+	"cathedral": [[23, "abandoned_blade", 18], [48, "fallen_guard", 19], [72, "discarded_crown", 16]],
+}
+const CIRCLE_DETAILS := {
+	"forest": [["yew_cross", 104], ["split_roots", 24], ["watcher_grave", 42], ["crooked_cross", 50], ["ruin_pier", 74], ["broken_saint", 68]],
+	"village": [["carved_column", 88], ["reliquary_chains", 72], ["torn_drape", 70], ["veiled_idol", 78], ["wax_vigil", 18], ["lancet_remnant", 51]],
+	"catacombs": [["rib_cage", 39], ["jaw_heap", 20], ["blight_reeds", 33], ["horn_cast", 38], ["venom_urn", 48], ["beast_vertebrae", 29]],
+	"cathedral": [["tax_chest", 34], ["spilled_coin", 13], ["gilded_idol", 83], ["carved_plinth", 64], ["discarded_crown", 20], ["tithe_urn", 43]],
+}
 const LANDMARK_ART := {
 	"forest":["rooted_oak","needle_thorn","sunken_cross","broken_lancet","round_grave","gnarled_roots","wayward_shrine"],
 	"village":["ruined_fountain","chain_gantry","gothic_pier","mourning_knight","thorn_statue","iron_relic"],
@@ -110,7 +125,7 @@ func _ready() -> void:
 		place_grounded(asset,_landmark_feet(int(spec[0])),height,-7,0.86)
 
 	for spec in _profile.near:
-		var near := place_grounded(spec[1], _landmark_feet(int(spec[0])), float(spec[2]), 3, 0.70)
+		var near := place_grounded(spec[1], _landmark_feet(int(spec[0])), float(spec[2]), -1, 0.70)
 		if near != null:
 			near.self_modulate = Color(0.62, 0.61, 0.69, 0.72)
 	for spec in _profile.relics:
@@ -142,6 +157,42 @@ func _ready() -> void:
 		if _theme != "village" or cell % 2 == 0:
 			_souls.append(feet - Vector2(0, 38 + cell % 9))
 	_add_circle_relics()
+	for index in CIRCLE_DETAILS[_theme].size():
+		var column := roundi(10.0 + (index + 0.27) * (_world_width / TILE - 22.0) / 6.0)
+		var feet := _landmark_feet(column)
+		place_circle_detail(index, feet, _supports, 0.0)
+	_add_macabre_details()
+
+
+func _add_macabre_details() -> void:
+	var details: Array = MACABRE_DETAILS[_theme]
+	for entry: Array in details:
+		var feet := _landmark_feet(entry[0])
+		var prop := place_grounded(entry[1], feet, entry[2], -2, 0.83)
+		if prop and _theme != "forest":
+			var trail := Color(0.55, 0.22, 0.22, 0.65)
+			_ground_trace(feet + Vector2(14, 0), BLOOD, 31.0, trail)
+			_ground_trace(feet + Vector2(29, 0), BLOOD, 15.0, Color(trail, 0.43))
+		var ceiling := _supports.ceiling_below_area(feet.x, 0.0, feet.y, 145.0)
+		if ceiling.has_area() and ceiling.size.x >= 34.0:
+			var web := Sprite2D.new()
+			web.texture = WEB
+			web.centered = false
+			web.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			web.position = Vector2(ceiling.position.x + 1, ceiling.end.y - 1)
+			web.scale = Vector2(0.65, 0.65)
+			web.self_modulate = Color(0.82, 0.79, 0.76, 0.47)
+			web.z_index = -3
+			add_child(web)
+	if _theme != "forest":
+		_place_lamp(_landmark_feet(details[1][0]) + Vector2(-31, 0), false)
+		_hanging_detail(_landmark_feet(details[2][0]), false)
+
+
+func place_circle_detail(index: int, feet: Vector2, surfaces: RefCounted, origin_x: float) -> Sprite2D:
+	var palette: Array = CIRCLE_DETAILS[_theme]
+	var entry: Array = palette[posmod(index, palette.size())]
+	return place_supported(entry[0], feet, entry[1], -2, 0.86, surfaces, origin_x)
 
 
 func _add_circle_relics() -> void:
@@ -251,7 +302,7 @@ func place_supported(asset: String, near: Vector2, size: float, depth: int, opac
 	var art := _texture(asset)
 	var ratio := float(art.get_width()) / art.get_height()
 	var tall := size > 54.0
-	var footing := ratio * (0.56 if tall else 1.0)
+	var footing := ratio * (0.56 if tall and not _is_circle_detail(asset) else 1.0)
 	var height := minf(size,(band.size.x-9)/footing)
 	var half_base := height*footing*0.5+4
 	var middle := clampf(local_near.x,band.position.x+half_base,band.end.x-half_base)
@@ -264,6 +315,13 @@ func place_supported(asset: String, near: Vector2, size: float, depth: int, opac
 	prop.set_meta("support",band.grow_individual(0,0,0,4).abs())
 	prop.set_meta("support_origin_x",origin_x)
 	return prop
+
+
+func _is_circle_detail(asset: String) -> bool:
+	for entry: Array in CIRCLE_DETAILS[_theme]:
+		if entry[0] == asset:
+			return true
+	return false
 
 
 func place_marker(marker: String, feet: Vector2) -> void:
@@ -345,6 +403,7 @@ func _hanging_detail(near: Vector2, banner: bool) -> bool:
 func _chain(at: Vector2, length: float) -> void:
 	var chain := Node2D.new()
 	chain.position = at
+	Sfx.tag_emitter(chain, "chain")
 	chain.z_index = -4
 	chain.draw.connect(func() -> void:
 		for i in int(length / 8.0):
@@ -377,6 +436,8 @@ func _place_lamp(feet: Vector2, tall: bool, bonfire := false) -> void:
 		lamp.texture = _torch if tall else _candle
 		lamp.position.y -= lamp.texture.get_height() * 0.5
 	lamp.z_index = -2
+	if tall or bonfire:
+		Sfx.tag_emitter(lamp, "fire")
 	add_child(lamp)
 	var wick_y := -7.0 if bonfire else -lamp.texture.get_height() * (0.33 if tall else 0.18)
 	var flame := Sprite2D.new()
@@ -503,6 +564,7 @@ func _build_background() -> void:
 	overlay.layer = 2
 	add_child(overlay)
 	_weather = Node2D.new()
+	_weather.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_weather.draw.connect(_draw_weather)
 	overlay.add_child(_weather)
 	var rng := RandomNumberGenerator.new()
@@ -519,11 +581,13 @@ func _process(delta: float) -> void:
 	var span := _expansion_span if _expansion_span.has_area() else Rect2(0, 0, _world_width, 1)
 	var view_x := clampf((center.x - span.position.x - size.x * 0.5) / maxf(span.size.x - size.x, 1.0), 0.0, 1.0)
 	var texture_size := _panorama.texture.get_size()
-	var zoom := maxf(0.86, maxf(size.x / texture_size.x, size.y / texture_size.y))
+	# Overscan so viewport-edge rounding cannot reveal the canvas beneath the panorama.
+	var cover_size := size + Vector2(2.0, 2.0)
+	var zoom := maxf(0.86, maxf(cover_size.x / texture_size.x, cover_size.y / texture_size.y))
 	_panorama.scale = Vector2.ONE * zoom
-	var band := maxf(texture_size.y * zoom - size.y, 0.0)
+	var band := maxf(texture_size.y * zoom - cover_size.y, 0.0)
 	var vertical := clampf(band * float(_profile.backdrop) + (center.y - 565.0) * 0.125, 0.0, band)
-	_panorama.position = Vector2(-view_x * maxf(texture_size.x * zoom - size.x, 0.0), -vertical)
+	_panorama.position = Vector2(-view_x * maxf(texture_size.x * zoom - cover_size.x, 0.0), -vertical) - Vector2.ONE
 	for plane in _depth_layers:
 		var limits: Vector2 = plane.limits
 		var shift := clampf((center.x - float(plane.anchor)) * float(plane.factor), limits.x, limits.y)
@@ -580,6 +644,15 @@ func _process(delta: float) -> void:
 
 func _draw_weather() -> void:
 	var size := get_viewport_rect().size
+	var screen := Rect2(Vector2.ZERO, size)
+	var canvas := get_viewport().get_canvas_transform()
+	var portal_frames: Array[Rect2] = []
+	for portal: Node2D in get_tree().get_nodes_in_group("world_portals"):
+		if not portal.is_visible_in_tree():
+			continue
+		var frame := canvas * portal.global_transform * PORTAL_ART.PORTAL_FRAME
+		if screen.intersects(frame):
+			portal_frames.append(frame.grow(4.0))
 	var offset := _camera.get_screen_center_position().x if is_instance_valid(_camera) else 0.0
 	if _lightning > 0.0:
 		_weather.draw_rect(Rect2(Vector2.ZERO, size), Color(0.67, 0.76, 0.94, _lightning))
@@ -588,19 +661,22 @@ func _draw_weather() -> void:
 		if _theme == "village" and i < 57 and not _indoors:
 			var x := fposmod(seed.x * size.x - _time * (42.0 + seed.z * 40.0), size.x)
 			var y := fposmod(seed.y * size.y + _time * (255.0 + seed.z * 128.0), size.y)
+			if _over_portal(portal_frames, Rect2(x - 3.0, y, 3.0, 11.0)):
+				continue
 			_weather.draw_line(Vector2(x, y), Vector2(x - 3.0, y + 11.0),
 				Color(0.67, 0.73, 0.85, 0.13 + seed.z * 0.15), 1.0)
 		else:
 			var x := fposmod(seed.x * size.x + _time * (2.0 + seed.z * 10.0) + sin(_time + i) * 4.0 - offset * (0.16 + seed.z * 0.29), size.x)
 			var speed := 7.0 if _theme == "catacombs" else -7.0
 			var y := fposmod(seed.y * size.y + _time * speed * (0.4 + seed.z), size.y)
+			if _over_portal(portal_frames, Rect2(x - 2.0, y - 2.0, 4.0, 4.0)):
+				continue
 			_weather.draw_circle(Vector2(x, y), 0.7 + seed.z * 0.8, _profile.dust)
 	if is_instance_valid(_camera):
-		var canvas := get_viewport().get_canvas_transform()
 		for i in _souls.size():
 			var phase := _time * 0.64 + i * 2.31
 			var soul := canvas * (_souls[i] + Vector2(sin(phase) * 32, cos(phase * 0.88) * 13))
-			if not Rect2(Vector2.ZERO, size).has_point(soul):
+			if not screen.has_point(soul) or _over_portal(portal_frames, Rect2(soul - Vector2(12, 6), Vector2(24, 28))):
 				continue
 			var pulse := 0.39 + 0.16 * sin(phase * 1.9)
 			if _theme == "forest" or _theme == "village":
@@ -612,13 +688,23 @@ func _draw_weather() -> void:
 			_weather.draw_circle(soul, 6.0, Color(0.47, 0.64, 0.68, pulse * 0.18))
 			_weather.draw_line(soul + Vector2(-sin(phase) * 4, 7), soul, Color(0.60, 0.75, 0.75, pulse * 0.72), 1.2)
 			_weather.draw_circle(soul, 1.9, Color(0.79, 0.86, 0.82, pulse))
-	if _theme == "forest":
-		for i in 5:
-			var x := fposmod(_time * 61.0 - i * 33.0, size.x + 130.0) - 60.0
-			var y := 73.0 + i * 9.0 + sin(_time * 1.7 - i) * 14.0
-			var wing := 3.0 + sin(_time * 17.0 + i * 0.84) * 5.8
-			var pos := Vector2(x, y)
-			var ink := Color(0.025, 0.04, 0.064, 0.85)
-			_weather.draw_line(pos, pos + Vector2(-10, -wing), ink, 2.0)
-			_weather.draw_line(pos, pos + Vector2(9, -wing - 2), ink, 2.0)
-			_weather.draw_line(pos + Vector2(-3, 1), pos + Vector2(4, 1), ink, 3.0)
+	if not _indoors:
+		var crows := _theme in ["forest", "cathedral"]
+		var flight_count := 2 if GameState.handheld or _theme == "cathedral" else 3
+		var speed := 52.0 if crows else 73.0
+		var cycle := fposmod(_time, (size.x + 220.0) / speed + 5.0)
+		for i in range(flight_count):
+			var x := size.x + 62.0 + i * 40.0 - cycle * speed
+			var y := (0.20 if crows else 0.32) * size.y + i * 11 + sin(cycle * 1.45 - i) * 11.0
+			var box := Rect2(Vector2(x, y).round() - Vector2(12, 9), Vector2(24, 18))
+			if not box.intersects(screen) or _over_portal(portal_frames, box):
+				continue
+			var frame := int(_time * (6.0 if crows else 10.0) + i) % 4
+			_weather.draw_texture_rect_region(WINGS, box, Rect2(frame * 32, 24 if crows else 0, 32, 24), Color(0.78, 0.74, 0.80, 0.76))
+
+
+func _over_portal(portal_frames: Array[Rect2], particle: Rect2) -> bool:
+	for frame in portal_frames:
+		if frame.intersects(particle):
+			return true
+	return false

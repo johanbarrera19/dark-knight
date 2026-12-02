@@ -192,6 +192,7 @@ func _select(index: int) -> void:
 	if _closing or _active == index:
 		return
 	_active = index
+	Sfx.play("ui/map")
 	_update_selection()
 	_heading.modulate.a = 0.55
 	_status.modulate.a = 0.55
@@ -497,7 +498,7 @@ func _close() -> void:
 	if _closing:
 		return
 	_closing = true
-	Sfx.play("click")
+	Sfx.play("ui/cancel")
 	var tween := create_tween().set_ignore_time_scale()
 	tween.tween_property(_stage, "modulate:a", 0.0, 0.17)
 	await tween.finished

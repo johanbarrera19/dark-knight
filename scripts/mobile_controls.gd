@@ -1,61 +1,65 @@
 extends Control
 
-const KEYS := ["jump","attack","charge_attack","skill_one","dash","crouch","potion_use","explore_interact","pause","block","skill_two","skill_three","recharge_energy"]
 const SCREEN_LAYOUT := preload("res://scripts/screen_layout.gd")
-const PAD_SCALE := 1.45
-const BUTTON_RADIUS := 20.0
-const STICK_RADIUS := 49.0
-const POTION_BUTTON := 6
-# Columns count inward from the right edge, rows from the bottom.
-const SLOTS := [Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(2,1),Vector2(1,0),Vector2(2,0),Vector2(3,2),Vector2(3,0),Vector2.ZERO,Vector2(0,2),Vector2(1,2),Vector2(2,2),Vector2(3,1)]
-# Separate strokes preserve the guard of the sword, the book spine and the
-# interior of the rune when the controls are drawn at phone resolutions.
-const GLYPHS := [
-	[[0,9,0,-9],[-7,-2,0,-9,7,-2]],
-	[[-4,2,6,-8,10,-10,8,-4,-2,5,-4,2],[-7,0,0,7],[-4,4,-9,9]],
-	[[-4,1,1,-6,10,-10,7,-1,-1,5,-4,1],[-8,-1,1,8],[-4,4,-9,9]],
-	[[4,-10,-6,1,0,1,-4,10,8,-3,2,-3,4,-10]],
-	[[-3,-8,9,-2,1,7],[-10,0,0,-2],[-8,5,-3,4]],
-	[[-8,8,8,8],[-7,4,-4,-2,1,-1,5,3,2,7],[-5,-7,-3,-9,0,-8,0,-5,-3,-4,-5,-7]],
-	[[-4,-9,4,-9,3,-6,3,-2,8,4,6,9,-6,9,-8,4,-3,-2,-3,-6,-4,-9],[-4,4,4,4]],
-	[[0,-6,-4,-8,-9,-7,-9,7,-4,6,0,9,4,6,9,7,9,-7,4,-8,0,-6,0,9]],
-	[[-5,-8,-5,8], [5,-8,5,8]],
-	[[-8,-7,0,-10,8,-7,7,2,0,10,-7,2,-8,-7],[0,-6,0,6]],
-	[[0,-10,3,-3,9,0,3,3,0,10,-3,3,-9,0,-3,-3,0,-10],[0,-2,0,2]],
-	[[-7,7,-8,2,-3,-4,-3,0,2,-10,2,-3,6,-5,8,1,5,7,0,9,-7,7]],
-	[[0,-10,7,-1,5,7,0,10,-5,7,-7,-1,0,-10],[0,5,0,-3],[-3,0,0,-3,3,0]]
+const LAYOUT := preload("res://scripts/mobile_layout.gd")
+const KEYS := [
+	"jump", "attack", "charge_attack", "skill_one", "dash", "crouch",
+	"potion_use", "explore_interact", "pause", "block", "skill_two",
+	"skill_three", "recharge_energy", "heal",
 ]
-var fingers := {}
-var stick := -1
-var displacement := 0.0
-var held := {}
+# Each entry specifies a center measured in from the right/bottom and a radius.
+const BUTTONS := [
+	Vector3(34, 52, 28), Vector3(108, 72, 40), Vector3(174, 116, 27),
+	Vector3(207, 206, 24), Vector3(112, 151, 25), Vector3(256, 39, 19),
+	Vector3(240, 116, 24), Vector3(353, 39, 21), Vector3(27, 25, 19),
+	Vector3(41, 143, 25), Vector3(152, 213, 24), Vector3(96, 212, 24),
+	Vector3(304, 39, 20), Vector3(202, 47, 18),
+]
+const SKILL_IDS := ["shadow_cut", "steel_dance", "blood_moon", "soul_cut", "reaper_storm", "judgement"]
+const POTION_BUTTON := 6
+const PAUSE_BUTTON := 8
+const HEAL_BUTTON := 13
+const STICK_RADIUS := 62.0
+const POTION_HOLD_TIME := 0.42
+const NO_FINGER := -1
+const GOLD := Color("#e9c29b")
+const LIGHT := Color(1.30, 1.18, 1.29)
+const DARK := Color("#7c6e87")
+
 var hud: CanvasLayer
+var fingers := {}
+var held := {}
+var stick := NO_FINGER
+var displacement := 0.0
+var _selectors := {}
+var _stick_visual := Vector2.ZERO
 var _safe := Rect2()
+var _unit := 1.0
 var _actor: Node
-var _suspended := false
-var _glyph_points: Array[Array] = []
-const SPELL_ART := preload("res://Assets/fx/hero_invocations.png")
-const SPELL_ROWS := {"soul_cut":0,"reaper_storm":2,"judgement":3,"shadow_cut":3,"steel_dance":4,"blood_moon":5}
+var _application_paused := false
+var _focused := true
 var _meter_tick := 0.0
-var _potion_pointer := -1
+var _potion_pointer := NO_FINGER
 var _potion_hold := 0.0
 var _potion_picker := false
-const POTION_HOLD_TIME := 0.42
 var _potion_icons: Array[AtlasTexture] = []
+var _textures: Dictionary = {}
+var _slots: Array = []
+var _powers: Array[Vector3] = []
+var _potion_seconds := 0.0
+var _drinkable: Array[bool] = []
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	for key in KEYS + SKILL_IDS + ["joystick", "stick_thumb", "plate"]:
+		if not GameState.SKILLS.ACTIONS.has(key):
+			_textures[key] = LAYOUT.glyph(key, GameState.selected_character == GameState.KNIGHT)
 	for id in GameState.POTIONS.ITEMS.size():
 		_potion_icons.append(GameState.POTIONS.icon(id))
-	for glyph: Array in GLYPHS:
-		var strokes: Array[PackedVector2Array] = []
-		for stroke: Array in glyph:
-			var points := PackedVector2Array()
-			for i in range(0, stroke.size(), 2):
-				points.append(Vector2(stroke[i], stroke[i + 1]))
-			strokes.append(points)
-		_glyph_points.append(strokes)
 	GameState.potions_changed.connect(queue_redraw)
+	GameState.controller.presentation_changed.connect(_sync_visibility)
 	resized.connect(_layout)
 	_layout()
 
@@ -63,21 +67,27 @@ func _ready() -> void:
 func _layout() -> void:
 	_clear()
 	_safe = SCREEN_LAYOUT.safe_rect(get_viewport(), Rect2(Vector2.ZERO, size))
+	_unit = LAYOUT.unit(_safe)
 	queue_redraw()
 
 
 func center() -> Vector2:
-	return Vector2(_safe.position.x + 83, _safe.end.y - 80)
+	return Vector2(_safe.position.x + 87.0 * _unit, _safe.end.y - 83.0 * _unit)
 
 
 func button_pos(i: int) -> Vector2:
-	if KEYS[i] == "pause":
-		return Vector2(_safe.end.x - 36, _safe.position.y + 35)
-	return _safe.end - (Vector2(25, 25) + SLOTS[i] * Vector2(46, 45)) * PAD_SCALE
+	var at := Vector2(BUTTONS[i].x, BUTTONS[i].y) * _unit
+	if i == PAUSE_BUTTON:
+		return Vector2(_safe.end.x - at.x, _safe.position.y + (145.0 * _unit if hud.boss_panel.visible else at.y))
+	return _safe.end - at
+
+
+func button_radius(i: int) -> float:
+	return (BUTTONS[i].z + 2.0) * _unit
 
 
 func _input(event: InputEvent) -> void:
-	if not _can_interact():
+	if not visible or not _can_interact():
 		return
 	if event is InputEventScreenTouch:
 		if _pointer_button(event.index, event.position, event.pressed and not event.canceled, event.canceled):
@@ -89,48 +99,52 @@ func _input(event: InputEvent) -> void:
 
 
 func _can_interact() -> bool:
-	return not _suspended and not GameState.transitioning and not GameState.modal_active() and not get_tree().paused and not hud.ended
+	return GameState.controller.active_device < 0 and _unit > 0.0 and _focused and not _application_paused and not GameState.transitioning and not GameState.modal_active() and not get_tree().paused and not hud.ended
 
 
 func _local_pointer(point: Vector2) -> Vector2:
 	return get_global_transform_with_canvas().affine_inverse() * point
 
 
+func _choose_potion(pointer: int, id: int) -> void:
+	_selectors[pointer] = true
+	GameState.select_potion(id)
+	_potion_picker = false
+	Sfx.play("ui/select")
+	queue_redraw()
+
+
 func _pointer_button(index: int, position_: Vector2, pressed: bool, canceled := false) -> bool:
 	var point := _local_pointer(position_)
 	if pressed:
-		if _potion_picker:
-			for id in _potion_icons.size():
-				if point.distance_to(_potion_option(id)) < BUTTON_RADIUS * PAD_SCALE:
-					GameState.select_potion(id)
-					_potion_picker = false
-					Sfx.play("ui/select")
-					queue_redraw()
-					return true
-			_potion_picker = false
-		if point.distance_to(button_pos(POTION_BUTTON)) < BUTTON_RADIUS * PAD_SCALE:
-			if _potion_pointer == -1:
+		for id in _potion_icons.size():
+			if LAYOUT.potion_slot(_safe, id).has_point(point) or (_potion_picker and point.distance_to(_potion_option(id)) < 21.0 * _unit):
+				_choose_potion(index, id)
+				return true
+		if point.distance_to(button_pos(POTION_BUTTON)) < button_radius(POTION_BUTTON):
+			if _potion_pointer == NO_FINGER:
 				_potion_pointer = index
 				_potion_hold = 0.0
+				queue_redraw()
 			return true
-		if stick == -1 and point.distance_to(center()) < STICK_RADIUS * PAD_SCALE:
+		if stick == NO_FINGER and point.distance_to(center()) < (STICK_RADIUS + 4.0) * _unit:
 			stick = index
 			_move_stick(point)
 		else:
-			var nearest := BUTTON_RADIUS * PAD_SCALE
 			var action := ""
 			for i in KEYS.size():
-				var distance := point.distance_to(button_pos(i))
-				if distance < nearest:
-					nearest = distance
+				if point.distance_to(button_pos(i)) < button_radius(i):
 					action = KEYS[i]
+					break
 			if action.is_empty():
 				return false
 			fingers[index] = action
 	else:
+		if _selectors.erase(index):
+			return true
 		if index == _potion_pointer:
-			_potion_pointer = -1
-			if not canceled and _potion_hold < POTION_HOLD_TIME and point.distance_to(button_pos(POTION_BUTTON)) < BUTTON_RADIUS * PAD_SCALE:
+			_potion_pointer = NO_FINGER
+			if not canceled and _potion_hold < POTION_HOLD_TIME and point.distance_to(button_pos(POTION_BUTTON)) < button_radius(POTION_BUTTON):
 				_send("potion_use", true)
 				_send("potion_use", false)
 			queue_redraw()
@@ -139,14 +153,17 @@ func _pointer_button(index: int, position_: Vector2, pressed: bool, canceled := 
 			return false
 		fingers.erase(index)
 		if index == stick:
-			stick = -1
-			displacement = 0
+			stick = NO_FINGER
+			displacement = 0.0
+			_stick_visual = Vector2.ZERO
 	_sync()
 	return true
 
 
 func _move_stick(point: Vector2) -> void:
-	displacement = clampf((point.x - center().x) / (32.0 * PAD_SCALE),-1,1)
+	var travel := point - center()
+	displacement = clampf(travel.x / (43.0 * _unit), -1.0, 1.0)
+	_stick_visual = travel.limit_length(27.0 * _unit)
 
 
 func _sync() -> void:
@@ -154,17 +171,19 @@ func _sync() -> void:
 	for action in fingers.values():
 		next[action] = true
 	if absf(displacement) > 0.15:
-		next["move_right" if displacement > 0 else "move_left"] = true
+		next["move_right" if displacement > 0.0 else "move_left"] = true
 	if absf(displacement) > 0.82:
 		next["run"] = true
-	for action in held:
-		if not next.has(action):
-			_send(action,false)
-	for action in next:
-		if not held.has(action):
-			_send(action,true)
+	var previous := held
 	held = next
+	for action in previous:
+		if not next.has(action):
+			_send(action, false)
+	for action in next:
+		if held.has(action) and not previous.has(action):
+			_send(action, true)
 	queue_redraw()
+
 
 func _send(action: String, pressed: bool) -> void:
 	var event := InputEventAction.new()
@@ -172,21 +191,23 @@ func _send(action: String, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 
-func _process(delta: float) -> void:
+
+func _sync_visibility() -> void:
 	var interactive := _can_interact()
 	if visible != interactive:
 		visible = interactive
 		_clear()
-	if not interactive:
+
+
+func _process(delta: float) -> void:
+	_sync_visibility()
+	if not visible:
 		return
 	_meter_tick -= delta
-	if _meter_tick <= 0.0:
-		_meter_tick = 0.09
-		if not is_instance_valid(_actor):
-			_actor = get_tree().get_first_node_in_group("player")
-		if is_instance_valid(_actor):
-			queue_redraw()
-	if _potion_pointer != -1 and not _potion_picker:
+	if _meter_tick <= 0:
+		_meter_tick = 0.08
+		_refresh_indicators()
+	if _potion_pointer != NO_FINGER and not _potion_picker:
 		_potion_hold += delta
 		if _potion_hold >= POTION_HOLD_TIME:
 			_potion_picker = true
@@ -194,21 +215,48 @@ func _process(delta: float) -> void:
 			queue_redraw()
 
 
+func _refresh_indicators() -> void:
+	if not is_instance_valid(_actor):
+		_actor = get_tree().get_first_node_in_group("player")
+	var slots := GameState.skill_slots()
+	var powers: Array[Vector3] = []
+	for id: String in slots:
+		powers.append(LAYOUT.power_state(_actor, id))
+	var drinkable: Array[bool] = []
+	for id in _potion_icons.size():
+		drinkable.append(GameState.can_drink(id))
+	if _slots != slots or _powers != powers or _drinkable != drinkable or _potion_seconds != GameState.potion_cooldown:
+		_slots = slots
+		_powers = powers
+		_drinkable = drinkable
+		_potion_seconds = GameState.potion_cooldown
+		queue_redraw()
+
+
 func _clear() -> void:
 	fingers.clear()
-	_potion_pointer = -1
+	_selectors.clear()
+	_potion_pointer = NO_FINGER
 	_potion_picker = false
-	stick = -1
-	displacement = 0
+	stick = NO_FINGER
+	displacement = 0.0
+	_stick_visual = Vector2.ZERO
 	_sync()
+
 
 func _notification(what: int) -> void:
 	match what:
-		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
-			_suspended = true
+		NOTIFICATION_APPLICATION_PAUSED:
+			_application_paused = true
+			_clear()
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_focused = false
 			_clear()
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
-			_suspended = false
+			if what == NOTIFICATION_APPLICATION_RESUMED:
+				_application_paused = false
+			else:
+				_focused = true
 			if is_node_ready():
 				_layout.call_deferred()
 		NOTIFICATION_EXIT_TREE:
@@ -216,54 +264,71 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var gold := Color("#c5aa7ca8")
-	var pad := Vector2.ONE * PAD_SCALE
-	draw_set_transform(center(), 0.0, pad)
-	draw_circle(Vector2.ZERO,34,Color("#19141ca8"))
-	draw_arc(Vector2.ZERO,34,0,TAU,48,gold,1.3,true)
-	draw_circle(Vector2(displacement*22,0),14,gold)
-	var slots := GameState.skill_slots()
-	var catalog := GameState.SKILLS.for_hero(GameState.selected_character)
+	if _unit <= 0.0 or _textures.is_empty():
+		return
+	_medallion("joystick", center(), STICK_RADIUS * _unit, Color.WHITE)
+	_medallion("stick_thumb", center() + _stick_visual, 25.0 * _unit, LIGHT if stick != NO_FINGER else Color.WHITE)
 	for i in KEYS.size():
-		draw_set_transform(button_pos(i), 0.0, pad)
-		var p := Vector2.ZERO
-		draw_circle(p,17,Color("#856861c8") if held.has(KEYS[i]) else Color("#221b26aa"))
-		draw_arc(p,17,0,TAU,32,gold,1,true)
-		if KEYS[i] == "potion_use":
-			_draw_potion(p, GameState.selected_potion, true)
-			continue
-		var slot := GameState.SKILLS.ACTIONS.find(KEYS[i])
+		var key: String = KEYS[i]
+		var at := button_pos(i)
+		var radius: float = BUTTONS[i].z * _unit
+		var slot := GameState.SKILLS.ACTIONS.find(key)
+		var status := _powers[slot] if slot >= 0 and slot < _powers.size() else Vector3.ZERO
+		var pressed := held.has(key) or (i == POTION_BUTTON and _potion_pointer != NO_FINGER)
+		var tint := LIGHT if pressed else Color.WHITE
 		if slot >= 0:
-			var id: String = slots[slot]
-			if SPELL_ROWS.has(id) and is_instance_valid(_actor):
-				var skill: Dictionary = catalog[id]
-				var remaining := float(_actor.skill_energy.cooldowns.get(id,0))
-				var ready: bool = _actor.skill_energy.energy >= skill.energy
-				draw_texture_rect_region(SPELL_ART,Rect2(p-Vector2(16,14),Vector2(32,28)),Rect2(192,SPELL_ROWS[id]*80,96,80),Color.WHITE if ready else Color(0.52,0.48,0.55))
-				if remaining > 0:
-					draw_arc(p,14,-PI/2,-PI/2+TAU*remaining/float(skill.cooldown),28,Color.CORAL,2,true)
-				if not ready:
-					draw_line(p+Vector2(-7,12),p+Vector2(7,12),Color.INDIAN_RED,2)
-				continue
-		for points: PackedVector2Array in _glyph_points[i]:
-			draw_polyline(points, Color("#eee1bfdb"), 1.8, true)
-
+			var id: String = _slots[slot] if slot < _slots.size() else ""
+			_medallion(id if not id.is_empty() else "plate", at, radius, tint if status.x > 0.0 else DARK)
+			_cooldown(at, radius, status.y, status.z,
+				Color("#ff8175") if GameState.selected_character == GameState.KNIGHT else Color("#de9bff"))
+		elif i == POTION_BUTTON:
+			var id: int = GameState.selected_potion
+			var built_in_icon := id == 0
+			_medallion("potion_use" if built_in_icon else "plate", at, radius, tint if _can_drink(id) else DARK)
+			_draw_potion(at, radius, id, not built_in_icon)
+			_cooldown(at, radius, _potion_seconds, GameState.POTIONS.COOLDOWN)
+		else:
+			if (i == HEAL_BUTTON and not _can_drink(0)) or (key == "recharge_energy" and GameState.hero_energy >= GameState.SKILLS.max_energy):
+				tint = DARK
+			_medallion(key, at, radius, tint)
+		if pressed and tint != DARK and (slot < 0 or status.x > 0.0):
+			var rael_power := GameState.selected_character == GameState.KNIGHT and (slot >= 0 or key == "recharge_energy")
+			draw_arc(at, radius * 0.86, 0, TAU, 32,
+				Color("#ff9687b0") if rael_power else Color("#e3aeffb0"), 1.2 * _unit, true)
 	if _potion_picker:
 		for id in _potion_icons.size():
-			draw_set_transform(_potion_option(id), 0.0, pad)
-			draw_circle(Vector2.ZERO, 18, Color("#231624f0"))
-			draw_arc(Vector2.ZERO, 18, 0, TAU, 28, gold, 1.5, true)
-			_draw_potion(Vector2.ZERO, id, false)
+			var at := _potion_option(id)
+			_medallion("plate", at, 20.0 * _unit, LIGHT if id == GameState.selected_potion else Color.WHITE)
+			_draw_potion(at, 20.0 * _unit, id)
+
+
+func _medallion(key: String, at: Vector2, radius: float, tint: Color) -> void:
+	var width := Vector2.ONE * radius
+	draw_texture_rect(_textures.get(key, _textures["plate"]), Rect2(at - width, width * 2.0), false, tint)
+
+
+func _cooldown(at: Vector2, radius: float, remaining: float, maximum: float, color := Color("#de9bff")) -> void:
+	if remaining > 0.0 and maximum > 0.0:
+		draw_arc(at, radius * 0.84, -PI / 2, -PI / 2 + TAU * clampf(remaining / maximum, 0.0, 1.0),
+			32, color, 1.6 * _unit, true)
 
 
 func _potion_option(id: int) -> Vector2:
-	return button_pos(POTION_BUTTON) + Vector2((id - 1) * 46, -45) * PAD_SCALE
+	return button_pos(POTION_BUTTON) + Vector2(-(53 + id * 46), 0) * _unit
 
 
-func _draw_potion(at: Vector2, id: int, primary: bool) -> void:
-	var qty: int = GameState.potions[id]
-	var tint := Color.WHITE if qty > 0 else Color("#9e979b80")
-	draw_texture_rect(_potion_icons[id], Rect2(at - Vector2(13,14), Vector2(26,26)), false, tint)
-	draw_string(ThemeDB.fallback_font, at + Vector2(6, 14), str(qty), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
-	if primary and GameState.potion_cooldown > 0:
-		draw_arc(at, 16, -PI/2, -PI/2+TAU*GameState.potion_cooldown/GameState.POTIONS.COOLDOWN, 24, Color("#d4a176"), 2, true)
+func _can_drink(id: int) -> bool:
+	return id < _drinkable.size() and _drinkable[id]
+
+
+func _draw_potion(at: Vector2, radius: float, id: int, show_icon := true) -> void:
+	var quantity: int = GameState.potions[id]
+	if show_icon:
+		var icon_radius := Vector2.ONE * radius * 0.70
+		draw_texture_rect(_potion_icons[id], Rect2(at - icon_radius, icon_radius * 2.0), false, Color.WHITE if _can_drink(id) else DARK)
+	var font := InfernoStyle.reading()
+	var number := str(quantity)
+	var baseline := at + Vector2(radius * 0.45, radius * 0.55)
+	var font_size := maxi(8, roundi(10 * _unit))
+	draw_string_outline(font, baseline, number, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color("#140d18"))
+	draw_string(font, baseline, number, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, GOLD)

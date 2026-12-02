@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 		if global_position.distance_to(target) < 85 and GameState.claim_discovery(source,value):
 			_hero.skill_energy.restore(13)
 			FX.soul_trail(get_parent(),global_position,target,Color.WHITE)
-			Sfx.play_at("ui/souls",target,3)
+			Sfx.hero("soul", target, 3)
 			queue_free()
 			return
 	queue_redraw()

@@ -14,6 +14,7 @@ var _starting := false
 
 
 func _ready() -> void:
+	Sfx.play_selection()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	z_index = 10
 	theme = UIStyle.make_theme()
@@ -84,6 +85,7 @@ func _add_card(parent: Control, title: String, frames: SpriteFrames,
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	card.add_child(preview)
 	preview.play("idle")
+
 
 	var name_label := UIStyle.label(title, 15, accent, HORIZONTAL_ALIGNMENT_CENTER)
 	name_label.position = Vector2(0, 157)

@@ -6,6 +6,7 @@ const DATA := preload("res://scripts/expansion/expansion_data.gd")
 const ZONE := preload("res://scripts/expansion/expansion_zone.gd")
 const SURFACES := preload("res://scripts/level_art_surfaces.gd")
 const ZONE_CUES := ["twig", "wood", "breath", "gears"]
+const PORTAL_ART := preload("res://scripts/sanctuary_art.gd")
 
 var level: Node2D
 var actor: CharacterBody2D
@@ -19,8 +20,8 @@ var current := -1
 var entry := Vector2.ZERO
 var approach_exit := Vector2.ZERO
 var _base_surface: RefCounted
-var _last_safe := Vector2.ZERO
 var _pulse := 0.0
+var main_portals: Dictionary = {}
 
 
 func install(owner_level: Node2D) -> void:
@@ -59,8 +60,9 @@ func _found(tag: String) -> bool:
 func _build_connections() -> void:
 	_base_surface = SURFACES.new(level.map_rows)
 	var exterior_end: float = level.width * DATA.TILE
-	entry = _base_foot(exterior_end - 1.0)
-	entry.x = exterior_end - 25.0
+	# The marked exit leads into the districts before the guardian is defeated
+	# and to the next circle afterwards. The cathedral has a separate arena gate.
+	entry = _base_foot(exterior_end - 60.0) if level._arena_gate else level.exit_area.position
 	_boundary(exterior_end)
 	if is_instance_valid(level.exit_barrier) and level._boss_ready:
 		level.exit_barrier.collision_layer = 0
@@ -68,12 +70,18 @@ func _build_connections() -> void:
 		level.gate_label.hide()
 	var first: Node2D = zones[0]
 	var last: Node2D = zones.back()
-	_door(first.foot(2.2), "Regresar al sendero", _leave.bind(entry - Vector2(18, 0)))
-	_door(last.foot(DATA.width(last.spec) - 2.1), "Entrar al recinto del jefe", _finish, func() -> bool: return level.can_enter_section(zones.size()))
-
+	_main_portal(-1, entry, _enter.bind(0, first.start), func() -> bool:
+		return level._boss_ready and not level._arena_access and level.can_enter_section(0))
+	for index in zones.size() - 1:
+		var source: Node2D = zones[index]
+		var target: Node2D = zones[index + 1]
+		var at: Vector2 = source.foot(float(source.spec.get("portal_column", DATA.width(source.spec) - 2.1)))
+		_boundary(source.right)
+		_main_portal(index, at, _enter.bind(index + 1, target.start), level.can_enter_section.bind(index + 1))
+	_door(first.foot(2.2), "Regresar al sendero", _leave.bind(entry - Vector2(74, 0)))
+	_main_portal(zones.size() - 1, last.foot(DATA.width(last.spec) - 2.1), _finish,
+		level.can_enter_section.bind(zones.size()))
 	approach_exit = last.foot(DATA.width(last.spec) - 3.5)
-	# Preserve the unlockable return shortcut without bypassing phase two.
-	_link(0, 1, "main_route")
 
 
 func _base_foot(x: float) -> Vector2:
@@ -91,18 +99,56 @@ func _boundary(x: float) -> void:
 
 
 func _door(at: Vector2, title: String, travel: Callable, available := Callable()) -> Node2D:
-	var art: Node2D = level.get("_art")
-	var frame: Sprite2D = art.place_prop("arch", at + Vector2(0, 2), 135.0, -3, .92)
-	frame.z_as_relative = false
-	frame.z_index = -3
 	var hatch: Node2D = exploration._object("hatch", at)
-	hatch.z_as_relative = false
-	hatch.z_index = -2
-	hatch.scale = Vector2.ONE * .82
-	hatch.set_meta("portal_frame", frame)
-	hatch.openness = 1.0
+	hatch.openness = 0.0 if available.is_valid() else 1.0
+	hatch.visual.availability = available
 	exploration._watch(hatch, title, travel, "", available)
 	return hatch
+
+
+func _main_portal(section: int, at: Vector2, travel: Callable, available: Callable) -> void:
+	var marker: Node2D = exploration._object("hatch", at)
+	marker.name = "ProgressionPortal"
+	var area: Area2D
+	if section == -1 and not level._arena_gate:
+		area = level.exit_area
+		_configure_main_visual(marker, func() -> bool:
+			return available.call() if level._boss_ready else not level.exit_locked)
+	else:
+		_configure_main_visual(marker, available)
+		area = Area2D.new()
+		area.collision_layer = 0
+		area.collision_mask = 2
+		var aperture := PORTAL_ART.PORTAL_APERTURE
+		area.add_child(level._rect_shape(aperture.size, aperture.get_center()))
+		marker.add_child(area)
+	main_portals[section] = {"marker": marker, "area": area, "travel": travel, "available": available}
+
+
+func _configure_main_visual(marker: Node2D, available: Callable) -> void:
+	marker.visual.progression = true
+	marker.visual.availability = available
+	marker.visual.openness = float(available.call())
+
+
+func _check_main_portal() -> bool:
+	if not main_portals.has(current):
+		return false
+	var portal: Dictionary = main_portals[current]
+	if not portal.area.overlaps_body(actor):
+		return false
+	# Physics overlap lists can still contain the character during a same-tick
+	# respawn or teleport. Require its current collider to touch the aperture.
+	if not exploration.portal_touches_actor(portal.marker):
+		return false
+	if not portal.available.call():
+		if level._boss_ready and not level._arena_access:
+			level.warn_locked()
+		return false
+	portal.marker.visual.pulse()
+	Sfx.play("interactions/portal_open")
+	portal.travel.call()
+	return true
 
 
 func _build_side_room() -> void:
@@ -127,37 +173,16 @@ func _build_side_room() -> void:
 
 func _show_door(door: Node2D, shown: bool) -> void:
 	door.visible = shown
-	door.get_meta("portal_frame").visible = shown
-
-
-func _link(earlier: int, later: int, tag: String) -> void:
-	var start: Node2D = zones[earlier]
-	var end: Node2D = zones[later]
-	var near_at: Vector2 = start.foot(7.6)
-	var far_column: float = end.spec.get("shortcut", DATA.width(end.spec) - 6.5)
-	var far_at: Vector2 = end.foot(far_column)
-	var earlier_door := _door(near_at, "Usar el atajo hacia " + String(end.spec.name), _enter.bind(later, far_at - Vector2(30, 0)))
-	var later_door := _door(far_at, "Retomar " + String(start.spec.name), _enter.bind(earlier, near_at + Vector2(32, 0)))
-	var lever: Node2D = exploration._object("lever", far_at - Vector2(55, 0))
-	_show_door(earlier_door, _found(tag))
-	_show_door(later_door, _found(tag))
-	lever.visible = not _found(tag)
-	exploration._watch(lever, "Desbloquear atajo", func():
-		if GameState.claim_discovery(_key(tag)):
-			lever.animate_open()
-			lever.hide()
-			_show_door(earlier_door, true)
-			_show_door(later_door, true)
-			Sfx.play_at("interactions/shortcut", lever.global_position, 3)
-			exploration._notify("Atajo hacia " + String(start.spec.name) + " abierto.")
-	)
+	if shown:
+		door.openness = 0.0
+		door.animate_open()
 
 
 func _restore() -> void:
 	var saved := GameState.zone_id
 	var returning_to_altar := GameState.retry_at_sanctuary
 	if returning_to_altar and GameState.checkpoint_section >= 0 and GameState.checkpoint_section < zones.size():
-		_spawn_at(GameState.checkpoint_section, GameState.checkpoint_position)
+		_spawn_at(GameState.checkpoint_section, _restored_checkpoint(GameState.checkpoint_section))
 		return
 	for i in zones.size():
 		var zone: Node2D = zones[i]
@@ -182,6 +207,13 @@ func _restore() -> void:
 	GameState.zone_id = ""
 
 
+func _restored_checkpoint(index: int) -> Vector2:
+	var zone: Node2D = zones[index]
+	if zone.altar.is_finite() and GameState.sanctuary == exploration._id(zone.altar_tag()):
+		return zone.altar
+	return GameState.checkpoint_position
+
+
 func _spawn_at(index: int, at: Vector2) -> void:
 	_apply_location(index, at, false)
 	actor.position = at - Vector2(0, 3)
@@ -204,10 +236,10 @@ func _enter(index: int, at: Vector2) -> void:
 		GameState.save_game()
 
 
-func _leave(at: Vector2) -> void:
+func _leave(at: Vector2, quick_phase := false) -> void:
 	if GameState.transitioning:
 		return
-	await exploration._travel(at - Vector2(0, 2), false, Rect2(), _apply_location.bind(-1, at))
+	await exploration._travel(at - Vector2(0, 2), false, Rect2(), _apply_location.bind(-1, at), quick_phase)
 	GameState.save_game()
 
 
@@ -218,15 +250,17 @@ func _finish() -> void:
 	if level._boss_ready:
 		level._arena_access = true
 		GameState.encounter = GameState.Encounter.CHECKPOINT
-	await _leave(_base_foot(level._boss_trigger_x + 24.0))
-	if is_instance_valid(level) and level._boss_ready and not level._arena_started:
-		level._begin_arena()
+	var entrance := _base_foot(level._boss_trigger_x + 24.0)
+	await exploration._travel(entrance - Vector2(0, 2), false, Rect2(),
+		func():
+			_apply_location(-1, entrance)
+			level._begin_arena()
+	, true)
 
 
 func _apply_location(index: int, at: Vector2, announce := true) -> void:
 	inside = index >= 0
 	level.entities.process_mode = Node.PROCESS_MODE_DISABLED if inside else Node.PROCESS_MODE_INHERIT
-	_last_safe = at
 	level.get("_art").set_expansion_span(_camera_bounds(index) if inside else Rect2(), index == zones.size())
 	if inside:
 		current = index
@@ -254,42 +288,11 @@ func tick(delta: float) -> void:
 		return
 	if GameState.transitioning or exploration.underground:
 		return
-	var x := actor.global_position.x
-	if not inside:
-		if level._boss_ready and not level._arena_access and x >= entry.x and actor.position.y <= entry.y + 24.0:
-			if level.can_enter_section(0):
-				_enter(0, zones[0].start)
-			else:
-				level.warn_locked()
+	if _check_main_portal() or not inside:
 		return
-	if current == 0:
-		if x >= zones[0].right - 15.0 and actor.position.y < bounds.end.y:
-			if level.can_enter_section(1):
-				_enter(1, zones[1].start)
-				return
-			else:
-				level.warn_locked()
-	var selected := _zone_at(x)
-	if selected > current and selected < zones.size() and not level.can_enter_section(selected):
-		x = zones[current].right - 2.0
-		actor.position.x = x
-		actor.velocity.x = minf(actor.velocity.x, 0.0)
-		level.warn_locked()
-		selected = current
-	if selected != current and (x >= _section(selected).left + 40.0 if selected > current else x <= _section(current).left - 40.0):
-		current = selected
-		level._art.set_district_palette(_section(selected).spec.mood)
-		GameState.zone_id = _section(selected).spec.id
-		update_soundscape()
-		GameState.save_game()
-		exploration._notify(_section(selected).spec.name)
-		Sfx.play_at("ambience/%s/%s" % [level.theme_name, ZONE_CUES[level.level_index]], actor.global_position + Vector2(115, -28), 1, -7.0)
-	var zone := _section(current)
-	var ground := DATA.ground(zone.spec, floori((x - zone.left) / DATA.TILE))
-	if actor.is_on_floor() and ground > 0 and absf(actor.position.y - ground * DATA.TILE) < 3.0:
-		_last_safe = actor.position
-	if actor.global_position.y > bounds.end.y + 42.0:
-		actor.fall_respawn(_last_safe - Vector2(0, 4))
+	if actor.global_position.y > _camera_bounds(current).end.y + 42.0:
+		actor.die_in_void()
+		return
 	_pulse -= delta
 	if _pulse > 0.0:
 		return
@@ -297,15 +300,6 @@ func tick(delta: float) -> void:
 	for section in zones:
 		section.tick(actor, .10)
 	side_room.tick(actor, .10)
-
-
-func _zone_at(x: float) -> int:
-	if x >= side_bounds.position.x - 4.0:
-		return zones.size()
-	for i in zones.size():
-		if x < zones[i].right:
-			return i
-	return zones.size() - 1
 
 
 func _section(index: int) -> Node2D:

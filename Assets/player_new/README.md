@@ -12,7 +12,15 @@ Rael equipa siempre su espada. Los sprites se cargan desde
 | B | Estallido abismal |
 | N | Tormenta de sombras |
 
-`combo.png` contiene las poses principales del combo, `inbetween.png` las
-intermedias, `guard.png` las de defensa y `skills.png` las de técnicas.
-Las celdas de 384 × 320 píxeles usan el mismo punto de apoyo que las
-animaciones de desplazamiento existentes.
+El atlas activo `renewal.png` se obtiene de `Assets/NUEVO_PROTA/NUEVO.png` y
+de las hojas `rael_walk.png`, `rael_run.png` y `rael_charge.png` de esa misma carpeta. Para regenerarlo, ejecuta
+`python tools/build_rael_renewal.py` con Pillow instalado.
+
+Las hojas complementarias aportan 12 poses de caminata, 16 de carrera y
+9 de recarga. La postura baja, el aterrizaje, la recepción de daño y la
+recuperación del ataque básico usan los trazos de la hoja original `NUEVO.png`. Las regiones comparten un lienzo lógico y un pivote de apoyo.
+El recorte usa máscaras individuales donde las estelas cruzaban los límites
+entre celdas. La caminata y
+la carrera avanzan por la distancia real recorrida durante la física.
+
+Los poderes conservan sus ventanas de impacto y los nombres del catálogo del juego.
