@@ -158,14 +158,14 @@ func _build_victory() -> void:
 	victory_panel.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var title := UIStyle.label("EL DESCENSO CONTINUARÁ", 29, UIStyle.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	var title := UIStyle.label("EL PACTO SE HA ROTO", 29, UIStyle.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	title.position = Vector2(0, 54)
 	title.size = Vector2(640, 46)
 	title.add_theme_constant_override("outline_size", 7)
 	victory_panel.add_child(title)
 	_center_modal(title)
 
-	var sub := UIStyle.label("AVARICIA SUPERADA · UMBRAL DE LA IRA", 10, Color(0.78, 0.69, 0.56), HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := UIStyle.label("TRAICIÓN SUPERADA · FIN DEL DESCENSO", 10, Color(0.78, 0.69, 0.56), HORIZONTAL_ALIGNMENT_CENTER)
 	sub.position = Vector2(0, 108)
 	sub.size = Vector2(640, 18)
 	victory_panel.add_child(sub)
@@ -242,8 +242,8 @@ func _on_game_won() -> void:
 	await GameState.present_epilogue()
 	Sfx.score.accent("victory")
 	victory_stats.text = "ENEMIGOS VENCIDOS: %d\nTIEMPO: %s\nMUERTES: %d" % [
-		GameState.kills,
-		_format_time(GameState.game_time),
+		GameState.attempt_kills,
+		_format_time(GameState.attempt_time),
 		GameState.deaths,
 	]
 	victory_panel.visible = true

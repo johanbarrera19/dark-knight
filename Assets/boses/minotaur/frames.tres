@@ -1,0 +1,64 @@
+[gd_resource type="SpriteFrames" load_steps=10 format=3]
+[ext_resource type="Texture2D" path="res://Assets/boses/minotaur/frames.png" id="1"]
+[sub_resource type="AtlasTexture" id="f0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f1"]
+atlas = ExtResource("1")
+region = Rect2(236, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f2"]
+atlas = ExtResource("1")
+region = Rect2(472, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f3"]
+atlas = ExtResource("1")
+region = Rect2(708, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f4"]
+atlas = ExtResource("1")
+region = Rect2(944, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f5"]
+atlas = ExtResource("1")
+region = Rect2(1180, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f6"]
+atlas = ExtResource("1")
+region = Rect2(1416, 0, 236, 168)
+filter_clip = true
+[sub_resource type="AtlasTexture" id="f7"]
+atlas = ExtResource("1")
+region = Rect2(1652, 0, 236, 168)
+filter_clip = true
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": true, "name": &"idle", "speed": 5.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}], "loop": true, "name": &"walk", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}], "loop": true, "name": &"pursuit", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}], "loop": true, "name": &"run", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"turn", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"fall", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f1")}], "loop": false, "name": &"jump", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f1")}], "loop": false, "name": &"dash", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f1")}], "loop": false, "name": &"brace", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}], "loop": false, "name": &"intro", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}], "loop": false, "name": &"charge", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}], "loop": false, "name": &"defend", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}], "loop": false, "name": &"phase", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}], "loop": false, "name": &"invocation", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f2")}], "loop": false, "name": &"windup", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f6")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f2")}], "loop": false, "name": &"overhead", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"slash", "speed": 13.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"heavy", "speed": 13.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"riposte", "speed": 13.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"slam", "speed": 13.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"combo", "speed": 15.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f0")}, {"duration": 1.0, "texture": SubResource("f2")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"triple_bite", "speed": 15.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f4")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"cast", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"recover", "speed": 11.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"land", "speed": 11.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"heavy_recover", "speed": 11.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"ritual_recover", "speed": 11.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f1")}, {"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f6")}], "loop": false, "name": &"hurt", "speed": 11.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("f7")}, {"duration": 1.0, "texture": SubResource("f3")}, {"duration": 1.0, "texture": SubResource("f5")}, {"duration": 1.0, "texture": SubResource("f5")}, {"duration": 1.0, "texture": SubResource("f5")}, {"duration": 1.0, "texture": SubResource("f5")}], "loop": false, "name": &"death", "speed": 8.0}]

@@ -145,7 +145,8 @@ def feather_edges(texture, pixels=9):
 
 def decorate_foundations(image, rows, theme, palette, folder, rng):
     draw = ImageDraw.Draw(image)
-    source = tint_relief(relief(folder, "relief"), palette["wall"], 0.65)
+    relief_name = "relief" if (folder / "relief.png").exists() else "whole_relief"
+    source = tint_relief(relief(folder, relief_name), palette["wall"], 0.65)
     shadow = shade(palette["ink"], -5)
     for y, row in enumerate(rows):
         exposed = "".join("#" if c == "#" and (y == 0 or rows[y - 1][x] != "#") else "."

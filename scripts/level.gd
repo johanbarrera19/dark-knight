@@ -147,19 +147,21 @@ func _ready() -> void:
 	exploration.name = "Exploration"
 	add_child(exploration)
 	exploration.install(self, player, _art)
-	for entry: Array in TRAP_PLACEMENT[level_index]:
+	for entry: Array in TRAP_PLACEMENT[level_index] if level_index < TRAP_PLACEMENT.size() else []:
 		place_trap(entry[0], Vector2(entry[1], entry[2]) * TILE, entry[3])
-	dynamic_events = EVENTS.new()
-	dynamic_events.name = "DynamicEvents"
-	add_child(dynamic_events)
-	dynamic_events.install(self)
+	if level_index < TRAP_PLACEMENT.size():
+		dynamic_events = EVENTS.new()
+		dynamic_events.name = "DynamicEvents"
+		add_child(dynamic_events)
+		dynamic_events.install(self)
 	_setup_boss_trigger()
 	expansion = EXPANSION.new()
 	expansion.name = "Districts"
 	add_child(expansion)
 	expansion.install(self)
-	if not _arena_gate:
-		exit_portal = expansion.main_portals[-1].marker
+	exit_portal = expansion.main_portals[-1].marker
+	add_child(UI_SCENE.instantiate())
+	Sfx.play_level(data.get("audio_theme", theme_name), player)
 	GameState.retry_at_sanctuary = false
 	if _arena_access and not can_enter_section(expansion.zones.size()):
 		_arena_access = false
@@ -167,7 +169,11 @@ func _ready() -> void:
 	if _arena_access and _boss_ready:
 		exploration.underground = false
 		_art.set_underground(false)
-		expansion._spawn_at(expansion.zones.size()-1,expansion.approach_exit - Vector2(64, 0))
+		if level_index >= 4:
+			expansion._apply_location(-1, player.position, false)
+			_begin_arena()
+		else:
+			expansion._spawn_at(expansion.zones.size()-1,expansion.approach_exit - Vector2(64, 0))
 	elif GameState.encounter == GameState.Encounter.DEFEATED:
 		exploration.underground = false
 		_art.set_underground(false)
@@ -178,8 +184,6 @@ func _ready() -> void:
 	_refresh_gate()
 	_update_gate_label()
 
-	add_child(UI_SCENE.instantiate())
-	Sfx.play_level(data.get("audio_theme", theme_name), player)
 	expansion.update_soundscape()
 	_update_painted_terrain()
 
@@ -383,7 +387,7 @@ func _on_enemy_died() -> void:
 func _update_gate_label() -> void:
 	if gate_label == null:
 		return
-	if _arena_gate:
+	if _arena_gate and _boss_ready:
 		gate_label.text = BOSS_DATA.CIRCLES[level_index].name
 	else:
 		gate_label.text = "GUARDIÁN DEL CÍRCULO" if exit_locked else "SALIDA"
@@ -404,12 +408,12 @@ func _unlock_exit() -> void:
 		Sfx.play_at("interactions/gate", exit_gate.global_position, 2)
 		if is_instance_valid(exit_portal):
 			Sfx.play_at("interactions/portal_open", exit_portal.global_position, 3)
-	if not _arena_gate and is_instance_valid(player) and exit_area.get_overlapping_bodies().has(player):
+	if is_instance_valid(player) and exit_area.get_overlapping_bodies().has(player):
 		_on_exit.call_deferred(player)
 
 
 func _on_exit(body: Node) -> void:
-	if body == player and not player.dead and not _arena_gate and not _boss_ready and not exit_locked \
+	if body == player and not player.dead and not _boss_ready and not exit_locked \
 			and not GameState.transitioning and exploration.portal_touches_actor(exit_portal):
 		exit_portal.visual.pulse()
 		Sfx.play_at("interactions/portal_travel", exit_portal.global_position, 3)
@@ -488,7 +492,7 @@ func _finish_arena() -> void:
 		player.camera.force_update_scroll()
 		boss.hide()
 	_refresh_gate()
-	if _arena_gate:
+	if level_index == GameState.LEVEL_SCENES.size() - 1:
 		_present_victory()
 	else:
 		Sfx.score.accent("victory")
@@ -517,7 +521,7 @@ func _physics_process(_delta: float) -> void:
 			_exterior_tick = .24
 			_update_exterior_foes()
 	if is_instance_valid(player) and not player.dead and not exploration.underground:
-		if _arena_gate and not _boss_ready and not GameState.transitioning:
+		if level_index == GameState.LEVEL_SCENES.size() - 1 and not _boss_ready and not GameState.transitioning:
 			_present_victory()
 	# An enemy knocked into a ravine still counts toward opening the gate.
 	for enemy in entities.get_children():

@@ -2,6 +2,11 @@ extends Node2D
 ## Draws animated attack accents in world space, independent of the hitboxes.
 
 const PALETTES := {
+	"fraud": [Color("#392d65"), Color("#87c55e"), Color("#e3d7ff")],
+	"ice": [Color("#343f89"), Color("#7ccffa"), Color("#e4f2ff")],
+	"flegias": [Color("#285d46"), Color("#67cba5"), Color("#d9ffcd")],
+	"inquisitor": [Color("#8e2c12"), Color("#ff933a"), Color("#fff2ae")],
+	"minotaur": [Color("#76233e"), Color("#f64569"), Color("#ffb893")],
 	"guardian": [Color("#5133b8"), Color("#2acde8"), Color("#dbffff")],
 	"countess": [Color("#7d153c"), Color("#ff4254"), Color("#ffd0b1")],
 	"cerberus": [Color("#ad2e15"), Color("#ff8c27"), Color("#fff4ad")],
@@ -17,6 +22,10 @@ const SPECTRAL := preload("res://Assets/fx/boss_attacks/spectral.png")
 const BLOOD := preload("res://Assets/fx/boss_attacks/blood.png")
 const CERBERUS := preload("res://Assets/fx/boss_attacks/cerberus.png")
 const GOLD := preload("res://Assets/fx/boss_attacks/gold.png")
+const DEEP_BURSTS := preload("res://Assets/fx/boss_attacks/lower_circles.png")
+const FINAL_BURSTS := preload("res://Assets/fx/boss_attacks/final_circles.png")
+const FINAL_ROWS := {"fraud": 0, "ice": 1}
+const BURST_ROWS := {"flegias": 0, "inquisitor": 1, "minotaur": 2}
 const CELL := 72
 const WEAPON_ART := {
 	"guardian": SPECTRAL, "countess": BLOOD, "cerberus": CERBERUS, "alpha": CERBERUS,
@@ -75,6 +84,14 @@ func _draw() -> void:
 			_weapon(self, form, extent, p, colors, illustrated)
 			if form != "wake" and p > 0.16:
 				_contact_fragments(p, colors)
+		"chain":
+			var reach := extent * (1.0 - smoothstep(0.12, 1.0, p))
+			var links := ceili(reach / 12.0)
+			for index in links:
+				var at := Vector2(index * 12.0, sin(index * 0.61 - p * 8.0) * 8.0)
+				var span := Vector2(8, 3 if index % 2 == 0 else 5)
+				ring(self, at, span, 0, TAU, Color(colors[0], 0.95), 4)
+				ring(self, at - Vector2(0, 1), span, 0, TAU, Color(colors[2], 0.78), 1)
 		"flash":
 			if element in ["guardian", "countess", "venom"]:
 				var art: Texture2D = {"guardian": SPECTRAL, "countess": BLOOD, "venom": CERBERUS}[element]
@@ -181,6 +198,8 @@ static func shield(item: CanvasItem, center: Vector2, axes: Vector2, time: float
 
 static func warning_ring(item: CanvasItem, radius: float, time: float, progress: float, element: String) -> void:
 	var colors: Array = PALETTES[element]
+	if BURST_ROWS.has(element) or FINAL_ROWS.has(element):
+		_deep_burst(item, element, radius, progress, .63)
 	var opacity := smoothstep(0.0, 0.16, progress)
 	var axes := Vector2(radius, radius * 0.22)
 	ring(item, Vector2.ZERO, axes, 0, TAU, Color(colors[0], opacity * 0.66), 5)
@@ -224,6 +243,9 @@ static func ground(item: CanvasItem, shape: String, element: String,
 
 
 static func _ground_art(item: CanvasItem, shape: String, element: String, radius: float, p: float, strength: float) -> void:
+	if BURST_ROWS.has(element) or FINAL_ROWS.has(element):
+		_deep_burst(item, element, radius, 2.0 + 5.0 * p, strength)
+		return
 	var art: Texture2D
 	var row := 0
 	var anchor := Vector2(0.5, 0.82)
@@ -257,6 +279,22 @@ static func _ground_art(item: CanvasItem, shape: String, element: String, radius
 	var width := clampf(radius * (2.75 if shape != "ring" else 2.30), 52, 250)
 	var size := Vector2(width, minf(width, 156.0))
 	_sequence(item, art, row, Rect2(-anchor * size, size), p, Color(tone, strength))
+
+
+static func _deep_burst(item: CanvasItem, element: String, radius: float, frame: float, alpha: float) -> void:
+	var size := clampf(radius * 2.48, 42.0, 260.0)
+	var bounds := Rect2(-size * 0.5, -size * 0.946, size, size)
+	var final := FINAL_ROWS.has(element)
+	var sheet := FINAL_BURSTS if final else DEEP_BURSTS
+	var rows := FINAL_ROWS if final else BURST_ROWS
+	var row := float(rows[element]) * 128.0
+	var current := clampi(floori(frame), 0, 7)
+	var blend := smoothstep(0.15, 0.9, fposmod(frame, 1.0)) if current < 7 else 0.0
+	item.draw_texture_rect_region(sheet, bounds, Rect2(current * 128, row, 128, 128),
+		Color(1, 1, 1, alpha * (1.0 - blend)))
+	if blend > 0.0:
+		item.draw_texture_rect_region(sheet, bounds, Rect2((current + 1) * 128, row, 128, 128),
+			Color(1, 1, 1, alpha * blend))
 
 
 static func flight(item: CanvasItem, element: String, radius: float, time: float, opacity: float) -> void:

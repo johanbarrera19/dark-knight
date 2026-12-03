@@ -2,6 +2,7 @@ extends RefCounted
 ## Declarative sections. Floor entries give the exclusive right edge and tile
 ## row; row zero denotes a ravine. Shelves use start, length and height.
 
+const DEEP := preload("res://scripts/expansion/deep_circles.gd")
 const LIMBO := preload("res://scripts/expansion/limbo.gd")
 const LUJURIA := preload("res://scripts/expansion/lujuria.gd")
 const GULA := preload("res://scripts/expansion/gula.gd")
@@ -17,12 +18,14 @@ const ENEMIES := {"s": 0, "v": 1, "z": 2, "w": 3, "d": 4}
 const MAIN_ROUTE := [[1, 5], [1, 5], [1, 5], [1, 5]]
 
 static func for_circle(index: int) -> Array:
+	if index >= MAIN_ROUTE.size():
+		return DEEP.route(index - MAIN_ROUTE.size())
 	var authored: Array = [LIMBO.ZONES, LUJURIA.ZONES, GULA.ZONES, AVARICIA.ZONES][index]
 	return [authored[MAIN_ROUTE[index][0]], authored[MAIN_ROUTE[index][1]]]
 
 
 static func pocket(index: int) -> Dictionary:
-	var side_room: Dictionary = POCKETS.ZONES[index].duplicate(true)
+	var side_room: Dictionary = DEEP.pocket(index - MAIN_ROUTE.size()) if index >= MAIN_ROUTE.size() else POCKETS.ZONES[index].duplicate(true)
 	var first: Dictionary = for_circle(index)[0]
 	# Optional rooms remain attached to the first main district's secret wall.
 	side_room.owner = 0

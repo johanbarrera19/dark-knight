@@ -28,6 +28,7 @@ var _soul: AtlasTexture
 var _hero_portrait: TextureRect
 var boss_portrait: TextureRect
 var _boss_name := ""
+var _boss_pattern := ""
 var _boss_final := false
 var _boss_health := Vector2.ZERO
 var _boss_fill_health := 0.0
@@ -61,6 +62,7 @@ func _ready() -> void:
 	GameState.boss_visibility.connect(_show_boss)
 	GameState.boss_health_changed.connect(_set_boss_health)
 	GameState.boss_energy_changed.connect(_set_boss_energy)
+	GameState.boss_phase_changed.connect(_set_boss_pattern)
 	GameState.player_died.connect(func(): _show_boss(false, ""))
 	for id in GameState.POTIONS.ITEMS.size():
 		_potions.append(GameState.POTIONS.icon(id))
@@ -161,7 +163,13 @@ func _new_portrait(node_name: String, masked := true) -> TextureRect:
 	return portrait
 
 
+func _set_boss_pattern(phase: int, pattern: String, _mini: bool) -> void:
+	_boss_pattern = "Fase %d · %s" % [phase, pattern] if not pattern.is_empty() else ""
+	queue_redraw()
+
+
 func _show_boss(active: bool, display_name: String) -> void:
+	_boss_pattern = ""
 	_boss_name = display_name if active else ""
 	_boss_final = active and GameState.boss_is_final
 	if _boss_health_tween and _boss_health_tween.is_valid():
@@ -178,7 +186,8 @@ func _show_boss(active: bool, display_name: String) -> void:
 
 static func _boss_width(maximum: float) -> float:
 	var scale := clampf(log(maxf(maximum, 400.0) / 400.0) / log(2200.0 / 400.0), 0.0, 1.0)
-	return lerpf(MIN_BOSS_FRAME_WIDTH, MAX_BOSS_FRAME_WIDTH, scale)
+	var early_width := lerpf(MIN_BOSS_FRAME_WIDTH, 244.0, scale)
+	return lerpf(early_width, MAX_BOSS_FRAME_WIDTH, clampf((maximum - 2200.0) / 4600.0, 0.0, 1.0))
 
 
 func _boss_health_width(view_width: float) -> float:
@@ -226,10 +235,10 @@ func _stage_readout() -> String:
 		return "Fase 3/3    Guardián derrotado"
 	if level._arena_started:
 		return "Fase 3/3    Recinto del guardián"
-	var phase: int = clampi(level.expansion.current + 2, 1, 3)
+	var phase: int = clampi(level.expansion.current + (1 if level.level_index >= 4 else 2), 1, 3)
 	var foes: int = level.remaining.get(level.expansion.current, 0)
 	if level.expansion.inside and level.expansion.current == level.expansion.zones.size():
-		phase = 2
+		phase = 1 if level.level_index >= 4 else 2
 	return "Fase %d/3    Enemigos restantes: %d" % [phase, foes]
 
 
@@ -284,8 +293,11 @@ func _draw() -> void:
 			_boss_health_width(width), _boss_fill_health)
 		if _boss_energy.y > 0.0 or _boss_final:
 			_meter("ENERGÍA", "energy", _boss_energy.x, _boss_energy.y, 36, width)
-		_text(_boss_name, Vector2(width - 224, 74 if _boss_energy.y > 0.0 or _boss_final else 47),
-			143, 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+		_text(_boss_name, Vector2(width - 314, 74 if _boss_energy.y > 0.0 or _boss_final else 47),
+			233, 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+
+		if not _boss_pattern.is_empty():
+			_text(_boss_pattern, Vector2(width - 316, 91), 235, 11, BONE, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	if _boss_name.is_empty():
 		_draw_stage(width)
@@ -298,7 +310,12 @@ func _draw_stage(width: float) -> void:
 	var stage := String(level.data.name).to_upper()
 	_text(stage, Vector2(heading_x, 15), heading_width, 13, BONE, HORIZONTAL_ALIGNMENT_CENTER)
 	_sprite("divider", Rect2(heading_x, 17, heading_width, 12))
-	_text(_readout, Vector2(heading_x, 39), heading_width, 11, BONE, HORIZONTAL_ALIGNMENT_CENTER)
+	var phase_name := ""
+	if level.level_index >= 4 and level.expansion.inside:
+		phase_name = String(level.expansion._section(level.expansion.current).spec.name)
+	if not phase_name.is_empty():
+		_text(phase_name, Vector2(width * 0.5 - 126, 38), 252, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(_readout, Vector2(width * 0.5 - 114, 39 if phase_name.is_empty() else 52), 228, 11, BONE, HORIZONTAL_ALIGNMENT_CENTER)
 	_sprite("divider", Rect2(width * 0.5 - 32, 42, 64, 7), Color("#ce826f"))
 
 func _draw_souls(width: float) -> void:

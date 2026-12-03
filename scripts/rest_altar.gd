@@ -102,6 +102,8 @@ func open_sanctuary(id: String) -> void:
 	_weapon_action.pressed.connect(_select.bind("weapon"))
 	_armor_action = _button(menu, "Mejorar armadura", "UpgradeArmor")
 	_armor_action.pressed.connect(_select.bind("armor"))
+	var guard_action := _button(menu, "Reforzar la guardia", "UpgradeGuard")
+	guard_action.pressed.connect(_select.bind("guard"))
 	_health_action = _button(menu, "Aumentar salud", "UpgradeHealth")
 	_health_action.pressed.connect(_select.bind("health"))
 	_skill_action = _button(menu, "Mejorar habilidades", "UpgradeSkills")
@@ -112,9 +114,9 @@ func open_sanctuary(id: String) -> void:
 	_potion_inventory_button.pressed.connect(_select.bind("potion_inventory"))
 	_button(menu, "Salir", "CloseSanctuary").pressed.connect(_close)
 	_menu_options = {"": _restore_action, "weapon": _weapon_action, "armor": _armor_action,
-		"health": _health_action, "skill": _skill_action, "potion_shop": _potion_shop_button, "potion_inventory": _potion_inventory_button}
+		"guard": guard_action, "health": _health_action, "skill": _skill_action, "potion_shop": _potion_shop_button, "potion_inventory": _potion_inventory_button}
 	var glyphs: Array[Texture2D] = [FX.soul_icon(), SHARED_HUD.weapon_illustration(),
-		preload("res://Assets/ui/mobile/block.png"), preload("res://Assets/ui/mobile/life.png"),
+		preload("res://Assets/ui/mobile/block.png"), preload("res://Assets/ui/mobile/block.png"), preload("res://Assets/ui/mobile/life.png"),
 		preload("res://Assets/ui/mobile/recharge_energy.png"),
 		GameState.POTIONS.icon(0), GameState.POTIONS.icon(1), preload("res://Assets/ui/mobile/explore_interact.png")]
 	_normal_style = UIStyle.box(Color("#1d151e"), Color("#68524c"), 1, 2)
@@ -126,7 +128,7 @@ func open_sanctuary(id: String) -> void:
 		style.content_margin_bottom = 3
 	for index in menu.get_child_count():
 		var control := menu.get_child(index) as Button
-		control.custom_minimum_size.y = 24
+		control.custom_minimum_size.y = 23
 		control.add_theme_font_size_override("font_size", 13)
 		control.add_theme_constant_override("icon_max_width", 15)
 		control.add_theme_constant_override("h_separation", 5)
@@ -394,6 +396,8 @@ func _purchase() -> void:
 			success = GameState.upgrade_weapon(_target, _weapons.selected, quote.rank, quote.cost)
 		"armor":
 			success = GameState.upgrade_armor(_target, quote.rank, quote.cost)
+		"guard":
+			success = GameState.upgrade_guard(_target, quote.rank, quote.cost)
 		"health":
 			success = GameState.upgrade_health(_target, quote.rank, quote.cost)
 	if success:
@@ -534,23 +538,28 @@ func _update(message: String) -> void:
 	var weapon_offer := GameState.weapon_quote(index)
 	var armor_offer := GameState.armor_quote()
 	var health_offer := GameState.health_quote()
+	var guard_offer := GameState.guard_quote()
 	_balance.text = "Almas  %d" % GameState.souls
 	_life.text = "VIDA  %d / %d" % [roundi(GameState.health), GameState.max_health()]
 	var armor := "cael" if GameState.selected_character == GameState.KAEL else "rael"
 	_icon.texture = load(ART.ART + "armor-" + armor + ".png") if _mode == "armor" else SHARED_HUD.weapon_illustration()
 	if _mode == "health":
 		_icon.texture = preload("res://Assets/ui/mobile/life.png")
+	if _mode == "guard":
+		_icon.texture = preload("res://Assets/ui/mobile/block.png")
 	_current_weapon.text = "%s +%d · %.1f de daño" % [String(weapon.name).capitalize(), weapon_offer.rank, weapon_offer.current]
-	_current_weapon.visible = _mode not in ["armor", "health"]
+	_current_weapon.visible = _mode not in ["armor", "health", "guard"]
 	_current_armor.visible = _mode != "weapon"
 	_current_armor.text = "Armadura +%d · %d %% de protección" % [armor_offer.rank, roundi(armor_offer.current * 100)]
 	if _mode == "health":
 		_current_armor.text = "Salud máxima · %d PV" % health_offer.current
+	if _mode == "guard":
+		_current_armor.text = "%s +%d · %.1f %% bloqueado" % ["Parada" if GameState.selected_character == GameState.KAEL else "Escudo", guard_offer.rank, guard_offer.current * 100.0]
 	_weapons.visible = _mode == "weapon" and GameState.selected_character == GameState.KAEL
 	_techniques.visible = _mode == "skill"
 	_equip_row.visible = _techniques.visible and GameState.selected_character == GameState.KAEL
 	_equipment.visible = not _techniques.visible
-	_ranks.visible = _mode in ["weapon", "armor", "health"]
+	_ranks.visible = _mode in ["weapon", "armor", "guard", "health", "skill"]
 	_cancel.visible = not _mode.is_empty()
 	_confirm.visible = _cancel.visible
 	_status.text = message
@@ -562,6 +571,9 @@ func _update(message: String) -> void:
 	if _mode == "health":
 		_caption.text = "VITALIDAD"
 		_quote = health_offer
+	if _mode == "guard":
+		_caption.text = "REFUERZO DE GUARDIA"
+		_quote = guard_offer
 	_ranks.queue_redraw()
 	_confirm.disabled = _quote.cost <= 0 or GameState.souls < _quote.cost
 	_confirm.text = _offer_label()
@@ -580,6 +592,9 @@ func _update(message: String) -> void:
 	elif _mode == "weapon":
 		_benefit.text = "Rango %d → %d  ·  %.1f → %.1f de daño" % [_quote.rank, _quote.rank + 1, _quote.current, _quote.next]
 		_details.text = "Potencia los ataques básicos, cargados y las técnicas."
+	elif _mode == "guard":
+		_benefit.text = "Rango %d → %d · %.1f %% → %.1f %%" % [_quote.rank, _quote.rank + 1, _quote.current * 100.0, _quote.next * 100.0]
+		_details.text = "Por cada golpe de 50: %.1f → %.1f de energía desde Ira." % [_quote.energy, _quote.next_energy]
 	elif _mode == "health":
 		_benefit.text = "Rango %d → %d  ·  %d → %d PV" % [_quote.rank, _quote.rank + 1, _quote.current, _quote.next]
 		_details.text = "Aumento permanente de salud para este personaje."
@@ -597,7 +612,7 @@ func _draw_ranks() -> void:
 	var start := (_ranks.size.x - step * float(_quote.max_rank - 1)) * 0.5
 	for index in _quote.max_rank:
 		var acquired: bool = index < _quote.rank
-		var available: bool = index == _quote.rank and _quote.cost > 0
+		var available: bool = not acquired and index < int(_quote.available)
 		var tint := Color("#ffd691") if acquired else (Color("#cf9dff") if available else Color("#534652"))
 		var at := Vector2(start + index * step, 10.0)
 		if acquired or available:
@@ -621,9 +636,10 @@ func _update_skills() -> void:
 		var rank := GameState.skill_rank(item_id)
 		_techniques.set_item_text(item, "%s · Rango %d" % [name, rank])
 	_quote = GameState.skill_quote(id)
+	_ranks.queue_redraw()
 	var mounted := slots.find(id)
 	_caption.text = "TÉCNICAS" if mounted < 0 else "TÉCNICAS  ·  EQUIPADA EN ESPACIO %d" % (mounted + 1)
-	_benefit.text = "Rango %d / %d · %.1f de daño por golpe" % [_quote.rank, _quote.max_rank, _quote.current]
+	_benefit.text = "Rango %d / %d · %.1f de daño total" % [_quote.rank, _quote.max_rank, _quote.current]
 	if _quote.cost > 0:
 		_benefit.text = "Rango %d → %d · %.1f → %.1f de daño" % [_quote.rank, _quote.rank + 1, _quote.current, _quote.next]
 	_details.text = "%s\n%.1f de energía · %.2f s de reutilización" % [skill.hint, _quote.energy, _quote.cooldown]
@@ -639,7 +655,7 @@ func _offer_label() -> String:
 		return "Confirmar · %d almas" % _quote.cost
 	if _quote.rank >= _quote.max_rank:
 		return "Nivel máximo"
-	return "Desde " + String(InfernoStory.CIRCLES[_quote.required_circle].name)
+	return "Desde " + String(InfernoStory.CIRCLES[_quote.required_circle].name) if _quote.required_circle >= 0 else "Bloqueado"
 
 
 func _input(event: InputEvent) -> void:

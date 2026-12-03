@@ -1,7 +1,7 @@
 extends Node2D
 
 const VISUAL := preload("res://scripts/boss_attack_visual.gd")
-const GROUNDED := ["mark", "portals", "storm", "vault", "goldfall", "spires"]
+const GROUNDED := ["mark", "portals", "storm", "vault", "goldfall", "spires", "geyser"]
 
 var mode := "mark"
 var sigil_row := 0
@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 			enemy.voice_at("burst", global_position, "cast", 2, -4.0)
 		if ignited and not hit and age < warning + 0.18:
 			var offset := player.global_position - global_position
-			if absf(offset.x) < radius and offset.y <= 8 and offset.y > (-115.0 if mode in ["portals", "storm", "goldfall", "spires"] else -39.0):
+			if absf(offset.x) < radius and offset.y <= 8 and offset.y > (-115.0 if mode in ["portals", "storm", "goldfall", "spires", "geyser"] else -39.0):
 				hit = true
 				player.take_damage(damage, global_position, 0, false)
 	else:
@@ -47,6 +47,8 @@ func _physics_process(delta: float) -> void:
 			speed = speed.lerp(global_position.direction_to(player.global_position - Vector2(0, 32)) * 205, delta * 1.4)
 		if mode == "venom":
 			speed.y += delta * 70
+		elif mode == "rock":
+			speed.y += delta * 250
 		var next := global_position + speed * delta
 		if mode == "wave":
 			var feet := _surface_at(next + Vector2(0, 18))
@@ -103,14 +105,16 @@ func _ground_shape() -> String:
 		"portals":
 			return "vortex"
 		"storm":
-			return "lightning"
+			return "beam" if element == "inquisitor" else "lightning"
 		"vault":
 			return "stone"
 		"goldfall":
 			return "bloodfall" if element == "countess" else "beam"
+		"geyser":
+			return {"flegias":"soul","inquisitor":"flame","minotaur":"stone"}.get(element, "flame")
 		"spires":
-			return {"guardian": "soul", "countess": "crystal", "cerberus": "flame", "king": "crystal"}[element]
-	return {"guardian": "soul", "countess": "crystal", "cerberus": "flame", "king": "stone", "venom": "pool"}[element]
+			return {"guardian": "soul", "countess": "crystal", "cerberus": "flame", "king": "crystal"}.get(element, "stone")
+	return {"guardian": "soul", "countess": "crystal", "cerberus": "flame", "king": "stone", "venom": "pool", "inquisitor": "flame", "flegias": "soul", "minotaur": "stone"}.get(element, "stone")
 
 
 func _burst(at: Vector2) -> void:
@@ -143,6 +147,13 @@ func _draw() -> void:
 		VISUAL.wave(self, element, radius, age, opacity)
 		return
 	draw_set_transform(origin, speed.angle())
+	if mode in ["rock", "ice_shard"]:
+		draw_set_transform(origin, age * 13.0)
+		var outline := PackedVector2Array([Vector2(-13,-4), Vector2(-6,-12), Vector2(5,-9),
+			Vector2(12,-3), Vector2(8,9), Vector2(-5,11)])
+		draw_colored_polygon(outline, Color("#a6d8ed") if mode == "ice_shard" else Color("#392b35"))
+		draw_polyline(outline, Color(tint, opacity), 2.0, true)
+		return
 	if VISUAL.projectile(self, element, radius, age, opacity):
 		VISUAL.flight(self, element, radius, age, opacity * 0.40)
 		return

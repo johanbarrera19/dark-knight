@@ -6,7 +6,7 @@ const WORN := preload("res://scripts/world_interaction_art.gd")
 const VORTEX := preload("res://scripts/portal_vortex.gdshader")
 const LIGHT := preload("res://Assets/fx/light.png")
 const BANNER := preload("res://Assets/world/props/banner.png")
-const SPIRIT := [Color("#af71ff"), Color("#f14d68"), Color("#9bc956"), Color("#ffbf52")]
+const SPIRIT := [Color("#af71ff"), Color("#f14d68"), Color("#9bc956"), Color("#ffbf52"), Color("#75cbb0"), Color("#ff8c54"), Color("#eb566e"), Color("#9dd18a"), Color("#8cbfff")]
 const PORTAL_FRAME := Rect2(-52, -112, 104, 112)
 const PORTAL_APERTURE := Rect2(-25, -85, 50, 77)
 
@@ -217,7 +217,7 @@ func _draw_lever() -> void:
 	var tip := center + Vector2(0, -29).rotated(angle)
 	_chain(tip, Vector2(16, -6), 5.0, 1)
 	draw_set_transform(center, angle)
-	draw_texture_rect_region(WORN.TEXTURE, Rect2(-5, -32, 10, 35), WORN.region(WORN.Part.HANDLE, circle))
+	draw_texture_rect_region(WORN.atlas(circle), Rect2(-5, -32, 10, 35), WORN.region(WORN.Part.HANDLE, circle))
 	draw_set_transform(Vector2.ZERO)
 
 	_rune(Vector2(0, -8), 3, 0)

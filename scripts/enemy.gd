@@ -48,6 +48,58 @@ const DATA := [
 	},
 ]
 
+const DEEP_VARIANTS := [
+	[
+		["Caballero de la ira",0,"duelist",1.20,1.05,1.13,72],
+		["Alma furiosa",1,"dash",0.85,1.40,0.91,68],
+		["Guerrero condenado",0,"shield",1.30,0.94,1.12,72],
+		["Bestia de la Estigia",3,"dash",1.02,1.22,1.10,72],
+		["Espectro de la niebla",1,"bolts",0.78,1.09,1.06,76],
+		["Demonio de los grilletes",3,"reach",1.33,0.98,1.18,80],
+		["Barquero condenado",2,"reach",1.35,1.12,1.15,72],
+	],
+	[
+		["Sacerdote corrompido",4,"summoner",0.85,1.10,1.08,76],
+		["Caballero profanado",0,"shield",1.65,0.94,1.22,78],
+		["Hechicero infernal",1,"bolts",0.95,1.06,1.16,76],
+		["Esqueleto de la pira",0,"duelist",1.28,1.18,1.12,71],
+		["Espectro del sepulcro",1,"dash",0.98,1.30,1.13,78],
+		["Guardián de la cripta",2,"reach",1.45,1.04,1.34,88],
+		["Demonio de las brasas",3,"bolts",1.05,1.04,1.29,78],
+	],
+	[
+		["Centauro del Flegetonte",3,"archer",1.33,1.28,1.20,87],
+		["Guerrero ensangrentado",0,"duelist",1.55,1.23,1.27,81],
+		["Bestia corrompida",3,"dash",1.15,1.38,1.22,72],
+		["Arpía del bosque",1,"dive",0.96,1.35,1.23,83],
+		["Árbol poseído",2,"reach",1.61,0.72,1.33,93],
+		["Caballero infernal",0,"shield",1.77,1.15,1.40,83],
+		["Demonio de fuego",3,"bolts",1.26,1.20,1.38,77],
+		["Verdugo acorazado",2,"reach",1.78,1.04,1.56,96],
+	],
+	[
+		["Falso profeta", 4, "summoner", 1.0, 1.14, 1.3, 78],
+		["Demonio enmascarado", 3, "dash", 1.17, 1.45, 1.31, 81],
+		["Caballero impostor", 0, "shield", 2.0, 1.19, 1.43, 83],
+		["Hechicero del engaño", 1, "bolts", 1.02, 1.29, 1.3, 78],
+		["Espectro de los dobles", 1, "feint", 1.0, 1.42, 1.32, 82],
+		["Malebranche de la brea", 3, "duelist", 1.21, 1.34, 1.49, 87],
+		["Bestia de la emboscada", 3, "dive", 0.95, 1.53, 1.31, 70],
+		["Escriba de las fosas", 4, "bolts", 1.18, 1.11, 1.28, 76],
+	],
+	[
+		["Caballero congelado", 0, "shield", 2.12, 1.27, 1.56, 82],
+		["Alma traidora", 1, "feint", 1.04, 1.48, 1.43, 76],
+		["Espectro del hielo", 1, "bolts", 1.04, 1.32, 1.43, 81],
+		["Demonio alado", 3, "dive", 1.26, 1.46, 1.48, 85],
+		["Guardián de Cocito", 2, "shield", 1.7, 0.98, 1.52, 96],
+		["Verdugo infernal", 3, "reach", 1.46, 1.23, 1.58, 94],
+		["Sabueso de hielo", 3, "dash", 1.22, 1.58, 1.49, 72],
+		["Guardia de Lucifer", 0, "duelist", 2.05, 1.34, 1.6, 85],
+	],
+]
+const PROJECTILE := preload("res://Scenes/FX/Projectile.tscn")
+
 const SHADOW_TEX := preload("res://Assets/fx/shadow.png")
 const LIGHT_TEX := preload("res://Assets/fx/light.png")
 const DOT_TEX := preload("res://Assets/fx/dot_red.png")
@@ -65,6 +117,9 @@ signal died
 
 @export var enemy_type: Type = Type.SKELETON
 
+var variant := -1
+var role := ""
+var summoned := false
 var data: Dictionary
 var hp := 1.0
 var max_hp := 1.0
@@ -108,12 +163,28 @@ var aura: PointLight2D
 
 func _ready() -> void:
 	add_to_group("enemies")
-	data = DATA[int(enemy_type)]
-	style = STYLE[int(enemy_type)]
+	if variant >= 0:
+		var circle := clampi(GameState.level_index - 4, 0, DEEP_VARIANTS.size() - 1)
+		var entry: Array = DEEP_VARIANTS[circle][variant]
+		enemy_type = entry[1]
+		role = entry[2]
+		data = DATA[int(enemy_type)].merged({
+			"name": entry[0], "frames": "res://Assets/enemies/deep/%d_%d.tres" % [circle, variant],
+			"scale": 1.0, "hp": float(DATA[enemy_type].hp) * float(entry[3]),
+			"speed": float(DATA[enemy_type].speed) * float(entry[4]),
+			"damage": float(DATA[enemy_type].damage) * float(entry[5]),
+			"bh": float(entry[6]), "detect": 430.0 + circle * 34,
+			"range": 94.0 if role == "reach" else 55.0,
+		}, true)
+		style = STYLE[int(enemy_type)].merged({"hop": role in ["duelist","dash","dive","archer","shield","feint"],
+			"guard": role == "shield" or role == "duelist"}, true)
+	else:
+		data = DATA[int(enemy_type)]
+		style = STYLE[int(enemy_type)]
 	_circle = clampi(GameState.level_index, 0, GameState.ECONOMY.ENEMY_HEALTH.size() - 1)
 	_pressure = mini(_circle, 3) / 3.0
-	_awareness = lerpf(1.06, 1.37, _pressure)
-	_tempo = lerpf(1.0, 0.70, _pressure)
+	_awareness = lerpf(1.06, 1.37, _pressure) + maxi(_circle - 3, 0) * 0.035
+	_tempo = lerpf(1.0, 0.70, _pressure) - maxi(_circle - 3, 0) * 0.035
 	_scan_interval = lerpf(0.14, 0.06, _pressure)
 	_scan_wait = randf_range(0.0, _scan_interval)
 	max_hp = float(data.hp) * GameState.ECONOMY.ENEMY_HEALTH[_circle]
@@ -164,7 +235,7 @@ func _ready() -> void:
 		add_child(anim_sprite)
 		sprite = anim_sprite
 
-	base_sprite_y = -112.0 * float(data.scale)
+	base_sprite_y = -52.0 if variant >= 0 else -112.0 * float(data.scale)
 	sprite.scale = Vector2(float(data.scale), float(data.scale))
 	sprite.position = Vector2(0, base_sprite_y)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -309,13 +380,15 @@ func _run_ai(delta: float) -> void:
 			var pace := 0.83 + 0.17 * sin(anim_time * 8.0) if enemy_type == Type.ZOMBIE else 1.16
 			var near_height := absf(offset.y) < 58.0
 			var spacing := float(data.range) * 0.62
-			if enemy_type == Type.SOLDIER:
+			if role in ["archer","bolts","summoner"]:
+				spacing = 205.0
+			elif enemy_type == Type.SOLDIER:
 				spacing = 67.0
 			var move_dir := dir
 			if near_height and distance < spacing:
-				move_dir = -dir if enemy_type == Type.SOLDIER and distance < 44.0 else 0
+				move_dir = -dir if (enemy_type == Type.SOLDIER and distance < 44.0) or (spacing > 190.0 and distance < 108.0) else 0
 			velocity.x = move_dir * float(data.speed) * pace * (1.0 + 0.19 * _pressure) if move_dir != 0 and _safe_step(move_dir, 31.0) else 0.0
-			if not _try_support(distance) and cooldown <= 0.0 and absf(offset.y) < 68.0 and distance < 184.0:
+			if not _try_support(distance) and cooldown <= 0.0 and absf(offset.y) < 68.0 and distance < (365.0 if role in ["bolts","archer","summoner"] else 184.0):
 				if _scan_wait <= 0.0:
 					_scan_wait = _scan_interval
 					if _clear_path(player):
@@ -341,7 +414,7 @@ func _run_ai(delta: float) -> void:
 				_execute_action(distance, absf(offset.y))
 		"lunge":
 			timer -= delta
-			velocity.x = dir * (320.0 if enemy_type == Type.WEREWOLF else 360.0)
+			velocity.x = dir * (403.0 if role == "dive" else (320.0 if enemy_type == Type.WEREWOLF else 360.0))
 			if not _safe_step(dir, 44.0):
 				velocity.x = 0.0
 				timer = 0.0
@@ -352,7 +425,7 @@ func _run_ai(delta: float) -> void:
 
 
 func _try_support(distance: float) -> bool:
-	if enemy_type != Type.SOLDIER or support_charges <= 0 or cooldown > 0.0 or _support_wait > 0.0 or distance < 37.0:
+	if variant >= 0 or enemy_type != Type.SOLDIER or support_charges <= 0 or cooldown > 0.0 or _support_wait > 0.0 or distance < 37.0:
 		return false
 	_support_wait = 0.24
 	support_target = _wounded_ally()
@@ -363,6 +436,19 @@ func _try_support(distance: float) -> bool:
 
 
 func _choose_attack(distance: float) -> void:
+	if role == "feint" and distance > 64.0 and distance < 176.0 and _safe_step(dir, 69.0):
+		_cast_decoy()
+		_begin_attack("lunge")
+		return
+	if role == "summoner" and not summoned and distance > 95.0 and distance < 270.0:
+		_begin_attack("summon")
+		return
+	if role in ["archer","bolts","summoner"] and distance > 85.0:
+		_begin_attack("volley")
+		return
+	if role == "dive" and distance > 72.0 and _safe_step(dir, 70.0):
+		_begin_attack("dive")
+		return
 	if distance < 110.0 and player.get("state") == "attack" and guard_cd <= 0.0:
 		if enemy_type == Type.VAMPIRE and _safe_step(-dir, 57.0):
 			state = "evade"
@@ -371,7 +457,7 @@ func _choose_attack(distance: float) -> void:
 			velocity.x = -dir * 218.0
 			Sfx.enemy("rush", enemy_type, global_position)
 			return
-		if bool(style.guard) and randf() < 0.18:
+		if bool(style.guard) and randf() < (0.42 if role == "shield" else 0.18):
 			guard_cd = 2.5
 			_start_guard()
 			return
@@ -457,10 +543,28 @@ func _update_rays() -> void:
 	wall_ray.force_raycast_update()
 
 
+func _cast_decoy() -> void:
+	var pose := sprite as AnimatedSprite2D
+	var echo := Sprite2D.new()
+	echo.texture = pose.sprite_frames.get_frame_texture(pose.animation, pose.frame)
+	echo.position = position + sprite.position - Vector2(dir * 44, 0)
+	echo.texture_filter = TEXTURE_FILTER_NEAREST
+	echo.scale = sprite.scale
+	echo.flip_h = pose.flip_h
+	echo.modulate = Color("#9bc79066") if _circle == 7 else Color("#adc8ff88")
+	get_parent().add_child(echo)
+	var fade := echo.create_tween()
+	fade.tween_property(echo, "modulate:a", 0.0, .56)
+	fade.tween_callback(echo.queue_free)
+	FX.spark(get_parent(), global_position - Vector2(0, 45), echo.modulate, 8)
+
+
 func _begin_attack(kind: String) -> void:
 	state = "attack"
 	action = kind
 	timer = float(data.windup) * lerpf(1.04, 0.79, _pressure) + (0.16 if kind in ["howl", "mend", "bite"] else 0.0)
+	if kind in ["volley","summon","dive"] or role == "feint":
+		timer += 0.33
 	attack_connected = false
 	(sprite as AnimatedSprite2D).play("attack")
 	(sprite as AnimatedSprite2D).set_frame_and_progress(0, 0.0)
@@ -473,6 +577,39 @@ func _begin_attack(kind: String) -> void:
 func _execute_action(adist: float, ydist: float) -> void:
 	sprite.modulate = Color.WHITE
 	match action:
+		"volley":
+			var count := 2 if role == "bolts" and _circle >= 6 else 1
+			var origin := global_position + Vector2(dir * 26, -45)
+			var aim := origin.direction_to(player.global_position - Vector2(0, 35))
+			for i in count:
+				var projectile := PROJECTILE.instantiate()
+				projectile.position = get_parent().to_local(origin)
+				projectile.velocity = aim.rotated(i * 0.16) * (350.0 if role == "archer" else 270.0)
+				projectile.damage = float(data.damage) * _damage_scale * 0.78
+				if role == "archer":
+					projectile.texture_path = "res://Assets/fx/deep_arrow.png"
+				elif _circle == 8:
+					projectile.texture_path = "res://Assets/fx/cocytus_shard.png"
+				projectile.visual_scale = 0.70 if role == "archer" else 0.46
+				get_parent().add_child(projectile)
+			_recover(0.86)
+		"summon":
+			summoned = true
+			var feet := global_position + Vector2(-dir * 60, 0)
+			if not _safe_step(-dir, 65):
+				feet = global_position
+			FX.invocation(get_parent(), feet - Vector2(0, 30), 4, 64, 0.47)
+			var wraith: CharacterBody2D = load("res://Scenes/Enemies/Enemy.tscn").instantiate()
+			wraith.variant = 4
+			wraith.position = get_parent().to_local(feet) - Vector2(0, 3)
+			get_parent().add_child(wraith)
+			wraith.hp *= 0.55
+			wraith.max_hp = wraith.hp
+			_recover(0.75)
+		"dive":
+			state = "lunge"
+			timer = 0.38
+			velocity.y = -245.0
 		"lunge":
 			state = "lunge"
 			timer = 0.26
@@ -503,7 +640,7 @@ func _execute_action(adist: float, ydist: float) -> void:
 			var reach := 44.0 if bite else float(data.range) + (26.0 if infection else 17.0)
 			if adist < reach and ydist < 62.0:
 				_strike_player(1.18 if bite else (0.78 if action == "followup" else 1.0))
-			combo_followup = action == "melee" and enemy_type in [Type.SKELETON, Type.VAMPIRE] and randf() < lerpf(0.44, 0.72, _pressure)
+			combo_followup = action == "melee" and (role == "duelist" or enemy_type in [Type.SKELETON, Type.VAMPIRE]) and randf() < lerpf(0.44, 0.72, _pressure)
 			_recover(0.32 if combo_followup else 0.50)
 
 
@@ -673,7 +810,7 @@ func _die() -> void:
 	if not source.is_empty() and not GameState.exploration_flags.has(source):
 		var drop := preload("res://scripts/soul_drop.gd").new()
 		drop.source = source
-		drop.value = GameState.ECONOMY.enemy_reward(int(enemy_type), bool(get_meta("soul_veteran", false)), _circle)
+		drop.value = GameState.ECONOMY.enemy_reward(int(enemy_type), role in ["shield","reach"] or bool(get_meta("soul_veteran", false)), _circle)
 		drop.position = get_parent().to_local(global_position-Vector2(0,25))
 		get_parent().add_child.call_deferred(drop)
 	Sfx.enemy("death", enemy_type, global_position, 2)
@@ -683,6 +820,9 @@ func _die() -> void:
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(sprite, "modulate:a", 0.0, 0.75)
+	if variant >= 0:
+		tw.tween_property(sprite, "rotation", -dir * 1.07, 0.58).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(sprite, "position:y", base_sprite_y + 25, 0.58)
 	await get_tree().create_timer(0.85).timeout
 	queue_free()
 

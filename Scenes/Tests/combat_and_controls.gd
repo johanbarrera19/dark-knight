@@ -22,7 +22,7 @@ func _run() -> void:
 	await _menus()
 	await _combat(GameState.KAEL)
 	await _combat(GameState.KNIGHT)
-	for circle in GameState.LEVEL_SCENES.size():
+	for circle in range(4):
 		await _arena(circle)
 	Sfx.stop_music()
 	await _wait(0.35)
@@ -116,6 +116,11 @@ func _combat(hero: String) -> void:
 	_check(sanctuary._mode == "weapon", "D-pad and A enter sanctuary upgrades")
 	await _tap(JOY_BUTTON_B)
 	_check(is_instance_valid(sanctuary) and sanctuary._mode.is_empty(), "B returns from upgrades")
+	for i in 2:
+		await _tap(JOY_BUTTON_DPAD_DOWN)
+	await _tap(JOY_BUTTON_A)
+	_check(sanctuary._mode == "guard", "controller reaches guard upgrades")
+	await _tap(JOY_BUTTON_B)
 	for i in 3:
 		await _tap(JOY_BUTTON_DPAD_DOWN)
 	await _tap(JOY_BUTTON_A)

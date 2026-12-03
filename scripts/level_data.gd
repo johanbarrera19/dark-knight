@@ -2,6 +2,8 @@ class_name LevelData
 extends RefCounted
 
 const TILE := 48
+const DEEP := preload("res://scripts/expansion/deep_circles.gd")
+
 
 # # terreno, = repisa, ^ pinchos, ! trampa por pulsos, ~ sangre.
 # P inicio, E salida, G antesala del jefe, B jefe, h orbe oculto.
@@ -83,7 +85,7 @@ const LEVELS := [
 		],
 	},
 	{
-		"name": "LA CATEDRAL DEL REY CAÍDO", "theme": "cathedral", "next": -1,
+		"name": "LA CATEDRAL DEL REY CAÍDO", "theme": "cathedral", "next": 4,
 		"tint": Color(0.8, 0.65, 0.76), "trap_damage": 20.0,
 		"map": [
 			"..................................................................................................................",
@@ -111,4 +113,6 @@ const LEVELS := [
 
 
 static func get_level(index: int) -> Dictionary:
+	if index >= LEVELS.size() and index < LEVELS.size() + (DEEP.THEMES.size() + DEEP.END.THEMES.size()):
+		return DEEP.exterior(index - LEVELS.size())
 	return LEVELS[clampi(index, 0, LEVELS.size() - 1)]

@@ -7,9 +7,14 @@ const PROP_PLANS := [
 	[["demon_censer",270,160],["chain_reliquary",795,195],["thorn_statue",1290,194]],
 	[["bone_altar",240,148],["fossil_jaw",730,232],["bone_altar",1320,120]],
 	[["gilded_guard",340,198],["gilded_guard",1280,230]],
+	[["dead_cypress",240,164],["skiff",570,94],["styx_ruin",1100,243],["skiff",1470,73]],
+	[["sarcophagus",260,86],["tomb_statue",580,195],["dis_glass",1090,325],["sarcophagus",1500,86]],
+	[["river_bastion",220,218],["basalt_ruin",540,196],["fallen_guard",1020,61],["basalt_ruin",1460,229]],
+	[["fraud_cage",260,156],["fraud_statue",650,242],["fraud_arch",1250,250],["fraud_mask",1560,163]],
+	[["ice_chain",225,240],["frozen_soul",660,196],["ice_arch",1220,268],["ice_chain",1610,224]],
 ]
-const TRAPS := [["hands","rune"],["guillotine","rune"],["poison","flame"],["crusher","flame"]]
-const MINIONS := [2,1,3,0]
+const TRAPS := [["hands","rune"],["guillotine","rune"],["poison","flame"],["crusher","flame"],["hands","poison"],["flame","rune"],["blood","cinder"],["poison","rune"],["icicle","frost"]]
+const MINIONS := [2,1,3,0,2,4,3,4,0]
 var span: Rect2
 var _level: Node2D
 var _traps: Array[Node2D]
@@ -100,12 +105,14 @@ func _summon() -> void:
 	var boss: Node2D = _level.boss
 	var side := -1.0 if actor.position.x < boss.position.x else 1.0
 	var at := Vector2(clampf(actor.position.x-side*260,span.position.x+76,span.end.x-76),GROUND)
-	FX.invocation(self,at-Vector2(0,35),[0,5,4,3][_level.level_index],100,0.72)
+	FX.invocation(self,at-Vector2(0,35),[0,5,4,3,0,4,5,5,0][_level.level_index],100,0.72)
 	await get_tree().create_timer(0.75,false).timeout
 	if not boss.active or actor.dead:
 		return
 	var enemy: CharacterBody2D = _level.ENEMY_SCENE.instantiate()
 	enemy.enemy_type = MINIONS[_level.level_index]
+	if _level.level_index >= 4:
+		enemy.variant = [1, 4, 6, 5, 1][_level.level_index - 4]
 	add_child(enemy)
 	enemy.global_position = at-Vector2(0,2)
 	enemy.hp = 40+_level.level_index*8

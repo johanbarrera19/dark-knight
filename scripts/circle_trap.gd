@@ -6,6 +6,11 @@ const TRAP_ART := [
 	preload("res://Assets/world/mechanisms/traps_village.png"),
 	preload("res://Assets/world/mechanisms/traps_catacombs.png"),
 	preload("res://Assets/world/mechanisms/traps_cathedral.png"),
+	preload("res://Assets/world/mechanisms/traps_styx.png"),
+	preload("res://Assets/world/mechanisms/traps_dis.png"),
+	preload("res://Assets/world/mechanisms/traps_violence.png"),
+	preload("res://Assets/world/mechanisms/traps_malebolge.png"),
+	preload("res://Assets/world/mechanisms/traps_cocytus.png"),
 ]
 const PART_SIZE: Array[Vector2] = [
 	Vector2(40,40), Vector2(36,36), Vector2(42,42), Vector2(62,54), Vector2(62,54), Vector2(36,62),
@@ -13,7 +18,7 @@ const PART_SIZE: Array[Vector2] = [
 	Vector2(24,22), Vector2(24,8), Vector2(48,12), Vector2(17,56),
 ]
 const HEADS := {"saw": 0, "blade": 1, "axe": 2, "guillotine": 3, "block": 4, "crusher": 5}
-const SPELLS := {"flame": 16, "blood": 20, "poison": 24, "rune": 28}
+const SPELLS := {"flame": 16, "blood": 20, "poison": 24, "rune": 28, "frost": 16}
 const SETTINGS := {
 	"guillotine": [0.96, 0.68, "#cbb6bf"],
 	"spikes": [0.23, 0.42, "#cba67e"],
@@ -30,8 +35,14 @@ const SETTINGS := {
 	"saw": [0.87, 0.86, "#bfb4a7"],
 	"pressure": [0.20, 0.55, "#ce934e"],
 	"crusher": [1.04, 0.88, "#b89682"],
+	"roots": [0.45, 0.54, "#9cb28f"],
+	"cinder": [1.18, 0.51, "#ff7c55"],
+	"icicle": [1.0, .48, "#b4e0fc"],
+	"frost": [.79, .64, "#acd6fd"],
+	"ice_spikes": [.30, .52, "#9dc2ed"],
 }
-const INFERNAL := ["flame", "blood", "poison", "rune", "hands"]
+const INFERNAL := ["flame", "blood", "poison", "rune", "hands", "roots", "cinder"]
+const AUDIO_ALIASES := {"roots": "hands", "cinder": "flame", "frost": "rune", "icicle": "flame", "ice_spikes": "spikes"}
 const REST := 1.65
 const FLOOR_APPEAR := 0.075
 const FLOOR_RETRACT := 0.22
@@ -113,7 +124,8 @@ func _physics_process(delta: float) -> void:
 				_spent = false
 				_arrow_stopped = false
 				_struck_enemies.clear()
-				var effect := "traps/%s/active" % kind
+				var cue: String = AUDIO_ALIASES.get(kind, kind)
+				var effect := "traps/%s/active" % cue
 				if motif in ["branch", "bridge"]:
 					effect = "traps/" + motif
 				var source := global_position + (_moving_head() if kind in ["blade", "axe", "saw"] else Vector2.ZERO)
@@ -157,7 +169,7 @@ func trigger() -> bool:
 	elapsed = 0.0
 	phase = 1
 	show()
-	Sfx.play_at("traps/%s/warn" % kind, global_position, 3)
+	Sfx.play_at("traps/%s/warn" % AUDIO_ALIASES.get(kind, kind), global_position, 3)
 	FX.dust(get_parent(), global_position, 4)
 	queue_redraw()
 	return true
@@ -232,12 +244,13 @@ func _check_hit(previous: float) -> void:
 		_spent = true
 		if (_springs_from_floor() or kind == "rune") and _player.dodge_guard > 0.0:
 			return
-		Sfx.play_at("traps/%s/impact" % kind, _player.global_position, 2)
+		var cue: String = AUDIO_ALIASES.get(kind, kind)
+		Sfx.play_at("traps/%s/impact" % cue, _player.global_position, 2)
 		_player.take_damage(damage, global_position, 0, kind not in INFERNAL)
 		if floor_knockup > 0.0 and not _player.dead:
 			_player.velocity.y = -floor_knockup
-		if kind == "hands":
-			_player.apply_slow(1.35)
+		if kind in ["hands", "frost"]:
+			_player.apply_slow(1.35 if kind == "hands" else .82)
 
 
 func _arrow(time: float) -> Vector2:
@@ -249,7 +262,7 @@ func _radius() -> float:
 
 
 func _springs_from_floor() -> bool:
-	return kind in ["spikes", "hands"]
+	return kind in ["spikes", "hands", "roots", "ice_spikes"]
 
 
 func _stroke() -> float:
@@ -295,13 +308,15 @@ func _zone() -> Rect2:
 			return Rect2(lerpf(-96.0, -23.0, _stroke()), -67, 24, 66)
 		"flame", "blood":
 			return Rect2(-21, -80.0 * sin(PI * clampf(elapsed / float(_settings[1]), 0.0, 1.0)), 42, 80.0 * sin(PI * clampf(elapsed / float(_settings[1]), 0.0, 1.0)))
-		"spikes", "hands":
+		"spikes", "hands", "roots", "ice_spikes":
 			var span := floor_span if kind == "spikes" else 54.0
 			var reach := (SPIKE_HEIGHT if kind == "spikes" else HAND_HEIGHT) * _stroke()
 			return Rect2(-span * 0.5, -reach, span, reach)
+		"cinder", "icicle":
+			return Rect2(-24, -84, 48, 84)
 		"poison":
 			return Rect2(-52, -52, 104, 50)
-		"rune":
+		"rune", "frost":
 			return Rect2(-40, -52, 80, 51)
 		_:
 			return Rect2(-27, -28, 54, 28)
@@ -366,7 +381,16 @@ func _draw() -> void:
 			for i in range(4):
 				var dy := descent * descent * (51 + i % 3 * 12)
 				_draw_part(34 if motif == "bridge" else 9, Rect2(-44 + i * 22, dy, 22, 10), lit)
-		"spikes", "hands":
+		"cinder", "icicle":
+			var zone := _zone()
+			_draw_part(14, Rect2(-25,-4,50,6))
+			if warning:
+				var drop := smoothstep(0.0, float(_settings[0]), elapsed)
+				_draw_part(16 + int(elapsed * 13) % 4, Rect2(-14, lerpf(-230,-32,drop),28,48))
+				draw_dashed_line(Vector2(-24,-2), Vector2(24,-2), signal_color, 2, 5)
+			elif active:
+				_draw_part(16 + mini(3,int(elapsed * 10)), zone, Color(1,1,1,1.0 - elapsed / float(_settings[1])))
+		"spikes", "hands", "roots", "ice_spikes":
 			_draw_floor_trap(lit, signal_color, warning)
 		_:
 			var zone := _zone()
@@ -378,7 +402,7 @@ func _draw() -> void:
 				var blend := smoothstep(0.2, 1.0, fposmod(frame, 1.0))
 				_draw_part(first + current, zone, Color(1, 1, 1, 1.0 - blend))
 				_draw_part(first + (current + 1) % 4, zone, Color(1, 1, 1, blend))
-			elif phase == 3 and kind in ["poison", "rune"] and elapsed < 0.26:
+			elif phase == 3 and kind in ["poison", "rune", "frost"] and elapsed < 0.26:
 				var fade := 0.42 * (1.0 - smoothstep(0.0, 0.26, elapsed))
 				var first: int = SPELLS[kind]
 				_draw_part(first + 3, zone, Color(1, 1, 1, fade))
@@ -400,7 +424,7 @@ func _region(slot: int) -> Rect2:
 	if slot < 16:
 		size = PART_SIZE[slot]
 	elif slot >= 32:
-		size = Vector2(22, 13) if slot == 34 else Vector2(62, 54)
+		size = {34: Vector2(22, 13), 35: Vector2(56, 62)}.get(slot, Vector2(62, 54))
 	return Rect2(Vector2((slot % 8) * 64, (slot >> 3) * 64), size)
 
 
@@ -432,12 +456,15 @@ func _draw_floor_trap(lit: Color, signal_color: Color, warning: bool) -> void:
 	var width := zone.size.x / count
 	for i in range(count):
 		_draw_part(14, Rect2(zone.position.x + i * width, -4, width, 6), lit)
-	if kind == "hands":
+	if kind in ["hands","roots"]:
 		if warning:
 			var ring := _region(28)
 			ring.position.y += 50
 			ring.size.y = 12
 			draw_texture_rect_region(_art, Rect2(-27, -11, 54, 13), ring, signal_color)
+		if kind == "roots":
+			_reveal(35, zone.position.x, zone.size.x, zone.size.y, HAND_HEIGHT)
+			return
 		for i in HAND_OFFSETS.size():
 			var height: float = zone.size.y * HAND_REACH[i]
 			_reveal(11, HAND_OFFSETS[i] - 7.0, 14.0, height, HAND_HEIGHT * HAND_REACH[i])

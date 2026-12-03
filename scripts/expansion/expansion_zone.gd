@@ -2,6 +2,8 @@ extends Node2D
 ## One authored district. Terrain is static; visual sections and living
 ## residents become active only when the explorer approaches.
 
+const ROUTE_BOSS := preload("res://scripts/circle_boss.gd")
+const BOSS_PROFILES := preload("res://scripts/circle_boss_data.gd")
 const DATA := preload("res://scripts/expansion/expansion_data.gd")
 const SURFACES := preload("res://scripts/level_art_surfaces.gd")
 const CHUNK_COLUMNS := 16
@@ -11,7 +13,7 @@ const MECHANISM := preload("res://scripts/level_mechanism.gd")
 const GLOW := preload("res://Assets/fx/light.png")
 const SMOKE := preload("res://Assets/fx/smoke.png")
 const FLAME := preload("res://Assets/world/props/flame.gdshader")
-const LIGHTS := [Color("#a6b486"), Color("#da9578"), Color("#dd7963"), Color("#dca869")]
+const LIGHTS := [Color("#a6b486"), Color("#da9578"), Color("#dd7963"), Color("#dca869"), Color("#7aa68c"), Color("#e38345"), Color("#d66158"), Color("#a18cc0"), Color("#86acdb")]
 const LANDMARKS := {
 	"olvidados":["wayward_shrine","moss_cross"], "raices":["spectral_grave","wayward_shrine"],
 	"cementerio":["funerary_shrine","spectral_grave"], "santuario":["moss_cross","funerary_shrine"],
@@ -53,6 +55,7 @@ const GAUNTLETS := {
 signal niche_opened(index: int)
 
 var spec: Dictionary
+var _route_boss: CharacterBody2D
 var level: Node2D
 var exploration: Node2D
 var painter: Node2D
@@ -91,6 +94,9 @@ func install(owner_level: Node2D, plan: Dictionary, start_x: float) -> void:
 	start = foot(2.35)
 	_build_terrain()
 	_build_sign()
+	_build_inscriptions()
+	if spec.has("champion"):
+		_build_champion()
 	_build_task()
 	_build_secrets()
 	if spec.has("prize"):
@@ -175,6 +181,35 @@ func _build_sign() -> void:
 	stone.z_index = -2
 	stone.scale = Vector2.ONE * .82
 	exploration._watch(stone, "Leer la inscripción", exploration._read.bind(spec.name, spec.sign))
+
+
+func _build_inscriptions() -> void:
+	for entry in spec.get("inscriptions", []):
+		var stone: Node2D = exploration._object("inscription", foot(entry[0]))
+		exploration._watch(stone, "Leer " + String(entry[1]), exploration._read.bind(entry[1], entry[2]))
+
+
+func _build_champion() -> void:
+	var roster_key: String = level.section_key(route_section) + "champion"
+	if GameState.exploration_flags.has(roster_key):
+		return
+	var reward_key := flag("champion_reward")
+	if GameState.exploration_flags.has(reward_key):
+		level.record_foe(route_section, "champion")
+		return
+	var champion: Array = spec.champion
+	var record: Dictionary = BOSS_PROFILES.MINIBOSSES[level.level_index].duplicate()
+	record.reward = GameState.ECONOMY.at(GameState.ECONOMY.miniboss_souls, level.level_index)
+	_route_boss = ROUTE_BOSS.new()
+	_route_boss.name = "RouteChampion"
+	_route_boss.position = foot(champion[0]) - Vector2(0, 2)
+	_route_boss.arena = Vector2(left + float(champion[1]) * DATA.TILE, left + float(champion[2]) * DATA.TILE)
+	_route_boss.profile = record
+	_route_boss.reward_key = reward_key
+	_route_boss.is_miniboss = true
+	_route_boss.hide()
+	_route_boss.finished.connect(func(): level.record_foe(route_section, "champion"))
+	level.add_child(_route_boss)
 
 
 func _build_task() -> void:
@@ -312,7 +347,10 @@ func _build_crossing_lift() -> void:
 
 
 func _install_trap(entry: Array, controlled := false) -> Node2D:
-	var at := foot(entry[1], entry[4] if entry.size() > 4 else -1)
+	var column_at := float(entry[1])
+	if level.level_index >= 4 and entry[0] == "collapse":
+		column_at = floorf(column_at)
+	var at := foot(column_at, entry[4] if entry.size() > 4 else -1)
 	if at.y <= 0:
 		var column := floori(entry[1])
 		while column < DATA.width(spec)-1 and DATA.ground(spec,column) == 0:
@@ -333,6 +371,13 @@ func _install_trap(entry: Array, controlled := false) -> Node2D:
 
 func tick(actor: CharacterBody2D, delta: float) -> void:
 	var x := actor.global_position.x
+	if is_instance_valid(_route_boss) and not _route_boss.active and not _route_boss.dead \
+			and absf(x - _route_boss.global_position.x) < 245 and level.expansion.current == route_section:
+		if level.remaining.get(route_section, 0) == 1 and (not is_instance_valid(_gate) or _gate.opened):
+			var champion: Array = spec.champion
+			GameState.activate_checkpoint("", route_section, foot(float(champion[1]) + 0.7))
+		_route_boss.show()
+		_route_boss.activate()
 	var close := x >= left - 820.0 and x <= right + 820.0
 	_set_traps_awake(close)
 	if close and visual == null:
@@ -406,7 +451,10 @@ func stop_event(completed := false) -> void:
 
 func _spawn(index: int, data: Array, at: Vector2) -> void:
 	var enemy := ENEMY.instantiate()
-	enemy.enemy_type = DATA.ENEMIES[data[1]]
+	if data[1] is int:
+		enemy.variant = data[1]
+	else:
+		enemy.enemy_type = DATA.ENEMIES[data[1]]
 	enemy.position = at - position - Vector2(0, 1.0)
 	enemy.dir = -1 if index % 2 == 0 else 1
 	enemy.set_meta("soul_source", _enemy_id(index))
@@ -584,7 +632,7 @@ func _unload_visual() -> void:
 
 
 func _place_arches() -> void:
-	if spec.mood in ["grove", "haunted", "marsh"]:
+	if spec.mood in ["grove", "haunted", "marsh", "styx_marsh", "styx_ruins", "violence_forest", "violence_river"]:
 		for x in spec.lamps:
 			if int(x) % 2 == 0:
 				var mist := Sprite2D.new()

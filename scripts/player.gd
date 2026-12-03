@@ -1092,9 +1092,13 @@ func take_damage(amount: float, from_pos: Vector2, _force: float = 0.0, armor_ap
 	if dir == 0.0:
 		dir = -facing
 	var blocked := state == "block" and dir == -facing
+	if blocked and GameState.level_index >= 4:
+		blocked = skill_energy.consume(GameState.ECONOMY.guard_energy(GameState.guard_rank, amount))
+		if not blocked:
+			skill_energy.energy = 0.0
 	if blocked:
 		_play("guard_impact",true)
-		amount *= 0.15
+		amount *= GameState.ECONOMY.guard_chip(GameState.guard_rank)
 		invuln = 0.35
 		Sfx.hero("block", global_position, 4)
 		_guard_contact_fx()

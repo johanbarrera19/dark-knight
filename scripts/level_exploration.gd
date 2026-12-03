@@ -51,9 +51,12 @@ func install(level: Node2D, actor: CharacterBody2D, art: Node2D) -> void:
 	_level = level
 	_actor = actor
 	_art = art
-	_spec = DATA.CIRCLES[level.level_index]
 	_floor = SURFACES.new(level.map_rows)
 	_base_bounds = Rect2(0, 0, level.width * TILE, level.height * TILE)
+	if level.level_index >= DATA.CIRCLES.size():
+		_build_hint()
+		return
+	_spec = DATA.CIRCLES[level.level_index]
 	_entrance = _spec.entrance * TILE
 	_far_exit = _spec.exit * TILE
 	var initial: Rect2 = _floor.terrain_at(floori(actor.position.x/TILE)+2)
@@ -62,6 +65,7 @@ func install(level: Node2D, actor: CharacterBody2D, art: Node2D) -> void:
 	_midpoint_altar = Vector2(clampf(MIDPOINT_ALTARS[level.level_index].x*TILE,midpoint.position.x+18,midpoint.end.x-18),midpoint.position.y)
 	_crypt_origin = Vector2(_entrance.x, _base_bounds.end.y + 420.0)
 	_build_exterior()
+	_place_memory(_altar + Vector2(146, 0))
 	_build_crypt()
 	_place_miniboss()
 	_build_arena()
@@ -71,6 +75,13 @@ func install(level: Node2D, actor: CharacterBody2D, art: Node2D) -> void:
 		_actor.position = respawn + Vector2(0, -2)
 		_actor.invuln = maxf(_actor.invuln, 1.0)
 		_actor.get_node("Camera").reset_smoothing()
+
+
+func _place_memory(at: Vector2) -> void:
+	var stone := _object("inscription", at)
+	var circle: int = _level.level_index
+	var title: String = "El sello · " + InfernoStory.SEALS[circle]
+	_watch(stone, "Escuchar el recuerdo", _read.bind(title, InfernoStory.memory(GameState.selected_character, circle)))
 
 
 func _id(tag: String) -> String:
@@ -534,7 +545,7 @@ func _autosave_at_altar() -> void:
 		return
 	var expansion: Variant = _level.get("expansion")
 	var section := int(expansion.current) if is_instance_valid(expansion) and expansion.inside else -1
-	if section > 1 or (section < GameState.checkpoint_section and GameState.checkpoint_section >= 0):
+	if section >= (_level.expansion.zones.size() if is_instance_valid(_level.expansion) else 0) or (section < GameState.checkpoint_section and GameState.checkpoint_section >= 0):
 		return
 	if GameState.activate_checkpoint(str(nearby.get("id")), section, nearby.global_position):
 		_notify("Punto de control guardado")

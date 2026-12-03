@@ -49,7 +49,7 @@ func _verify() -> void:
 		assert(Rect2(Vector2.ZERO, nexus._root.size).encloses(nexus._forge.get_global_rect()))
 		await _capture("nexus-" + hero)
 		nexus.find_child("UpgradeSanctuary", true, false).pressed.emit()
-		assert(nexus._mode == "weapon" and nexus._ranks.visible and nexus._quote.max_rank == 7)
+		assert(nexus._mode == "weapon" and nexus._ranks.visible and nexus._quote.max_rank == GameState.ECONOMY.weapon_costs.size())
 		await _capture("nexus-weapon-" + hero)
 		var weapon_rank := GameState.upgrade_rank()
 		GameState.souls = 500
@@ -77,9 +77,10 @@ func _verify() -> void:
 		get_tree().current_scene = self
 		level.queue_free()
 		await get_tree().process_frame
-	await _check_campaign()
+	await _check_campaign(GameState.KAEL)
+	await _check_campaign(GameState.KNIGHT)
 	await _check_pause_exit()
-	print("PASS shared HUD, native portraits, integrated Nexus and all four circles (%s)" % ("touch" if SCREEN.mobile_hud() else "desktop"))
+	print("PASS shared HUD, native portraits, integrated Nexus and all four circles with Cael and Rael (%s)" % ("touch" if SCREEN.mobile_hud() else "desktop"))
 	Sfx.stop_music()
 	await _until(func(): return Sfx.score.players.all(func(channel): return not channel.playing), "music fade")
 	var drain_until := Time.get_ticks_msec() + 1200
@@ -195,10 +196,10 @@ func _check_rael_recharge(level: Node2D) -> void:
 	print("PASS Rael recharge: entry, red aura, hold, exactly 34 energy and release")
 
 
-func _check_campaign() -> void:
+func _check_campaign(character: String) -> void:
 	var previous_width := 0.0
-	for index in GameState.LEVEL_SCENES.size():
-		GameState.selected_character = GameState.KNIGHT
+	for index in range(4):
+		GameState.selected_character = character
 		GameState._starting_visit = true
 		var level = load(GameState.LEVEL_SCENES[index]).instantiate()
 		get_tree().root.add_child(level)
@@ -208,7 +209,7 @@ func _check_campaign() -> void:
 		actor.invuln = 60.0
 		assert(route.main_portals.size() == 3)
 		_check_portal_geometry(level)
-		if index == 0:
+		if index == 0 and character == GameState.KNIGHT:
 			await _check_pause(level)
 			await _check_rael_crouch(level)
 			await _check_rael_gaits(level)
@@ -280,6 +281,9 @@ func _check_campaign() -> void:
 		boss._choose_attack()
 		assert(boss.energy < old_energy and is_equal_approx(hud._boss_energy.x, boss.energy))
 		await _capture("boss-%d" % index)
+		boss.take_damage(100000.0, actor.global_position)
+		await _until(func(): return not level._boss_ready, "guardian defeat")
+		assert(GameState.encounter == GameState.Encounter.DEFEATED)
 		GameState.hide_boss()
 		assert(not hud._boss_final and not hud.boss_portrait.visible)
 		print("PASS circle %d: altars, automatic and optional portals, guardian HUD, damage and energy" % (index + 1))

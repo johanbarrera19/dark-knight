@@ -8,15 +8,19 @@ const DATA := preload("res://scripts/circle_boss_data.gd")
 const EFFECT := preload("res://scripts/boss_pattern_effect.gd")
 const ATTACK_VISUAL := preload("res://scripts/boss_attack_visual.gd")
 const SHADOW := preload("res://Assets/fx/shadow.png")
-const SIGIL_ROWS := {"guardian":0,"countess":1,"cerberus":2,"king":3}
+const SIGIL_ROWS := {"guardian":0,"countess":1,"cerberus":2,"king":3,"wrath":1,"heresy":3}
 const COMBAT_ART := [
 	preload("res://Assets/boses/acheron/combat.png"),
 	preload("res://Assets/boses/minos/combat.png"),
 	preload("res://Assets/boses/cerbero/combat.png"),
 	preload("res://Assets/boses/pluton/combat.png")
 ]
-const ULTIMATES := ["crossing", "sentence", "trinity", "bankrupt"]
+const ULTIMATES := ["crossing", "sentence", "trinity", "bankrupt", "styx_flood", "dis_damnation", "bull_fury", "gerion_final", "last_blizzard"]
 const ULTIMATE_COST := 43.0
+const MOTION_CONTACTS := {
+	"heavy": [2], "slash": [2], "riposte": [2], "slam": [2],
+	"combo": [2, 7], "triple_bite": [2, 7, 11], "cast": [1], "blink": [1, 4], "invocation": [1],
+}
 const INVOCATIONS := preload("res://Assets/fx/infernal_invocations.png")
 const CHAIN := preload("res://Assets/boses/minos/chains.png")
 const LIGHT := preload("res://Assets/fx/light.png")
@@ -64,6 +68,10 @@ var _followup_side := 1
 var _last_attack_key := ""
 var _base_frames: SpriteFrames
 var _cast_frames: SpriteFrames
+var _phase_frames: SpriteFrames
+var _motion_marks := PackedFloat32Array()
+var _motion_trail: Sprite2D
+var _motion_trail_left := 0.0
 var _cast_key := ""
 var _cast_contacts: PackedInt32Array
 var _cast_times: Array[float]
@@ -79,6 +87,8 @@ func _ready() -> void:
 	add_to_group("boss")
 	collision_layer = 0
 	collision_mask = 1
+	if profile.has("summon_title"):
+		_summon_phase = -1
 	hp = float(profile.health)
 	max_hp = hp
 	energy = profile.get("energy", 0.0)
@@ -101,6 +111,11 @@ func _ready() -> void:
 	sprite.offset.y = float(profile.offset)
 	sprite.modulate = profile.tint
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if profile.has("motion"):
+		_motion_trail = Sprite2D.new()
+		_motion_trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_motion_trail.hide()
+		add_child(_motion_trail)
 	add_child(sprite)
 	_light = PointLight2D.new()
 	_light.texture = LIGHT
@@ -119,9 +134,9 @@ func _ready() -> void:
 func _load_animation() -> void:
 	if _base_frames != null:
 		return
-	_base_frames = load(profile.frames)
+	_base_frames = load(profile.get("motion", profile.frames))
 	sprite.sprite_frames = _base_frames
-	if not is_miniboss:
+	if not is_miniboss and not profile.has("element"):
 		var folder: String = CAST_FOLDERS[SIGIL_ROWS[profile.audio]]
 		_cast_frames = load("res://Assets/boses/%s/casts.tres" % folder)
 	_play("idle")
@@ -163,8 +178,12 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	if _casting():
 		_update_cast_pose()
+	elif profile.has("motion"):
+		_update_motion_pose(delta)
 	_flash = move_toward(_flash, 0.0, delta * 6.0)
 	var base: Color = profile.tint
+	if profile.has("phase_names"):
+		base = base.lerp(Color("#a8ccff") if phase == 1 else Color("#d2a5e5"), 0.23 * phase)
 	sprite.modulate = base.lerp(Color(1.3, 0.74, 0.56), _flash)
 	if is_miniboss:
 		_light.energy = 0.35 + phase * 0.13 + (0.40 if state in [State.WINDUP, State.PHASE] else 0.0)
@@ -275,7 +294,10 @@ func _next_phase() -> void:
 		GameState.boss_energy_changed.emit(energy, profile.energy)
 	velocity.x = 0.0
 	_enter(State.PHASE, 1.08, "intro" if is_miniboss else "phase")
-	_announce("Furia" if phase == 2 else "Cambio de fase")
+	_announce("" if profile.has("phase_names") else ("Furia" if phase == 2 else "Cambio de fase"))
+	if profile.has("phase_frames"):
+		ATTACK_VISUAL.emit(get_parent(), global_position, "crystal", "ice", 102 + phase * 31, facing, .76)
+		FX.spark(get_parent(), global_position + _light.position, Color("#c1dcfd"), 24)
 	FX.spark(get_parent(), global_position + _light.position, profile.effect, 31 if is_miniboss else 6)
 	if is_miniboss:
 		FX.dust(get_parent(), global_position, 24)
@@ -291,9 +313,10 @@ func _choose_attack() -> void:
 		_pattern = (_pattern + randi_range(1, pool.size()-2)) % pool.size()
 	var distance := absf(gap.x)
 	_move_dir = facing
-	if not is_miniboss and phase > _summon_phase and not _phase_opening and distance < 420:
+	if not is_miniboss and (phase > _summon_phase or (profile.has("summon_title") and _summon_phase < 0 and elapsed > 11)) and not _phase_opening and distance < 420:
 		var labels := ["Procesión de los difuntos","Convocatoria del juez","Jauría del osario","Vigías de la bóveda"]
-		_attack = [labels[SIGIL_ROWS[profile.audio]],"invocation","summon",0,420,0.92,0.52,0.88,0,0]
+		var title: String = String(profile.summon_title) if profile.has("summon_title") else (["Almas de la Estigia", "Custodios de los sepulcros", "Hueste del laberinto"][int(profile.cue_row)] if profile.has("cue_row") else labels[SIGIL_ROWS[profile.audio]])
+		_attack = [title,"invocation","summon",0,420,0.92,0.52,0.88,0,0]
 		_attack_type = "summon"
 		_cast_key = "summon"
 		_summon_phase = phase
@@ -319,7 +342,7 @@ func _choose_attack() -> void:
 		if key == _last_attack_key and elapsed < float(cooldowns.get(key, 0.0)) + 1.25 and pool.size() > 1:
 			continue
 		var ultimate := key in ULTIMATES
-		var spell := String(candidate[2]) in ["guard", "wave", "bolt", "marks", "chains", "spirits", "venom", "night", "skirmish", "rain", "spires"]
+		var spell := String(candidate[2]) in ["guard", "wave", "bolt", "marks", "chains", "spirits", "venom", "night", "skirmish", "rain", "spires", "fire", "rocks", "geyser", "blink", "illusion", "ice", "blizzard"]
 		var cost := ULTIMATE_COST if ultimate else (16.0 if spell else 0.0)
 		if not is_miniboss:
 			if _attack_type == "guard" and String(candidate[2]) == "guard":
@@ -369,14 +392,18 @@ func _start_attack() -> void:
 			clip = "combo"
 		elif _attack_type == "triple":
 			clip = "triple_bite"
+		elif _attack_type in ["blink", "illusion"] and profile.has("motion") and not is_miniboss:
+			clip = "blink"
 	_followup_side = facing
 	_enter(State.ACTIVE, _attack[6], clip)
 	_scheduled_hits.clear()
 	match _attack_type:
 		"skirmish", "sweep_back":
 			_scheduled_hits.assign([_duration * 0.23, _duration * 0.72])
-		"spires", "rain":
+		"spires", "rain", "geyser", "rocks", "fire", "ice", "blizzard":
 			_scheduled_hits.assign([_duration * 0.36])
+		"blink", "illusion":
+			_scheduled_hits.assign([_duration * 0.22, _duration * 0.80])
 		"chains":
 			_scheduled_hits.assign([_duration * 0.50])
 		"dash":
@@ -399,6 +426,10 @@ func _start_attack() -> void:
 			_scheduled_hits.assign([0.13])
 	if _casting():
 		_cast_times.assign(_scheduled_hits)
+	elif profile.has("motion"):
+		_motion_marks = PackedFloat32Array(_scheduled_hits)
+		if not _motion_marks.is_empty() and MOTION_CONTACTS.has(String(sprite.animation)):
+			sprite.pause()
 	if _is_cerberus():
 		if _attack[1] == "howl":
 			_voice("howl", "boss", 4, -2.0)
@@ -411,6 +442,10 @@ func _start_attack() -> void:
 
 
 func _update_attack(delta: float) -> void:
+	if _attack_type == "leap" and profile.has("motion") and _clock > 0.18:
+		var pose := &"jump" if velocity.y < 0 else &"fall"
+		if sprite.animation != pose:
+			_play(pose)
 	if _attack_type == "skirmish":
 		var stride := float([260.0,225.0,350.0,190.0][SIGIL_ROWS[profile.audio]])
 		velocity.x = facing*stride*sin(PI*clampf(_clock/_duration,0,1))
@@ -455,6 +490,11 @@ func _update_attack(delta: float) -> void:
 
 
 func _impact() -> void:
+	if profile.has("motion") and MOTION_CONTACTS.has(String(sprite.animation)) and not _motion_marks.is_empty():
+		var contact: Array = MOTION_CONTACTS[String(sprite.animation)]
+		var impact_index := _motion_marks.size() - _scheduled_hits.size() - 1
+		if impact_index >= 0 and impact_index < contact.size():
+			sprite.set_frame_and_progress(int(contact[impact_index]), 0.0)
 	if _casting():
 		_release_cast()
 	var reach := float(_attack[9])
@@ -471,6 +511,51 @@ func _impact() -> void:
 	elif _attack_type not in ["slam", "leap", "guard"]:
 		_voice("cast", "cast", 3)
 	match _attack_type:
+		"illusion":
+			if _clock < _duration * 0.55:
+				_mirages(int(reach))
+			else:
+				_melee(142.0, 67.0)
+				if phase > 0:
+					_wave(facing)
+		"blizzard":
+			for lane in int(reach):
+				var x := clampf(player.position.x + (lane - 2) * 133.0, arena.x + 58, arena.y - 58)
+				var feet := _floor_point(Vector2(x, player.position.y))
+				if feet.is_finite():
+					_effect("storm", feet, Vector2.ZERO, 42.0, .70 + lane * .16)
+			_wave(-facing)
+			_wave(facing)
+		"blink":
+			if _clock < _duration * 0.55:
+				ATTACK_VISUAL.emit(get_parent(), global_position, "ring", _visual_element(), 49, facing)
+				var distance := 109.0 * facing
+				var x := clampf(player.position.x + distance, arena.x + 72, arena.y - 72)
+				if absf(x - player.position.x) < 65.0:
+					x = player.position.x - distance
+				position.x = x
+				_face_player()
+				ATTACK_VISUAL.emit(get_parent(), global_position, "ring", _visual_element(), 49, facing)
+			else:
+				_melee(reach, 70.0)
+		"geyser":
+			var spread := 108.0
+			var half := (reach - 1.0) * spread * 0.5
+			var center := clampf(player.position.x, arena.x + 55 + half, arena.y - 55 - half)
+			for i in int(reach):
+				var feet := _floor_point(Vector2(center - half + spread * i, global_position.y))
+				if feet.is_finite():
+					_effect("geyser", feet, Vector2.ZERO, 35.0, 0.66 + i * 0.17)
+			if _visual_element() == "minotaur":
+				_wave(facing)
+				_wave(-facing)
+		"fire", "rocks", "ice":
+			var launch := global_position + Vector2(facing * 34, -83)
+			var aim := launch.direction_to(player.global_position - Vector2(0, 39))
+			for i in int(reach):
+				var lane := (i - (reach - 1.0) * 0.5) * 0.20
+				var momentum := aim.rotated(lane) * (265.0 + phase * 34.0)
+				_effect("rock" if _attack_type == "rocks" else ("ice_shard" if _attack_type == "ice" else "fire"), launch, momentum, 12.0, 0.0)
 		"rain", "spires":
 			var target := player.global_position
 			var spikes := _attack_type == "spires"
@@ -524,6 +609,8 @@ func _impact() -> void:
 			var elements := ["fire", "venom", "night"] if _attack_type == "trinity" else [_attack_type]
 			if _attack_type == "spirits":
 				elements = ["spirits", "spirits"]
+			elif _attack_type == "venom" and _visual_element() == "fraud":
+				elements = ["venom", "venom", "venom"]
 			for i in elements.size():
 				var head := int({"fire": 0, "venom": 1, "night": 2}.get(elements[i], i))
 				var origin := global_position + Vector2(facing * (23 + head * 9), -65 + head * 14)
@@ -553,6 +640,8 @@ func _impact() -> void:
 				_wave(-1)
 				_wave(1)
 		"chains":
+			if _visual_element() == "flegias":
+				ATTACK_VISUAL.emit(get_parent(), global_position - Vector2(0, 43), "chain", "flegias", reach, facing, 0.42)
 			Sfx.play_at("interactions/gate", global_position, 3)
 			_melee(reach, 47.0)
 			FX.spark(get_parent(), global_position + Vector2(facing * reach, -39), profile.effect, 14)
@@ -560,8 +649,29 @@ func _impact() -> void:
 			_melee(reach, 66.0)
 
 
+func _mirages(count: int) -> void:
+	for side in [-1, 1]:
+		var x := clampf(player.position.x + side * 180, arena.x + 85, arena.y - 85)
+		var echo := Sprite2D.new()
+		echo.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+		echo.offset = sprite.offset
+		echo.scale = sprite.scale
+		echo.flip_h = side > 0
+		echo.self_modulate = Color(profile.effect, .42)
+		echo.position = Vector2(x, position.y)
+		get_parent().add_child(echo)
+		var fade := echo.create_tween()
+		fade.tween_property(echo, "self_modulate:a", 0.0, .63)
+		fade.tween_callback(echo.queue_free)
+	for lane in count:
+		var x := clampf(player.position.x + (lane - count / 2.0) * 103, arena.x + 44, arena.y - 44)
+		var feet := _floor_point(Vector2(x, player.position.y))
+		if feet.is_finite():
+			_effect("mark", feet, Vector2.ZERO, 34.0, .63 + lane * .15)
+
+
 func _visual_element() -> String:
-	return profile.get("audio", profile.get("audio_voice", "guardian"))
+	return profile.get("element", profile.get("audio", profile.get("audio_voice", "guardian")))
 
 
 func _contact_visual(reach: float) -> void:
@@ -570,10 +680,13 @@ func _contact_visual(reach: float) -> void:
 		"slam", "leap":
 			var shape: String = {
 				"guardian": "soul", "countess": "crystal", "cerberus": "flame",
-				"king": "stone", "ossuary": "bone", "alpha": "stone"
+				"king": "stone", "ossuary": "bone", "alpha": "stone",
+				"flegias": "soul", "inquisitor": "flame", "minotaur": "stone", "fraud": "crystal", "ice": "crystal"
 			}[element]
 			ATTACK_VISUAL.emit(get_parent(), global_position, shape, element, reach * 0.81, facing, 0.53)
-		"melee", "combo", "triple", "sweep_back", "skirmish":
+		"melee", "combo", "triple", "sweep_back", "skirmish", "blink":
+			if _attack_type == "blink" and _clock < _duration * 0.55:
+				return
 			var motion: String = _attack[1]
 			var shape := "arc"
 			if motion in ["bite", "double", "triple"]:
@@ -645,6 +758,7 @@ func _effect(mode: String, at: Vector2, speed: Vector2, radius: float, delay: fl
 
 
 func _enter(next: State, duration: float, animation: String) -> void:
+	_motion_marks.clear()
 	state = next
 	_clock = 0.0
 	_duration = duration
@@ -671,13 +785,53 @@ func _enter(next: State, duration: float, animation: String) -> void:
 		sprite.pause()
 		sprite.set_frame_and_progress(0, 0.0)
 		return
+	if next in [State.INTRO, State.PHASE] and profile.has("phase_frames") and ResourceLoader.exists(profile.phase_frames):
+		if _phase_frames == null:
+			_phase_frames = load(profile.phase_frames)
+		sprite.sprite_frames = _phase_frames
+		sprite.flip_h = false
+		var transformation := "intro" if next == State.INTRO else ("phase" if phase == 1 else "fury")
+		_play(transformation, true)
+		return
 	if sprite.sprite_frames != _base_frames:
 		sprite.sprite_frames = _base_frames
+		sprite.flip_h = facing < 0
 	_play(animation, next in [State.WINDUP, State.ACTIVE, State.PHASE, State.HURT, State.DEAD])
 
 
 func _casting() -> bool:
 	return _cast_frames != null and sprite.sprite_frames == _cast_frames
+
+
+func _update_motion_pose(delta: float) -> void:
+	_motion_trail_left = maxf(0.0, _motion_trail_left - delta)
+	_motion_trail.visible = _motion_trail_left > 0.0
+	_motion_trail.modulate = Color(profile.effect, 0.27 * _motion_trail_left / 0.09)
+	if state != State.ACTIVE or _motion_marks.is_empty() or not MOTION_CONTACTS.has(String(sprite.animation)):
+		return
+	var contacts: Array = MOTION_CONTACTS[String(sprite.animation)]
+	var previous_time := 0.0
+	var previous_frame := 0.0
+	var next_time := _duration
+	var next_frame := float(_base_frames.get_frame_count(sprite.animation) - 1)
+	for index in mini(_motion_marks.size(), contacts.size()):
+		if _clock <= _motion_marks[index]:
+			next_time = _motion_marks[index]
+			next_frame = float(contacts[index])
+			break
+		previous_time = _motion_marks[index]
+		previous_frame = float(contacts[index])
+	var progress := clampf(inverse_lerp(previous_time, next_time, _clock), 0, 1)
+	var position_in_clip := lerpf(previous_frame, next_frame, progress)
+	var frame := floori(position_in_clip + 0.001)
+	if frame != sprite.frame and _attack_type in ["melee","combo","triple","sweep_back","slam"]:
+		_motion_trail.texture = _base_frames.get_frame_texture(sprite.animation, sprite.frame)
+		_motion_trail.offset = sprite.offset
+		_motion_trail.scale = sprite.scale
+		_motion_trail.flip_h = sprite.flip_h
+		_motion_trail.position = sprite.position - Vector2(facing * 7, 0)
+		_motion_trail_left = 0.09
+	sprite.set_frame_and_progress(frame, fposmod(position_in_clip, 1.0))
 
 
 func _update_cast_pose() -> void:
@@ -777,7 +931,10 @@ func _play(clip: String, restart := false) -> void:
 
 
 func _announce(message: String) -> void:
-	GameState.boss_phase_changed.emit(phase + 1, message, is_miniboss)
+	var caption := message
+	if caption.is_empty() and profile.has("phase_names"):
+		caption = String(profile.phase_names[phase])
+	GameState.boss_phase_changed.emit(phase + 1, caption, is_miniboss)
 
 
 func take_damage(amount: float, _origin: Vector2, _force := 0.0) -> void:
@@ -806,11 +963,13 @@ func take_damage(amount: float, _origin: Vector2, _force := 0.0) -> void:
 
 
 func _attack_damage() -> float:
-	var circle := clampi(GameState.level_index, 0, 3)
-	return float(_attack[8]) * [1.0, 1.12, 1.26, 1.42][circle]
+	var circle := clampi(GameState.level_index, 0, 8)
+	return float(_attack[8]) * [1.0, 1.12, 1.26, 1.42, 1.60, 1.78, 1.98, 2.04, 2.14][circle]
 
 
 func _die() -> void:
+	if is_instance_valid(_motion_trail):
+		_motion_trail.hide()
 	dead = true
 	GameState.add_kill(false)
 	active = false
@@ -857,7 +1016,7 @@ func reset_optional_encounter() -> void:
 
 
 func _is_cerberus() -> bool:
-	return profile.get("audio", "") == "cerberus"
+	return profile.get("audio", "") == "cerberus" and not profile.has("element")
 
 
 func _voice(cue: String, fallback: String, priority: int, gain := 0.0) -> void:
@@ -876,7 +1035,7 @@ func _draw() -> void:
 	var color: Color = profile.effect
 	if not is_miniboss and state != State.PHASE:
 		var row: int = SIGIL_ROWS[profile.audio]
-		var magical := _attack_type in ["bolt","wave","storm","marks","vault","portals","spirits","night","venom","trinity","chains","summon","rain","spires","skirmish","guard","slam"]
+		var magical := _attack_type in ["bolt","wave","storm","marks","vault","portals","spirits","night","venom","trinity","chains","summon","rain","spires","skirmish","guard","slam","fire","rocks","geyser","blink","illusion","ice","blizzard"]
 		var progress := clampf(_clock/maxf(_duration,0.001),0,1)
 		if magical and _casting() and (state == State.WINDUP or state == State.ACTIVE and not _cast_started):
 			var buildup := progress if state == State.WINDUP else 1.0
@@ -906,6 +1065,11 @@ func _draw() -> void:
 			var size := lerpf(13.0,39.0,smoothstep(0,1,progress))
 			var hand := Vector2(facing*profile.body.x*0.46,-profile.body.y*0.58)
 			draw_texture_rect_region(COMBAT_ART[row],Rect2(hand-Vector2.ONE*size/2,Vector2.ONE*size),Rect2(mini(11,int(progress*12))*128,0,128,128),Color(1,1,1,0.45+0.55*progress))
+	if _attack_type == "chains" and state == State.WINDUP and _visual_element() == "flegias":
+		var reach := float(_attack[9])
+		var signal_at := Vector2(facing * 24, -43)
+		var glow := smoothstep(0.0, _duration, _clock)
+		draw_dashed_line(signal_at, Vector2(facing * reach, -43), Color(color, glow * .62), 1.0, 8.0)
 	if _attack_type == "guard" and state in [State.WINDUP, State.ACTIVE]:
 		var progress := clampf(_clock / _duration, 0.0, 1.0)
 		var strength := smoothstep(0.0, 0.55, progress) if state == State.WINDUP else 1.0 - smoothstep(0.67, 1.0, progress)

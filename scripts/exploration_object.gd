@@ -5,6 +5,7 @@ signal broken
 const INTERACTION_ART := preload("res://scripts/sanctuary_art.gd")
 const WORN := preload("res://scripts/world_interaction_art.gd")
 const CHEST_ART := preload("res://Assets/world/props/treasure_chests.png")
+const DEEP_CHEST := preload("res://Assets/world/props/dis_reliquary.png")
 const CHEST_TIERS := ["common", "rare", "legendary"]
 const TONES := {
 	"common": Color("#a88860"), "rare": Color("#84b5ad"), "legendary": Color("#efb963"),
@@ -17,6 +18,7 @@ var kind := ""
 var openness := 0.0:
 	set(value):
 		openness = value
+		queue_redraw()
 		if visual:
 			visual.openness = value
 			visual.queue_redraw()
@@ -90,7 +92,7 @@ func _stone_fragments(origin: Vector2, count: int) -> void:
 	var side := signf(global_position.x - origin.x)
 	for index in range(count):
 		var fragment := Sprite2D.new()
-		fragment.texture = WORN.TEXTURE
+		fragment.texture = WORN.atlas(GameState.level_index)
 		fragment.region_enabled = true
 		fragment.region_filter_clip_enabled = true
 		fragment.region_rect = Rect2(atlas.position + Vector2((index % 6) * 10, 0), Vector2(10, 16))
@@ -128,7 +130,7 @@ func _draw() -> void:
 		"barrel", "crate", "urn":
 			_draw_container(tint)
 		"wall":
-			draw_texture_rect_region(WORN.TEXTURE, Rect2(-dimensions.x * 0.5, -dimensions.y, dimensions.x, dimensions.y),
+			draw_texture_rect_region(WORN.atlas(GameState.level_index), Rect2(-dimensions.x * 0.5, -dimensions.y, dimensions.x, dimensions.y),
 				WORN.region(WORN.Part.WALL, GameState.level_index))
 		"chain":
 			for n in 7:
@@ -136,14 +138,31 @@ func _draw() -> void:
 				draw_rect(Rect2(-5 + n % 2 * 3, y, 9 - n % 2 * 3, 13), tint.darkened(0.44), false, 2)
 				draw_line(Vector2(-3, y + 2), Vector2(-3, y + 8), tint, 1)
 		"inscription":
-			draw_texture_rect_region(WORN.TEXTURE, Rect2(-19, -49, 38, 49), WORN.region(WORN.Part.TABLET, GameState.level_index))
+			draw_texture_rect_region(WORN.atlas(GameState.level_index), Rect2(-19, -49, 38, 49), WORN.region(WORN.Part.TABLET, GameState.level_index))
 
 
 func _draw_chest() -> void:
 	var tier := CHEST_TIERS.find(kind)
 	var frame := mini(2, int(openness * 3.0))
 	var area := Rect2(-32, -70, 64, 72)
-	draw_texture_rect_region(CHEST_ART, area, Rect2(tier * 64, frame * 72, 64, 72))
+	if GameState.level_index >= 4:
+		var tint: Color = [Color("#bed8bc"), Color.WHITE, Color("#efb8b1"), Color("#bbb5dc"), Color("#b4d6f0")][GameState.level_index - 4]
+		var sheet := DEEP_CHEST.get_size()
+		var seam := sheet.y * .49
+		var footprint := Vector2(56, 56 * sheet.y / sheet.x)
+		var split := footprint.y * .49
+		var base := Rect2(-28, -(footprint.y - split), 56, footprint.y - split)
+		draw_texture_rect_region(DEEP_CHEST, base, Rect2(0, seam, sheet.x, sheet.y - seam), tint)
+		var rise := smoothstep(0.0, 1.0, openness)
+		if rise > 0.0:
+			draw_set_transform(Vector2(0, base.position.y - rise * 7.0))
+			draw_circle(Vector2.ZERO, 13.0 * rise, Color("#ffd78579"))
+		else:
+			draw_set_transform(Vector2(0, base.position.y))
+		draw_texture_rect_region(DEEP_CHEST, Rect2(-28, -split, 56, split), Rect2(0, 0, sheet.x, seam), tint)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_texture_rect_region(CHEST_ART, area, Rect2(tier * 64, frame * 72, 64, 72))
 	if openness > 0.04 and openness < 0.98:
 		draw_texture_rect_region(FX.SOUL_ART,Rect2(-14,-35-openness*24,28,28),Rect2(mini(7,int(openness*8))*48,0,48,48),Color(1,1,1,1-openness*0.5))
 

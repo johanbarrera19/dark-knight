@@ -15,6 +15,24 @@ const TILE := LevelData.TILE
 
 const DEPTH_SHADER := preload("res://Assets/world/props/scenery_depth.gdshader")
 
+const DEEP_PROFILES := {
+	"malebolge": {"haze": Color("#65597e42"), "dust": Color("#b7bd817f"), "ink": Color("#333341"), "stone": Color("#d1c8b2")},
+	"cocytus": {"haze": Color("#546b9559"), "dust": Color("#b9dcff85"), "ink": Color("#27374b"), "stone": Color("#c2d7e5")},
+	"styx": {"haze": Color("#527b6750"), "dust": Color("#aad8b46a"), "ink": Color("#29443a"), "stone": Color("#b4d6bc")},
+	"dis": {"haze": Color("#853c2c42"), "dust": Color("#f8884673"), "ink": Color("#4d3027"), "stone": Color("#edc49a")},
+	"violence": {"haze": Color("#822a3650"), "dust": Color("#f37a6970"), "ink": Color("#44282d"), "stone": Color("#f4baa6")},
+}
+const DEEP_DETAILS := {
+	"malebolge": [["fraud_mask",52],["scattered_bones",24],["fraud_cage",49]],
+	"cocytus": [["frozen_soul",56],["ice_icicle",52],["fallen_guard",32]],
+	"styx": [["skiff",42],["scattered_bones",19],["gnarled_roots",38]],
+	"dis": [["sarcophagus",49],["horned_remains",25],["tomb_statue",57]],
+	"violence": [["fallen_guard",32],["abandoned_blade",29],["gnarled_roots",43]],
+}
+const DEEP_MOODS := {
+	"fraud_archive": "fraud_abyss", "ice_vault": "ice_caves",
+	"styx_ferry": "styx_ruins", "dis_ossuary": "dis_sanctuary", "violence_vault": "violence_river",
+}
 const PROFILES := {
 	"forest": {
 		"haze": Color(0.31, 0.57, 0.62, 0.25), "dust": Color(0.61, 0.77, 0.71, 0.25),
@@ -84,6 +102,7 @@ var _indoors := false
 var _district_fade: Tween
 var _camera: Camera2D
 var _panorama: Sprite2D
+var _district_mood := ""
 var _depth_layers: Array[Dictionary] = []
 var _ground_fog: Array[Dictionary] = []
 var _actor_shadows: Array[Dictionary] = []
@@ -106,7 +125,7 @@ var _next_whisper := 5.0
 
 func setup(theme: String, rows: Array) -> void:
 	_theme = theme
-	_profile = PROFILES[theme]
+	_profile = DEEP_PROFILES[theme].merged({"backdrop": 0.35}) if DEEP_PROFILES.has(theme) else PROFILES[theme]
 	_supports = SURFACES.new(rows)
 	_world_width = String(rows[0]).length() * TILE
 	_torch = load("res://Assets/world/%s/iron_lamp.png" % theme)
@@ -115,6 +134,8 @@ func setup(theme: String, rows: Array) -> void:
 
 func _ready() -> void:
 	_build_background()
+	if DEEP_PROFILES.has(_theme):
+		return
 	var palette: Array = LANDMARK_ART[_theme]
 	for index in _profile.landmarks.size():
 		var spec: Array = _profile.landmarks[index]
@@ -190,7 +211,7 @@ func _add_macabre_details() -> void:
 
 
 func place_circle_detail(index: int, feet: Vector2, surfaces: RefCounted, origin_x: float) -> Sprite2D:
-	var palette: Array = CIRCLE_DETAILS[_theme]
+	var palette: Array = DEEP_DETAILS.get(_theme, CIRCLE_DETAILS.get(_theme, []))
 	var entry: Array = palette[posmod(index, palette.size())]
 	return place_supported(entry[0], feet, entry[1], -2, 0.86, surfaces, origin_x)
 
@@ -237,6 +258,10 @@ func set_guardian_backdrop(active: bool) -> void:
 
 
 func set_district_palette(mood: String) -> void:
+	_district_mood = mood
+	if DEEP_PROFILES.has(_theme) and not mood.is_empty():
+		var art: String = DEEP_MOODS.get(mood, mood)
+		_panorama.texture = load("res://Assets/world/%s/%s.png" % [_theme, art])
 	if _district_fade:
 		_district_fade.kill()
 	var tint: Color = {
@@ -283,7 +308,7 @@ func place_prop(asset: String, feet: Vector2, size: float, depth: int, opacity: 
 	material.set_shader_parameter("edge_blend", 0.0)
 	material.set_shader_parameter("top_blend", 0.0)
 	material.set_shader_parameter("phase", fmod(feet.x * 0.067, TAU))
-	material.set_shader_parameter("sway", 2.8 if asset in ["tree", "gibbet", "banner"] or (_theme == "forest" and asset == "vista_a") else 0.0)
+	material.set_shader_parameter("sway", 2.8 if asset in ["tree", "gibbet", "banner", "dead_cypress", "soul_tree"] or (_theme == "forest" and asset == "vista_a") else 0.0)
 	material.set_shader_parameter("hangs", asset in ["gibbet", "banner"])
 	prop.material = material
 	add_child(prop)
@@ -318,7 +343,7 @@ func place_supported(asset: String, near: Vector2, size: float, depth: int, opac
 
 
 func _is_circle_detail(asset: String) -> bool:
-	for entry: Array in CIRCLE_DETAILS[_theme]:
+	for entry: Array in DEEP_DETAILS.get(_theme, CIRCLE_DETAILS.get(_theme, [])):
 		if entry[0] == asset:
 			return true
 	return false
@@ -667,7 +692,11 @@ func _draw_weather() -> void:
 				Color(0.67, 0.73, 0.85, 0.13 + seed.z * 0.15), 1.0)
 		else:
 			var x := fposmod(seed.x * size.x + _time * (2.0 + seed.z * 10.0) + sin(_time + i) * 4.0 - offset * (0.16 + seed.z * 0.29), size.x)
-			var speed := 7.0 if _theme == "catacombs" else -7.0
+			var speed := 53.0 if _district_mood == "violence_desert" else (7.0 if _theme == "catacombs" else -7.0)
+			if _theme == "cocytus":
+				speed = 54.0 if _district_mood == "ice_caves" else 26.0
+				var wind := lerpf(8, 34, seed.z) if _district_mood == "ice_caves" else lerpf(4, 16, seed.z)
+				x = fposmod(x + wind * _time, size.x)
 			var y := fposmod(seed.y * size.y + _time * speed * (0.4 + seed.z), size.y)
 			if _over_portal(portal_frames, Rect2(x - 2.0, y - 2.0, 4.0, 4.0)):
 				continue
@@ -689,7 +718,7 @@ func _draw_weather() -> void:
 			_weather.draw_line(soul + Vector2(-sin(phase) * 4, 7), soul, Color(0.60, 0.75, 0.75, pulse * 0.72), 1.2)
 			_weather.draw_circle(soul, 1.9, Color(0.79, 0.86, 0.82, pulse))
 	if not _indoors:
-		var crows := _theme in ["forest", "cathedral"]
+		var crows := _theme in ["forest", "cathedral", "styx"]
 		var flight_count := 2 if GameState.handheld or _theme == "cathedral" else 3
 		var speed := 52.0 if crows else 73.0
 		var cycle := fposmod(_time, (size.x + 220.0) / speed + 5.0)

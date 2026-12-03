@@ -22,11 +22,17 @@ const POTIONS := preload("res://scripts/potion_data.gd")
 const MAX_HEALTH := 100.0
 const SAVE_PATH := "user://dark_knight.cfg"
 const MENU_SCENE := "res://Scenes/UI/MainMenu.tscn"
+const MAX_CHECKPOINT_SECTION := 2
 const LEVEL_SCENES := [
 	"res://Scenes/Levels/Level1.tscn",
 	"res://Scenes/Levels/Level2.tscn",
 	"res://Scenes/Levels/Level3.tscn",
 	"res://Scenes/Levels/Level4.tscn",
+	"res://Scenes/Levels/Level5.tscn",
+	"res://Scenes/Levels/Level6.tscn",
+	"res://Scenes/Levels/Level7.tscn",
+	"res://Scenes/Levels/Level8.tscn",
+	"res://Scenes/Levels/Level9.tscn",
 ]
 
 const WEAPON_DATA := preload("res://scripts/weapon_data.gd")
@@ -81,6 +87,7 @@ const SWORD_ID := "knight:sword"
 const KATANA_ID := "kael:katana"
 
 var armor_rank := 0
+var guard_rank := 0
 var weapon_upgrades: Dictionary = {}
 var skill_upgrades: Dictionary = {}
 var skill_loadouts: Dictionary = {}
@@ -257,6 +264,7 @@ func new_game(character: String = KAEL) -> void:
 	_circle_clears.clear()
 	_rest_progress.clear()
 	armor_rank = 0
+	guard_rank = 0
 	sanctuary = ""
 	deaths = 0
 	game_time = 0.0
@@ -477,7 +485,7 @@ func present_epilogue() -> void:
 	if not is_descent_complete() or modal_active():
 		return
 	Sfx.play_prologue()
-	await _present(InfernoStory.ending(selected_character), level_index, "", 5.6)
+	await _present(InfernoStory.ending(selected_character), level_index, "", 8.1)
 	Sfx.stop_music()
 
 
@@ -695,7 +703,7 @@ func _checkpoint_flag(key: String) -> bool:
 
 
 func activate_checkpoint(id: String, section: int, at: Vector2) -> bool:
-	if section < -1 or section > 1 or (section < checkpoint_section and checkpoint_section >= 0):
+	if section < -1 or section > MAX_CHECKPOINT_SECTION or (section < checkpoint_section and checkpoint_section >= 0):
 		return false
 	var previous := [sanctuary, rest_souls, checkpoint_section, checkpoint_position, checkpoint_flags.duplicate(), rest_soul_sources.duplicate()]
 	var previous_progress := _rest_progress
@@ -787,7 +795,7 @@ func armor_cost() -> int:
 
 func armor_quote() -> Dictionary:
 	return {
-		"rank": armor_rank, "max_rank": ECONOMY.armor_costs.size(), "cost": armor_cost(),
+		"rank": armor_rank, "available": ECONOMY.equipment_limit(level_index), "max_rank": ECONOMY.armor_costs.size(), "cost": armor_cost(),
 		"required_circle": ECONOMY.equipment_required_circle(armor_rank),
 		"current": armor_reduction(), "next": ECONOMY.reduction(armor_rank + 1),
 	}
@@ -815,6 +823,35 @@ func upgrade_armor(id: String, expected_rank := -1, expected_cost := -1) -> bool
 	return true
 
 
+func guard_quote() -> Dictionary:
+	var limit := mini(ECONOMY.guard_costs.size(), ECONOMY.equipment_limit(level_index))
+	return {
+		"rank": guard_rank, "max_rank": ECONOMY.guard_costs.size(), "available": limit,
+		"cost": ECONOMY.guard_costs[guard_rank] if guard_rank < limit else 0,
+		"required_circle": ECONOMY.equipment_required_circle(guard_rank),
+		"current": 1.0 - ECONOMY.guard_chip(guard_rank), "next": 1.0 - ECONOMY.guard_chip(guard_rank + 1),
+		"energy": ECONOMY.guard_energy(guard_rank, 50.0), "next_energy": ECONOMY.guard_energy(guard_rank + 1, 50.0),
+	}
+
+
+func upgrade_guard(id: String, expected_rank: int, expected_cost: int) -> bool:
+	var offer := guard_quote()
+	var cost: int = offer.cost
+	if cost <= 0 or souls < cost or guard_rank != expected_rank or cost != expected_cost:
+		return false
+	var previous := _rest_progress
+	guard_rank += 1
+	souls -= cost
+	_rest_progress = _capture_progress()
+	if not save_at_sanctuary(id, cost):
+		guard_rank -= 1
+		souls += cost
+		_rest_progress = previous
+		return false
+	souls_changed.emit(souls)
+	return true
+
+
 func health_rank() -> int:
 	return clampi(int(health_upgrades.get(selected_character, 0)), 0, ECONOMY.health_costs.size())
 
@@ -828,7 +865,7 @@ func health_quote() -> Dictionary:
 	var limit := ECONOMY.health_costs.size()
 	var cost := ECONOMY.health_costs[rank] if rank < limit and rank < ECONOMY.health_limit(level_index) else 0
 	return {
-		"rank": rank, "max_rank": limit, "cost": cost,
+		"rank": rank, "available": ECONOMY.health_limit(level_index), "max_rank": limit, "cost": cost,
 		"required_circle": ECONOMY.health_required_circle(rank),
 		"current": max_health(),
 		"next": MAX_HEALTH + ECONOMY.health_per_rank * mini(rank + 1, limit),
@@ -870,7 +907,7 @@ func _capture_progress() -> Dictionary:
 		var key: String = selected_character + ":" + id
 		if skill_upgrades.has(key):
 			skills[key] = skill_upgrades[key]
-	return {"weapons": weapons, "skills": skills, "armor": armor_rank}
+	return {"weapons": weapons, "skills": skills, "armor": armor_rank, "guard": guard_rank}
 
 
 func _apply_progress(progress: Dictionary, skill_limit := -1, equipment_limit := -1) -> void:
@@ -886,6 +923,7 @@ func _apply_progress(progress: Dictionary, skill_limit := -1, equipment_limit :=
 	for id in SKILLS.for_hero(selected_character):
 		var key: String = selected_character + ":" + id
 		skill_upgrades[key] = clampi(int(skills.get(key, 0)), 0, skill_limit)
+	guard_rank = clampi(int(progress.get("guard", 0)), 0, mini(equipment_limit, ECONOMY.guard_costs.size()))
 	armor_rank = clampi(int(progress.get("armor", 0)), 0, mini(equipment_limit, ECONOMY.armor_costs.size()))
 
 
@@ -912,7 +950,10 @@ func _training_dict(cfg: ConfigFile, key: String) -> Dictionary:
 
 
 func _required_circle(rank: int) -> int:
-	return ECONOMY.CIRCLE_RANKS.find(mini(rank + 1, ECONOMY.MAX_RANK))
+	for circle in ECONOMY.CIRCLE_RANKS.size():
+		if ECONOMY.rank_limit(circle) > rank:
+			return circle
+	return -1
 
 
 func _upgrade_key(_index: int) -> String:
@@ -935,7 +976,7 @@ func weapon_quote(index := -1) -> Dictionary:
 	var rank := upgrade_rank(index)
 	var base := float(_base_weapon(index).damage)
 	return {
-		"rank": rank, "max_rank": ECONOMY.MAX_RANK, "cost": upgrade_cost(index),
+		"rank": rank, "available": ECONOMY.equipment_limit(level_index), "max_rank": ECONOMY.weapon_costs.size(), "cost": upgrade_cost(index),
 		"required_circle": ECONOMY.equipment_required_circle(rank),
 		"base": base, "current": base * ECONOMY.damage_multiplier(rank),
 		"next": base * ECONOMY.damage_multiplier(rank + 1),
@@ -993,10 +1034,10 @@ func skill_quote(id: String) -> Dictionary:
 	var now := SKILLS.at_rank(skill, rank)
 	var next := SKILLS.at_rank(skill, mini(rank + 1, max_rank))
 	return {
-		"rank": rank, "max_rank": max_rank,
+		"rank": rank, "available": ECONOMY.rank_limit(level_index), "max_rank": max_rank,
 		"cost": int(skill.costs[rank]) if rank < mini(max_rank, ECONOMY.rank_limit(level_index)) else 0,
 		"required_circle": _required_circle(rank),
-		"current": damage * float(now.damage), "next": damage * float(next.damage),
+		"current": damage * SKILLS.total_multiplier(now), "next": damage * SKILLS.total_multiplier(next),
 		"energy": now.energy, "cooldown": now.cooldown,
 	}
 
@@ -1115,7 +1156,8 @@ func save_game() -> bool:
 	cfg.set_value("training", "entries", _circle_entries)
 	cfg.set_value("training", "clears", _circle_clears)
 	cfg.set_value("training", "rest", _rest_progress)
-	cfg.set_value("training", "version", 2)
+	cfg.set_value("exploration", "guard_rank", guard_rank)
+	cfg.set_value("training", "version", 3)
 	cfg.set_value("exploration", "armor_rank", armor_rank)
 	cfg.set_value("exploration", "health_upgrades", health_upgrades)
 	cfg.set_value("exploration", "sanctuary", sanctuary)
@@ -1176,6 +1218,9 @@ func load_all() -> void:
 		if exploration_flags.has("%d:boss:circle" % circle):
 			_completed_circles |= 1 << circle
 			max_level_reached = maxi(max_level_reached, mini(circle+1, LEVEL_SCENES.size()-1))
+	for circle in LEVEL_SCENES.size() - 1:
+		if (_completed_circles & (1 << circle)) != 0:
+			max_level_reached = maxi(max_level_reached, circle + 1)
 	var legacy := Encounter.TRAIL
 	if exploration_flags.has("%d:boss:circle" % level_index):
 		legacy = Encounter.DEFEATED
@@ -1193,6 +1238,7 @@ func load_all() -> void:
 	# entries without a recorded rank start with basic armor.
 	var armor_limit := mini(ECONOMY.equipment_limit(level_index), ECONOMY.armor_costs.size())
 	armor_rank = clampi(int(cfg.get_value("exploration", "armor_rank", 0)), 0, armor_limit)
+	guard_rank = clampi(int(cfg.get_value("exploration", "guard_rank", 0)), 0, ECONOMY.equipment_limit(level_index))
 	if training_version < 2 and not _rest_progress.is_empty():
 		_rest_progress["armor"] = armor_rank
 	if old_ranks:
@@ -1225,14 +1271,18 @@ func load_all() -> void:
 	if old_ranks:
 		_apply_progress(_capture_progress())
 		_rest_progress = _capture_progress()
-		if encounter == Encounter.DEFEATED:
-			_circle_clears[_progress_key(level_index)] = _capture_progress()
-			_circle_entries[_progress_key(level_index + 1)] = _capture_progress()
+	if encounter == Encounter.DEFEATED:
+		var cleared := _progress_key(level_index)
+		var following := _progress_key(level_index + 1)
+		if not _circle_clears.has(cleared):
+			_circle_clears[cleared] = _capture_progress()
+		if not _circle_entries.has(following):
+			_circle_entries[following] = _circle_clears[cleared].duplicate(true)
 	sanctuary = str(cfg.get_value("exploration", "sanctuary", ""))
 	rest_souls = maxi(0, int(cfg.get_value("exploration", "rest_souls", souls if not sanctuary.is_empty() else 0)))
 	level_entry_souls = maxi(0, int(cfg.get_value("exploration", "level_entry_souls", 0)))
 	rest_soul_sources = _saved_dictionary(cfg, "rest_soul_sources")
-	checkpoint_section = clampi(int(cfg.get_value("exploration", "checkpoint_section", -1)), -1, 1)
+	checkpoint_section = clampi(int(cfg.get_value("exploration", "checkpoint_section", -1)), -1, MAX_CHECKPOINT_SECTION)
 	checkpoint_position = cfg.get_value("exploration", "checkpoint_position", Vector2.ZERO)
 	checkpoint_flags = _saved_dictionary(cfg, "checkpoint_flags")
 	if not cfg.has_section_key("exploration", "checkpoint_flags") and not sanctuary.is_empty():

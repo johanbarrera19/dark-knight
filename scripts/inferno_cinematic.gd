@@ -9,6 +9,8 @@ const PAPER := Color("#eae0ca")
 
 var _pages: Array
 var _backdrop: Texture2D
+var _artwork: TextureRect
+var _veil: ColorRect
 var _caption := ""
 var _hold := 4.0
 var _index := 0
@@ -94,6 +96,7 @@ func _ready() -> void:
 func _add_background() -> void:
 	var image := TextureRect.new()
 	image.texture = _backdrop
+	_artwork = image
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -102,6 +105,7 @@ func _add_background() -> void:
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var tint := ColorRect.new()
+	_veil = tint
 	tint.color = Color(0.022, 0.014, 0.029, 0.86)
 	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(tint)
@@ -145,6 +149,9 @@ func _label(text: String, size: int, color: Color, rect: Rect2, ornate := false)
 
 func _render_page() -> void:
 	var page: Dictionary = _pages[_index]
+	var art: String = page.get("art", "")
+	_artwork.texture = load(art) if ResourceLoader.exists(art) else _backdrop
+	_veil.color.a = .65 if not art.is_empty() else .86
 	_eyebrow.text = page.get("eyebrow", _caption)
 	_title.text = page.heading
 	_location.text = page.get("subheading", "")

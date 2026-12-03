@@ -322,7 +322,7 @@ func set_danger(event: Node2D, enabled: bool) -> void:
 
 
 func set_area_mood(mood: String) -> void:
-	score.area_tension = 0.18 if mood in ["haunted", "marsh", "mine", "cavern"] else (0.09 if mood in ["hall", "crypt"] else 0.0)
+	score.area_tension = 0.18 if mood in ["haunted", "marsh", "mine", "cavern", "styx_marsh", "styx_ruins", "violence_forest", "violence_river", "violence_desert"] else (0.09 if mood in ["hall", "crypt", "styx_gate", "dis_graves", "dis_cathedral", "dis_sanctuary"] else 0.0)
 
 
 func set_resting(panel: CanvasLayer, enabled: bool) -> void:

@@ -38,6 +38,8 @@ func install(owner_level: Node2D) -> void:
 		zone.route_section = zones.size()
 		for slot in plan.foes.size():
 			level.register_foe(zone.route_section, str(slot))
+		if plan.has("champion"):
+			level.register_foe(zone.route_section, "champion")
 		zone.install(level, plan, start_x)
 		start_x = zone.right
 		zones.append(zone)
@@ -46,7 +48,14 @@ func install(owner_level: Node2D) -> void:
 	_boundary(bounds.end.x)
 	_build_connections()
 	_build_side_room()
+	if level.level_index >= 4:
+		var first: Node2D = zones[0]
+		exploration._place_memory(first.foot(5.5))
 	_restore()
+	if level.level_index >= 4 and current < 0 and GameState.encounter == GameState.Encounter.TRAIL:
+		var first := zones.front() as Node2D
+		_spawn_at(0, first.start)
+		GameState.activate_checkpoint("", 0, first.start)
 
 
 func _key(tag: String) -> String:
@@ -62,7 +71,7 @@ func _build_connections() -> void:
 	var exterior_end: float = level.width * DATA.TILE
 	# The marked exit leads into the districts before the guardian is defeated
 	# and to the next circle afterwards. The cathedral has a separate arena gate.
-	entry = _base_foot(exterior_end - 60.0) if level._arena_gate else level.exit_area.position
+	entry = level.exit_area.position
 	_boundary(exterior_end)
 	if is_instance_valid(level.exit_barrier) and level._boss_ready:
 		level.exit_barrier.collision_layer = 0
@@ -77,10 +86,11 @@ func _build_connections() -> void:
 		var target: Node2D = zones[index + 1]
 		var at: Vector2 = source.foot(float(source.spec.get("portal_column", DATA.width(source.spec) - 2.1)))
 		_boundary(source.right)
-		_main_portal(index, at, _enter.bind(index + 1, target.start), level.can_enter_section.bind(index + 1))
-	_door(first.foot(2.2), "Regresar al sendero", _leave.bind(entry - Vector2(74, 0)))
+		_main_portal(index, at, _enter.bind(index + 1, target.start), _can_leave.bind(index))
+	if level.level_index < 4:
+		_door(first.foot(2.2), "Regresar al sendero", _leave.bind(entry - Vector2(74, 0)))
 	_main_portal(zones.size() - 1, last.foot(DATA.width(last.spec) - 2.1), _finish,
-		level.can_enter_section.bind(zones.size()))
+		_can_leave.bind(zones.size() - 1))
 	approach_exit = last.foot(DATA.width(last.spec) - 3.5)
 
 
@@ -110,7 +120,7 @@ func _main_portal(section: int, at: Vector2, travel: Callable, available: Callab
 	var marker: Node2D = exploration._object("hatch", at)
 	marker.name = "ProgressionPortal"
 	var area: Area2D
-	if section == -1 and not level._arena_gate:
+	if section == -1:
 		area = level.exit_area
 		_configure_main_visual(marker, func() -> bool:
 			return available.call() if level._boss_ready else not level.exit_locked)
@@ -129,6 +139,11 @@ func _configure_main_visual(marker: Node2D, available: Callable) -> void:
 	marker.visual.progression = true
 	marker.visual.availability = available
 	marker.visual.openness = float(available.call())
+
+
+func _can_leave(index: int) -> bool:
+	var gate: Node2D = zones[index].get("_gate")
+	return level.can_enter_section(index + 1) and (level.level_index < 4 or not is_instance_valid(gate) or gate.opened)
 
 
 func _check_main_portal() -> bool:
@@ -181,8 +196,10 @@ func _show_door(door: Node2D, shown: bool) -> void:
 func _restore() -> void:
 	var saved := GameState.zone_id
 	var returning_to_altar := GameState.retry_at_sanctuary
-	if returning_to_altar and GameState.checkpoint_section >= 0 and GameState.checkpoint_section < zones.size():
-		_spawn_at(GameState.checkpoint_section, _restored_checkpoint(GameState.checkpoint_section))
+	var section := GameState.checkpoint_section
+	var resume_checkpoint: bool = returning_to_altar or (level.level_index >= 4 and saved.is_empty())
+	if resume_checkpoint and section >= 0 and section < zones.size() and level.can_enter_section(section):
+		_spawn_at(section, _restored_checkpoint(section))
 		return
 	for i in zones.size():
 		var zone: Node2D = zones[i]
@@ -244,7 +261,7 @@ func _leave(at: Vector2, quick_phase := false) -> void:
 
 
 func _finish() -> void:
-	if not level.can_enter_section(zones.size()):
+	if not _can_leave(zones.size() - 1):
 		level.warn_locked()
 		return
 	if level._boss_ready:
@@ -307,7 +324,12 @@ func _section(index: int) -> Node2D:
 
 
 func _camera_bounds(index: int) -> Rect2:
-	return side_bounds if index == zones.size() else bounds
+	if index == zones.size():
+		return side_bounds
+	if level.level_index >= 4:
+		var zone := zones[index]
+		return Rect2(zone.left, 0, zone.right - zone.left, bounds.size.y)
+	return bounds
 
 
 func update_soundscape() -> void:

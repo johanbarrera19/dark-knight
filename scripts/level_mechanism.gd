@@ -36,7 +36,7 @@ func _ready() -> void:
 		if gate:
 			var face_width := maxf(34.0, width + 10.0)
 			var art_height := minf(height, 143.0)
-			visual.draw_texture_rect_region(WORN.TEXTURE, Rect2(-face_width * 0.5, -art_height, face_width, art_height),
+			visual.draw_texture_rect_region(WORN.atlas(GameState.level_index), Rect2(-face_width * 0.5, -art_height, face_width, art_height),
 				WORN.region(WORN.Part.GATE, GameState.level_index))
 		elif texture:
 			visual.draw_texture_rect(texture, Rect2(-width * 0.5, 0.0, width, 27.0), false, tint)
